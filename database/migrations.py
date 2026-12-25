@@ -3,7 +3,7 @@ import sqlite3
 from datetime import datetime, timezone
 
 from database.connection import connect, transaction
-from scripts.init_db import SCHEMA_SQL as V1_SCHEMA
+from scripts.init_db import MACRO_VINTAGES_SQL, SCHEMA_SQL as V1_SCHEMA
 
 CORE = """
 CREATE TABLE portfolios (
@@ -213,10 +213,21 @@ CREATE TABLE risk_changes (
 );
 """
 
+MACRO = MACRO_VINTAGES_SQL + """
+ALTER TABLE macro_context ADD COLUMN frequency TEXT;
+ALTER TABLE macro_context ADD COLUMN freshness TEXT CHECK (freshness IN ('fresh', 'stale', 'missing'));
+ALTER TABLE macro_context ADD COLUMN reason TEXT;
+ALTER TABLE macro_context ADD COLUMN inputs TEXT;
+CREATE VIEW macro_coverage AS
+SELECT calculation_run_id, SUM(state <> 'unknown') AS known_components, COUNT(*) AS total_components
+FROM macro_context GROUP BY calculation_run_id;
+"""
+
 MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "portfolio core", CORE),
     (2, "simulation summaries", SIMULATIONS),
     (3, "policy checks, changes and event lifecycle", POLICY_EVENTS),
+    (4, "macro context and vintages", MACRO),
 ]
 
 
