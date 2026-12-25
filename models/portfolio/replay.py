@@ -41,7 +41,7 @@ RATE_SHOCK_2022 = ReplayWindow("2022-01-03", "2022-10-12", 196,
                                "S&P 500 closing peak to closing trough while the Federal Reserve raised rates")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReplayInputs(ScenarioInputs):
     """recent holds the latest returns of the review, with the same number of intervals if available."""
     start: str
@@ -87,7 +87,7 @@ def replay_inputs(panel: ReturnPanel, weights: Mapping[str, float], window: Repl
                                   f"{', '.join(prices)}; {expected} are expected")
     returns = panel.returns
     inside = returns[(returns.index > start) & (returns.index <= end)]
-    return ReplayInputs(inside, weights, window.start, returns.tail(len(inside)))
+    return ReplayInputs(inside, weights, start=window.start, recent=returns.tail(len(inside)))
 
 
 def _path_metrics(returns: pd.Series, settings: EvaluationSettings) -> RiskMetrics:

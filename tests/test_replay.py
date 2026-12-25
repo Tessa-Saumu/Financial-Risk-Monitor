@@ -98,7 +98,7 @@ def test_review_stores_both_replays(tmp_path):
             rows = {r["scenario_name"]: r for r in fetch(
                 conn, "SELECT * FROM scenarios JOIN scenario_replays USING (calculation_run_id, scenario_id) "
                       "WHERE calculation_run_id = ?", run.run_id)}
-            covid, rates = rows["covid_crash_2020"], rows["rate_shock_2022"]
+            covid, rates = rows["COVID-19 crash replay"], rows["2022 rate-shock replay"]
             assert (covid["return_count"], rates["return_count"]) == counts
             assert (covid["horizon_days"], rates["horizon_days"]) == counts
             assert (covid["price_start"], covid["price_end"]) == (COVID_CRASH.start, COVID_CRASH.end)

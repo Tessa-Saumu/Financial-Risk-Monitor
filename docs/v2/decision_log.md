@@ -46,6 +46,11 @@
 | 2026-12-25 | #29 | Store percentile bands and 20 sample paths, not every path | 300,000 rows per scenario would not add information to the report |
 | 2026-12-25 | #29 | Crypto-only portfolios use calendar-day path dates, others weekdays | matches the interval of the resampled returns |
 | 2026-12-25 | #29 | An unavailable scenario is stored with a reason and no metrics | one missing input must not hide the other scenarios |
+| 2026-12-25 | #31 | The rate shock is applied once, in the first simulated interval; daily metrics and score stay equal to the baseline | a one-off loss is not evidence about daily volatility |
+| 2026-12-25 | #31 | 2x volatility is unavailable if a return reaches -100% | clipping would break the exact 2x and 4x relation |
+| 2026-12-25 | #31 | Singular correlation uses a pseudo-inverse and checks the achieved result, with no ridge | a target that cannot be reached is reported, not approximated |
+| 2026-12-25 | #31 | Only TLT has rate sensitivity | no sourced value exists for equities, gold or crypto |
+| 2026-12-25 | #31 | TLT convexity 3.10 is stored as 310 | usual display convention, not confirmed on the iShares page |
 | 2026-12-25 | #30 | Both replay windows run from the S&P 500 closing peak to its closing trough, with both price dates included | Exact, reproducible dates; the choice after the event is documented |
 | 2026-12-25 | #30 | A replay is one actual path and is never resampled | Bootstrapping would lose the real order of the joint returns |
 | 2026-12-25 | #30 | Short replays keep return and drawdown, and leave volatility, VaR, CVaR, score, contributions and effective bets NULL with a reason | 23 returns are below the 126 minimum |

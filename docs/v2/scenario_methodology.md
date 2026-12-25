@@ -48,8 +48,46 @@ Do not compare 1-interval values with terminal values.
 | Name | Type | Change |
 |---|---|---|
 | `baseline` | `baseline` | None |
-| `covid_crash_2020` | `historical_replay` | Actual returns of the COVID-19 crash window |
-| `rate_shock_2022` | `historical_replay` | Actual returns of the 2022 rate-shock window |
+| `2x volatility` | `synthetic` | Centred returns are doubled |
+| `correlation crisis` | `synthetic` | Correlations move halfway to 1 |
+| `parallel rate shock` | `synthetic` | Yields rise 100 basis points once |
+| `COVID-19 crash replay` | `historical_replay` | Actual returns of the COVID-19 crash window |
+| `2022 rate-shock replay` | `historical_replay` | Actual returns of the 2022 rate-shock window |
+
+## Synthetic stress
+
+These are assumptions, not forecasts, and have no probability. `scenario_assumptions` stores the inputs, expected direction and one-off return. The `scenario_deltas` view gives each scenario minus the baseline of the same run.
+
+### 2x volatility
+
+`r* = mean + 2 (r - mean)` for each asset. The mean stays the same, volatility doubles and covariance is four times larger. If a transformed return is -100% or less, the scenario is unavailable. Returns are not clipped.
+
+### Correlation crisis
+
+The target is `(1 - k) C + k ones`, with `k = 0.5` and a range of 0 to 1. Both parts are positive semidefinite with a unit diagonal, so the target is too. Standardized returns are multiplied by `C^(-1/2) target^(1/2)`, then each mean and volatility is restored.
+
+Eigenvalues below 1e-10 of the largest are treated as zero, and no ridge is added. The achieved correlation is checked to 1e-6. Some singular samples, such as two assets with correlation -1, cannot reach the target and are unavailable. Constant assets have no correlation and do not change. With fewer than two varying assets, nothing changes.
+
+### Parallel rate shock
+
+`price return = -duration * dy + 0.5 * convexity * dy^2`, where 1 basis point is 0.0001. The allowed range is -300 to +300 basis points.
+
+| Holding | Duration | Convexity | As of | Source |
+|---|---|---|---|---|
+| TLT | 14.81 | 310 (shown as 3.10) | 2026-12-23 | [iShares](https://www.ishares.com/us/products/239454/ishares-20-year-treasury-bond-etf) |
+
+The page does not state the factor of 100 for convexity. It is our reading of the usual convention. These values are later than reviews dated before 2026-12-23. The stored assumptions flag this, and such a review is not a point-in-time result.
+
+Only TLT is modelled. Equities, gold and crypto get no rate sensitivity and are listed as `not_modelled`. This does not mean their real rate risk is zero. A portfolio without TLT has a modelled impact of zero.
+
+The loss happens once, in the first simulated interval. Terminal and path statistics, bands and paths include it. Daily volatility, VaR, CVaR, historical drawdown, score and policy checks equal the baseline because they do not estimate a one-off shock. Do not read them as proof that the shock has no risk.
+
+### Distribution limits
+
+- Doubling keeps the shape of the sample. It does not add new kinds of extreme events.
+- The correlation change is linear. It keeps means and volatilities, but mixes returns between assets, so each asset's skew and tails can change.
+- Correlation is the same in calm and stressed days. Tail dependence is not modelled separately.
+- Duration and convexity are a local approximation. Curve twists, spreads and later income are not modelled.
 
 ## Historical replays
 
