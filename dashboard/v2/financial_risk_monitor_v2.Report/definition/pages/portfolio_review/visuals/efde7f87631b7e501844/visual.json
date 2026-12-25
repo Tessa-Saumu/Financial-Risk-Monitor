@@ -1,0 +1,246 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "efde7f87631b7e501844",
+  "position": {
+    "x": 16,
+    "y": 590,
+    "z": 14000,
+    "height": 122,
+    "width": 1040,
+    "tabOrder": 14000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_reviews"
+                    }
+                  },
+                  "Property": "Freshness"
+                }
+              },
+              "queryRef": "pbi_reviews.Freshness",
+              "nativeQueryRef": "Freshness",
+              "displayName": "Freshness"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_portfolio_risk"
+                    }
+                  },
+                  "Property": "Data Status"
+                }
+              },
+              "queryRef": "pbi_portfolio_risk.Data Status",
+              "nativeQueryRef": "Data Status",
+              "displayName": "Data"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_reviews"
+                    }
+                  },
+                  "Property": "Confidence and Horizon"
+                }
+              },
+              "queryRef": "pbi_reviews.Confidence and Horizon",
+              "nativeQueryRef": "Confidence and Horizon",
+              "displayName": "VaR and CVaR basis"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_reviews"
+                    }
+                  },
+                  "Property": "exposure_label"
+                }
+              },
+              "queryRef": "pbi_reviews.exposure_label",
+              "nativeQueryRef": "exposure_label",
+              "displayName": "Exposure"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_reviews"
+                    }
+                  },
+                  "Property": "window_start"
+                }
+              },
+              "queryRef": "pbi_reviews.window_start",
+              "nativeQueryRef": "window_start",
+              "displayName": "Window start"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_reviews"
+                    }
+                  },
+                  "Property": "window_end"
+                }
+              },
+              "queryRef": "pbi_reviews.window_end",
+              "nativeQueryRef": "window_end",
+              "displayName": "Last price"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_reviews"
+                    }
+                  },
+                  "Property": "finished_at"
+                }
+              },
+              "queryRef": "pbi_reviews.finished_at",
+              "nativeQueryRef": "finished_at",
+              "displayName": "Run finished (UTC)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_reviews"
+                    }
+                  },
+                  "Property": "holdings_version"
+                }
+              },
+              "queryRef": "pbi_reviews.holdings_version",
+              "nativeQueryRef": "holdings_version",
+              "displayName": "Holdings version"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_reviews"
+                    }
+                  },
+                  "Property": "policy_version"
+                }
+              },
+              "queryRef": "pbi_reviews.policy_version",
+              "nativeQueryRef": "policy_version",
+              "displayName": "Policy version"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_reviews"
+                    }
+                  },
+                  "Property": "calculation_version"
+                }
+              },
+              "queryRef": "pbi_reviews.calculation_version",
+              "nativeQueryRef": "calculation_version",
+              "displayName": "Calculation"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_reviews"
+                    }
+                  },
+                  "Property": "calculation_run_id"
+                }
+              },
+              "queryRef": "pbi_reviews.calculation_run_id",
+              "nativeQueryRef": "calculation_run_id",
+              "displayName": "Run ID"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Freshness and versions'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

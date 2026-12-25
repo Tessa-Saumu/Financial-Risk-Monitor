@@ -50,3 +50,8 @@
 | 2026-12-25 | #32 | No default funding rule when weights do not sum to 1.0 | The user decides who absorbs the difference; nothing is rescaled silently |
 | 2026-12-25 | #32 | Results are attached to the review they were tested on, and stored once per request | Baseline and candidate always share the same inputs |
 | 2026-12-25 | #32 | Refuse to evaluate if stored prices changed since the review | The baseline would no longer match |
+| 2026-12-25 | #23 | V2 report is a text-based Power BI Project next to the unchanged V1 .pbix | the .pbix is binary and cannot be reviewed or merged in Git |
+| 2026-12-25 | #23 | Pages, measures and tables are Python specs and the output is committed | later issues add a page as one module and tests catch drift |
+| 2026-12-25 | #23 | Fact views join pbi_reviews by calculation_run_id only, single direction | one selected review cannot show another portfolio's rows |
+| 2026-12-25 | #23 | Measures return stored values for exactly one review and never aggregate | ratios, scores and limits must not be summed |
+| 2026-12-25 | #23 | Reviews older than 7 days are marked STALE in the report | a quiet dashboard must not look current |

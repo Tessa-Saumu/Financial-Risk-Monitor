@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "financial_risk_monitor_v2"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "26dc61fc-2905-5af9-a97e-b036235adb77"
+  }
+}

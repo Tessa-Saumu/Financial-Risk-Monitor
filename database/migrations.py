@@ -4,6 +4,8 @@ from datetime import datetime, timezone
 
 from database.connection import connect, transaction
 from scripts.init_db import MACRO_VINTAGES_SQL, SCHEMA_SQL as V1_SCHEMA
+from database.dashboard_views import DASHBOARD_VIEWS
+from scripts.init_db import SCHEMA_SQL as V1_SCHEMA
 
 CORE = """
 CREATE TABLE portfolios (
@@ -361,6 +363,7 @@ MIGRATIONS: list[tuple[int, str, str]] = [
     (2, "simulation summaries", SIMULATIONS),
     (3, "policy checks, changes and event lifecycle", POLICY_EVENTS),
     (4, "macro context and vintages", MACRO),
+    (5, "dashboard views", DASHBOARD_VIEWS),
     (6, "diversification and correlations", DIVERSIFICATION),
     (7, "scenario results", SCENARIO_RESULTS),
     (12, "allocation candidates", ALLOCATIONS),

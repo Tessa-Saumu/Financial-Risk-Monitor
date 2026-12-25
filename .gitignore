@@ -33,3 +33,6 @@ fix_structure.sh
 portfolios/*
 !portfolios/sample_*.json
 !portfolios/README.md
+
+# Power BI Project: machine-local cache and settings
+dashboard/v2/**/.pbi/
