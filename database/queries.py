@@ -1,0 +1,109 @@
+"""Every V2 read and write of SQLite. Calculation modules never import this."""
+import json
+import sqlite3
+from collections.abc import Mapping
+from datetime import datetime, timezone
+
+import pandas as pd
+
+from database.connection import transaction
+from models.portfolio.definition import LIMIT_RULES, Holdings, Portfolio, RiskPolicy
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def insert_rows(conn: sqlite3.Connection, table: str, rows: list[Mapping]) -> None:
+    """Insert dict rows. Table and column names come from code, never from user input."""
+    if not rows:
+        return
+    columns = list(rows[0])
+    sql = f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({', '.join(':' + c for c in columns)})"
+    conn.executemany(sql, rows)
+
+
+def save_portfolio(conn: sqlite3.Connection, portfolio: Portfolio) -> None:
+    """Import a portfolio. Existing holdings and policy versions are left unchanged."""
+    now, pid = utc_now(), portfolio.portfolio_id
+    holdings, policy = portfolio.holdings, portfolio.policy
+    with transaction(conn):
+        conn.execute(
+            "INSERT INTO portfolios VALUES (?, ?, ?, ?, ?) ON CONFLICT (portfolio_id) DO UPDATE SET "
+            "portfolio_name = excluded.portfolio_name, active = excluded.active",
+            (pid, portfolio.portfolio_name, portfolio.base_currency, int(portfolio.active), now))
+        added = conn.execute("INSERT OR IGNORE INTO holdings_versions VALUES (?, ?, ?, ?)",
+                             (pid, holdings.version, holdings.as_of_date, now)).rowcount
+        if added:
+            insert_rows(conn, "holdings", [
+                {"portfolio_id": pid, "holdings_version": holdings.version, "ticker": t, "weight": w}
+                for t, w in holdings.weights.items()])
+        conn.execute(
+            "INSERT OR IGNORE INTO risk_policy VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (pid, policy.version, policy.effective_date, *(policy.limits.get(name) for name in LIMIT_RULES),
+             policy.confidence, policy.horizon_days, now))
+
+
+def load_portfolio(conn: sqlite3.Connection, portfolio_id: str, as_of: str) -> Portfolio:
+    """Return the portfolio with the holdings and policy in force on as_of.
+
+    A review dated before the first version uses the earliest one; the caller
+    must label it hypothetical (holdings.as_of_date is later than as_of).
+    """
+    row = conn.execute("SELECT portfolio_name, base_currency, active FROM portfolios WHERE portfolio_id = ?",
+                       (portfolio_id,)).fetchone()
+    if row is None:
+        raise LookupError(f"Portfolio '{portfolio_id}' is not in the database. Import it first.")
+    h_version, h_date = _effective(conn, "holdings_versions", "holdings_version", "as_of_date", portfolio_id, as_of)
+    p_version, p_date = _effective(conn, "risk_policy", "policy_version", "effective_date", portfolio_id, as_of)
+    weights = dict(conn.execute(
+        "SELECT ticker, weight FROM holdings WHERE portfolio_id = ? AND holdings_version = ? ORDER BY ticker",
+        (portfolio_id, h_version)))
+    values = conn.execute(f"SELECT {', '.join(LIMIT_RULES)} FROM risk_policy "
+                          "WHERE portfolio_id = ? AND policy_version = ?", (portfolio_id, p_version)).fetchone()
+    limits = {name: value for name, value in zip(LIMIT_RULES, values) if value is not None}
+    return Portfolio(portfolio_id, row[0], row[1], bool(row[2]), Holdings(h_date, weights), RiskPolicy(p_date, limits))
+
+
+def _effective(conn, table: str, version: str, dated: str, portfolio_id: str, as_of: str) -> tuple[str, str]:
+    return conn.execute(
+        f"SELECT {version}, {dated} FROM {table} WHERE portfolio_id = :pid "
+        f"ORDER BY {dated} <= :as_of DESC, CASE WHEN {dated} <= :as_of THEN {dated} END DESC, "
+        f"{dated}, imported_at DESC LIMIT 1", {"pid": portfolio_id, "as_of": as_of}).fetchone()
+
+
+def load_prices(conn: sqlite3.Connection, as_of: str) -> pd.DataFrame:
+    """Return long-format closes (date, ticker, close) on or before as_of."""
+    return pd.read_sql("SELECT date, ticker, close FROM raw_prices WHERE date <= ? ORDER BY date, ticker",
+                       conn, params=(as_of,))
+
+
+def publish_run(conn: sqlite3.Connection, run: dict, outputs: Mapping[str, list[dict]]) -> None:
+    """Store a complete run and all its rows in one transaction, replacing the same run ID."""
+    run_id = run["calculation_run_id"]
+    with transaction(conn):
+        conn.execute("DELETE FROM calculation_runs WHERE calculation_run_id = ?", (run_id,))
+        insert_rows(conn, "calculation_runs", [_run_row(run, "complete")])
+        for table, rows in outputs.items():
+            insert_rows(conn, table, [{"calculation_run_id": run_id, **row} for row in rows])
+
+
+def record_failure(conn: sqlite3.Connection, run: dict, error: str) -> None:
+    """Keep diagnostics for a failed run without touching a complete run with the same ID."""
+    row = _run_row({**run, "diagnostics": {**run["diagnostics"], "error": error}}, "failed")
+    with transaction(conn):
+        conn.execute("DELETE FROM calculation_runs WHERE calculation_run_id = ? AND status = 'failed'",
+                     (run["calculation_run_id"],))
+        if not run_is_complete(conn, run["calculation_run_id"]):
+            insert_rows(conn, "calculation_runs", [row])
+
+
+def _run_row(run: dict, status: str) -> dict:
+    return {**run, "status": status, "finished_at": utc_now(),
+            "parameters": json.dumps(run["parameters"], sort_keys=True),
+            "diagnostics": json.dumps(run["diagnostics"], sort_keys=True)}
+
+
+def run_is_complete(conn: sqlite3.Connection, run_id: str) -> bool:
+    return conn.execute("SELECT 1 FROM calculation_runs WHERE calculation_run_id = ? AND status = 'complete'",
+                        (run_id,)).fetchone() is not None
