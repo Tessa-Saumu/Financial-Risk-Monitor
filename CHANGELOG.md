@@ -42,3 +42,7 @@
 - Added 7 and 30-day changes for the portfolio and each holding, with the actual comparison dates (`models/portfolio/changes.py`).
 - Added event lifecycles that keep identity and first-breach date between reviews (`models/portfolio/events.py`).
 - Added the `policy_checks` and `risk_changes` tables.
+
+### #24 Marginal and component portfolio risk attribution
+
+- Added `models/portfolio/attribution.py` and a review stage that stores marginal, component and percentage contributions.
