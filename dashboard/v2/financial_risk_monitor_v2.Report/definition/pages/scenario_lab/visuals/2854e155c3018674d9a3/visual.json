@@ -1,0 +1,171 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "2854e155c3018674d9a3",
+  "position": {
+    "x": 16,
+    "y": 614,
+    "z": 19000,
+    "height": 98,
+    "width": 580,
+    "tabOrder": 19000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_scenarios"
+                    }
+                  },
+                  "Property": "scenario_id"
+                }
+              },
+              "queryRef": "pbi_scenarios.scenario_id",
+              "nativeQueryRef": "scenario_id",
+              "displayName": "Scenario ID"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_scenarios"
+                    }
+                  },
+                  "Property": "type_label"
+                }
+              },
+              "queryRef": "pbi_scenarios.type_label",
+              "nativeQueryRef": "type_label",
+              "displayName": "Type"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_scenarios"
+                    }
+                  },
+                  "Property": "parameters"
+                }
+              },
+              "queryRef": "pbi_scenarios.parameters",
+              "nativeQueryRef": "parameters",
+              "displayName": "Parameters"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_scenarios"
+                    }
+                  },
+                  "Property": "Turnover"
+                }
+              },
+              "queryRef": "pbi_scenarios.Turnover",
+              "nativeQueryRef": "Turnover",
+              "displayName": "Turnover"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_scenarios"
+                    }
+                  },
+                  "Property": "funding_rule"
+                }
+              },
+              "queryRef": "pbi_scenarios.funding_rule",
+              "nativeQueryRef": "funding_rule",
+              "displayName": "Funding rule"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_scenarios"
+                    }
+                  },
+                  "Property": "evaluated_at"
+                }
+              },
+              "queryRef": "pbi_scenarios.evaluated_at",
+              "nativeQueryRef": "evaluated_at",
+              "displayName": "Evaluated (UTC)"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scenario details'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
