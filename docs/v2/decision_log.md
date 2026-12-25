@@ -19,3 +19,5 @@
 | 2026-12-25 | #19 | A missing price removes that date for every holding; the next return spans the gap | Keeps all holdings on the same interval without inventing prices |
 | 2026-12-25 | #19 | At least 95% coverage in the window and prices at most 5 days old | Allows long weekends, rejects stale data |
 | 2026-12-25 | #19 | Added a full price reload | Incremental loads can mix prices from before and after a dividend adjustment |
+| 2026-12-25 | #20 | Wealth starts at 1.0 before the first return | A loss on the first day counts as drawdown |
+| 2026-12-25 | #20 | Put portfolio functions in `models/portfolio/risk.py` and reuse `models/risk_metrics.py` | V1 functions stay unchanged and are not duplicated |
