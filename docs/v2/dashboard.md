@@ -19,6 +19,8 @@ The V2 report is a Power BI Project (text files) in `dashboard/v2/`. The V1 repo
 
 Refresh reads the latest complete run for each portfolio and review date. Failed runs never appear.
 
+The Allocation Input page also needs Python. See [allocation_input.md](allocation_input.md).
+
 ## Model
 
 | View | One row per | Use |
