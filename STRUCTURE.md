@@ -213,3 +213,5 @@ Jupyter notebooks used during development. Not part of the automated pipeline.
 | `scripts.evaluate_risk_outlook` | Repeat the outlook evaluation |
 | `scripts.reconcile_dashboard` | Export values to compare with Power BI |
 | `scripts/reconcile_desktop.ps1` | Compare the model open in Power BI Desktop with SQLite |
+
+`dashboard/financial_risk_monitor_v2.pbix` is the V2 report as one file, saved from `dashboard/v2/`.

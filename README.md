@@ -24,7 +24,7 @@ python -m scripts.review_status
 | Test | Five stress scenarios and what-if allocations | [Scenario methodology](docs/v2/scenario_methodology.md) |
 | Verify | Every limit rechecked for each what-if | [Allocation input](docs/v2/allocation_input.md) |
 
-The V2 report is a text-based Power BI project in `dashboard/v2/` ([setup](docs/v2/dashboard.md)). The V1 `.pbix` is unchanged.
+Open `dashboard/financial_risk_monitor_v2.pbix` in Power BI Desktop to see the V2 report with sample data. To refresh it, set `DatabasePath` first ([setup](docs/v2/dashboard.md)). The same report is kept as text files in `dashboard/v2/`, so that changes can be reviewed in Git. The V1 `.pbix` is unchanged.
 
 ### A review from breach to tested change
 

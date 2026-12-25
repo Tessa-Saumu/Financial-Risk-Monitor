@@ -138,3 +138,4 @@
 
 - Updated `README.md`, `STRUCTURE.md` and `docs/schema_diagram.md` for V2.
 - Added `docs/v2/release_notes_draft.md` with upgrade steps and the checks to finish before tagging.
+- Added `dashboard/financial_risk_monitor_v2.pbix`, the V2 report as a normal Power BI file.
