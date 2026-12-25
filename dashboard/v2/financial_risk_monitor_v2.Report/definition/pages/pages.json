@@ -3,7 +3,8 @@
   "pageOrder": [
     "portfolio_review",
     "asset_changes",
-    "risk_decomposition"
+    "risk_decomposition",
+    "allocation_input"
   ],
   "activePageName": "portfolio_review"
 }

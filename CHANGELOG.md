@@ -107,6 +107,12 @@
 - Added `python -m scripts.find_allocation`, which searches for a low-turnover allocation inside every policy limit.
 - Added `models/portfolio/heuristic.py` and the `allocation_searches` table.
 
+### #34 Editable Power BI allocation inputs evaluated by Python
+
+- Added an editable Allocation Input table and parameters to the V2 Power BI project, evaluated by Python through `dashboard/adapter.py`.
+- Added an Allocation Input page with the edit, apply, compare guide, and `docs/v2/allocation_input.md`.
+- Whole numbers and decimals in an allocation request (0 and 0.0) now give the same scenario ID.
+
 ### #35 Risk outlook evaluation and defensible outputs
 
 - Evaluated a Prophet volatility outlook against four simple baselines on held-out data (`scripts/evaluate_risk_outlook.py`, `docs/v2/risk_outlook_evaluation.md`).

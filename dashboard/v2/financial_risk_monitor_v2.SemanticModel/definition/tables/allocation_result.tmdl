@@ -1,0 +1,133 @@
+table allocation_result
+	lineageTag: 239a74fe-cc0e-5ce2-b0e7-954727b155d3
+
+	measure 'Allocation Status' = VAR s = CALCULATE(SELECTEDVALUE(allocation_result[message]), allocation_result[section] = "status") RETURN IF(ISBLANK(s), "NOT EVALUATED: refresh allocation_result", s)
+		lineageTag: 087ab2ea-a2c3-5d29-8760-efe1932ef870
+
+	column section
+		dataType: string
+		lineageTag: e272d728-10b1-5338-9135-dfb0cb98c0e5
+		summarizeBy: none
+		sourceColumn: section
+
+		annotation SummarizationSetBy = User
+
+	column item
+		dataType: string
+		lineageTag: 650f4c70-c85c-592d-9858-6cf1489ac8ac
+		summarizeBy: none
+		sourceColumn: item
+
+		annotation SummarizationSetBy = User
+
+	column before_value
+		dataType: double
+		formatString: 0.0000
+		lineageTag: e840cb79-6cd7-57db-b718-8ca8c86e3244
+		summarizeBy: none
+		sourceColumn: before_value
+
+		annotation SummarizationSetBy = User
+
+	column after_value
+		dataType: double
+		formatString: 0.0000
+		lineageTag: adae2502-6c92-57ee-83f8-7e55cda6d17f
+		summarizeBy: none
+		sourceColumn: after_value
+
+		annotation SummarizationSetBy = User
+
+	column limit_value
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 75da546d-f9ed-518e-aae2-48c4be6f772f
+		summarizeBy: none
+		sourceColumn: limit_value
+
+		annotation SummarizationSetBy = User
+
+	column detail
+		dataType: string
+		lineageTag: d822f75c-ee26-58b2-9345-0ad1d1137410
+		summarizeBy: none
+		sourceColumn: detail
+
+		annotation SummarizationSetBy = User
+
+	column evaluation_status
+		dataType: string
+		lineageTag: dec72732-5996-5bd6-96a1-59dd75b77252
+		summarizeBy: none
+		sourceColumn: evaluation_status
+
+		annotation SummarizationSetBy = User
+
+	column message
+		dataType: string
+		lineageTag: 44270e5c-e325-5be1-bbe3-3465b6bd427e
+		summarizeBy: none
+		sourceColumn: message
+
+		annotation SummarizationSetBy = User
+
+	column portfolio_id
+		dataType: string
+		lineageTag: 58f6cec3-9106-5084-b42f-33057620a3eb
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+		annotation SummarizationSetBy = User
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: ffffe259-6390-520a-86d0-33c9f95ba69c
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column scenario_id
+		dataType: string
+		lineageTag: e7121e4f-2121-5c59-aaa8-81b4b837eebf
+		summarizeBy: none
+		sourceColumn: scenario_id
+
+		annotation SummarizationSetBy = User
+
+	column input_hash
+		dataType: string
+		lineageTag: 299a2826-8d92-550d-bf6a-5a014720980a
+		summarizeBy: none
+		sourceColumn: input_hash
+
+		annotation SummarizationSetBy = User
+
+	column evaluated_at
+		dataType: string
+		lineageTag: ef53e6f5-77ee-5dd7-b382-abe8a04ca52c
+		summarizeBy: none
+		sourceColumn: evaluated_at
+
+		annotation SummarizationSetBy = User
+
+	column refreshed_at
+		dataType: string
+		lineageTag: 5a6c3774-a255-571d-a1b2-10836e0c0d94
+		summarizeBy: none
+		sourceColumn: refreshed_at
+
+		annotation SummarizationSetBy = User
+
+	partition allocation_result = m
+		mode: import
+		source =
+				let
+				    Settings = #table(type table [name = text, value = text], {{"project_path", ProjectPath}, {"portfolio_id", AllocationPortfolio}, {"run_id", AllocationRunId}, {"scenario_name", AllocationName}, {"mode", AllocationMode}, {"funding_rule", AllocationFundingRule}, {"database_path", DatabasePath}}),
+				    Attempt = try Table.Buffer(Table.TransformColumnTypes(Python.Execute("import sys#(lf)settings = dict(zip(allocation_settings['name'], allocation_settings['value']))#(lf)sys.path.insert(0, settings['project_path'])#(lf)from dashboard.adapter import run#(lf)allocation_result = run(allocation_input, allocation_settings)#(lf)", [allocation_input = allocation_input, allocation_settings = Settings]){[Name = "allocation_result"]}[Value], {{"section", type text}, {"item", type text}, {"before_value", type number}, {"after_value", type number}, {"limit_value", type number}, {"detail", type text}, {"evaluation_status", type text}, {"message", type text}, {"portfolio_id", type text}, {"calculation_run_id", type text}, {"scenario_id", type text}, {"input_hash", type text}, {"evaluated_at", type text}, {"refreshed_at", type text}}, "en-US")),
+				    Failed = #table(type table [section = nullable text, item = nullable text, before_value = nullable number, after_value = nullable number, limit_value = nullable number, detail = nullable text, evaluation_status = nullable text, message = nullable text, portfolio_id = nullable text, calculation_run_id = nullable text, scenario_id = nullable text, input_hash = nullable text, evaluated_at = nullable text, refreshed_at = nullable text], {{"status", "allocation", null, null, null, null, "error", "NOT EVALUATED: Python did not run. " & Attempt[Error][Message], null, null, null, null, null, null}})
+				in
+				    if Attempt[HasError] then Failed else Attempt[Value]
+
+	annotation PBI_ResultType = Table

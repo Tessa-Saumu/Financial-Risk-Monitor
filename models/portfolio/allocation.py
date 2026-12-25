@@ -67,8 +67,9 @@ def parse_request(raw: object) -> AllocationRequest:
         errors.append("funding.shares: must be an object of ticker and share")
     if errors:
         raise AllocationError(errors)
-    return AllocationRequest(raw["name"].strip(), raw["mode"], raw["changes"], funding["rule"],
-                             funding.get("shares", {}))
+    changes, shares = ({t: float(v) if _number(v) else v for t, v in numbers.items()}  # 0 and 0.0 are one request
+                       for numbers in (raw["changes"], funding.get("shares", {})))
+    return AllocationRequest(raw["name"].strip(), raw["mode"], changes, funding["rule"], shares)
 
 
 def _number(value) -> bool:

@@ -77,6 +77,11 @@
 | 2026-12-25 | #33 | Use a deterministic beam search ordered by turnover | Simple to explain, needs no optimizer or random seed, and tries small changes first |
 | 2026-12-25 | #33 | Check every candidate again through the normal evaluator before storing it | The search cannot mark its own result as compliant |
 | 2026-12-25 | #33 | Default step 1 point, turnover 30%, 2,000 evaluations | Runs in seconds; each can be changed on the command line |
+| 2026-12-25 | #34 | The Python script text is constant and both paths travel as data | no input can change the code that runs |
+| 2026-12-25 | #34 | One result table holds status, inputs, values, checks and earlier results | a refresh cannot mix two evaluations |
+| 2026-12-25 | #34 | Funding shares are a column of the input table, not a text parameter | no text format to learn or parse |
+| 2026-12-25 | #34 | The input table is not loaded as a model table; the page shows the inputs Python received | the page cannot show new inputs beside old results |
+| 2026-12-25 | #34 | Privacy levels are explained but never changed | lowering them is the user's choice |
 | 2026-12-25 | #35 | Do not keep the Prophet risk outlook | Test error was 14.8% below the best baseline, but the 80% band covered 54.4% of outcomes and the written minimum was 70% |
 | 2026-12-25 | #35 | Fix the target, splits and criteria in a commit before the first run | The numbers could not influence the rules |
 | 2026-12-25 | #35 | Treat simple baselines as references, not candidates | The lowest error alone does not make a validated outlook |

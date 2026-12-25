@@ -232,6 +232,21 @@ def add_scenario(conn: sqlite3.Connection, run_id: str, scenario_id: str, output
     return True
 
 
+def allocation_time(conn: sqlite3.Connection, run_id: str, scenario_id: str) -> str:
+    """When a stored allocation was first evaluated."""
+    return conn.execute("SELECT evaluated_at FROM allocations WHERE calculation_run_id = ? AND scenario_id = ?",
+                        (run_id, scenario_id)).fetchone()[0]
+
+
+def stored_allocations(conn: sqlite3.Connection) -> list[dict]:
+    """The 50 most recent stored allocations, newest first."""
+    return _records(conn, """
+        SELECT a.evaluated_at, a.scenario_id, a.calculation_run_id, a.outcome, s.scenario_name, r.portfolio_id
+        FROM allocations a JOIN scenarios s USING (calculation_run_id, scenario_id)
+        JOIN calculation_runs r USING (calculation_run_id)
+        ORDER BY a.evaluated_at DESC LIMIT 50""", ())
+
+
 def save_search(conn: sqlite3.Connection, row: dict) -> None:
     """Store a search result once per review and search ID."""
     with transaction(conn):
