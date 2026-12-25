@@ -1,0 +1,117 @@
+table pbi_risk_outlook
+	lineageTag: 6babdc4c-9121-53a2-bf7c-a9365817ed83
+
+	measure 'Outlook' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(SELECTEDVALUE(pbi_risk_outlook[status]) = "ok", "Volatility " & FORMAT(SELECTEDVALUE(pbi_risk_outlook[point]), "0.0%") & " (" & FORMAT(SELECTEDVALUE(pbi_risk_outlook[lower]), "0.0%") & " to " & FORMAT(SELECTEDVALUE(pbi_risk_outlook[upper]), "0.0%") & "), next " & SELECTEDVALUE(pbi_risk_outlook[horizon_intervals]) & " intervals", COALESCE(SELECTEDVALUE(pbi_risk_outlook[reason]), "validated forward risk outlook unavailable")), "Select one review")
+		lineageTag: 7d882e1c-34e1-503d-9e89-1aa63072a4ea
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: d9d96dbc-a62c-5460-b74b-5104cc544b20
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: 0639300e-39f3-5427-847b-2694059d8d34
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column reason
+		dataType: string
+		lineageTag: 0551da73-caa2-57ef-b0ed-c8314851e9c4
+		summarizeBy: none
+		sourceColumn: reason
+
+		annotation SummarizationSetBy = User
+
+	column method
+		dataType: string
+		lineageTag: e548d466-9a85-550e-864f-bf6c1936c5f9
+		summarizeBy: none
+		sourceColumn: method
+
+		annotation SummarizationSetBy = User
+
+	column outlook_version
+		dataType: string
+		lineageTag: 3ed4a1ad-7bf4-5f46-8686-0530c900909c
+		summarizeBy: none
+		sourceColumn: outlook_version
+
+		annotation SummarizationSetBy = User
+
+	column horizon_intervals
+		dataType: int64
+		formatString: 0
+		lineageTag: a477626a-1bd9-566d-aaa0-bb2b2e9928de
+		summarizeBy: none
+		sourceColumn: horizon_intervals
+
+		annotation SummarizationSetBy = User
+
+	column point
+		dataType: double
+		lineageTag: 4769e463-5858-5a56-a2d0-406300c35f93
+		summarizeBy: none
+		sourceColumn: point
+
+		annotation SummarizationSetBy = User
+
+	column lower
+		dataType: double
+		lineageTag: 68795cda-7812-51e2-9fa9-ea3ac3f89ee0
+		summarizeBy: none
+		sourceColumn: lower
+
+		annotation SummarizationSetBy = User
+
+	column upper
+		dataType: double
+		lineageTag: 30d23040-d62d-595b-a058-9c64904e2956
+		summarizeBy: none
+		sourceColumn: upper
+
+		annotation SummarizationSetBy = User
+
+	column origin_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 0f4320ad-7fc7-5bd6-9098-35f83f93f023
+		summarizeBy: none
+		sourceColumn: origin_date
+
+		annotation SummarizationSetBy = User
+
+	column target_start
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 37c7d7df-b6ec-50c1-8268-6ef6b9a094f1
+		summarizeBy: none
+		sourceColumn: target_start
+
+		annotation SummarizationSetBy = User
+
+	column target_end
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: bb487e55-c61a-5647-8cbf-915569a9ac46
+		summarizeBy: none
+		sourceColumn: target_end
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_risk_outlook = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, status, reason, method, outlook_version, horizon_intervals, point, lower, upper, origin_date, target_start, target_end FROM pbi_risk_outlook"),
+				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"status", type text}, {"reason", type text}, {"method", type text}, {"outlook_version", type text}, {"horizon_intervals", Int64.Type}, {"point", type number}, {"lower", type number}, {"upper", type number}, {"origin_date", type date}, {"target_start", type date}, {"target_end", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
