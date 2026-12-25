@@ -10,6 +10,7 @@ from models.portfolio.definition import Portfolio
 from models.portfolio.diversification import (Diversification, DiversificationRules, diversification,
                                               rolling_diversification)
 from models.portfolio.events import PreviousReview
+from models.portfolio.macro import MacroHistory
 from models.portfolio.panel import ReturnPanel, covariance
 from models.portfolio.risk import RiskMetrics, compute_metrics, portfolio_returns, rolling_metrics
 
@@ -33,6 +34,7 @@ class ReviewContext:
     panel: ReturnPanel
     settings: ReviewSettings = ReviewSettings()
     previous: PreviousReview | None = None
+    macro_rows: tuple[tuple[str, str, float], ...] = ()
 
     @property
     def weights(self) -> dict[str, float]:
@@ -42,6 +44,11 @@ class ReviewContext:
     def is_hypothetical(self) -> bool:
         """True when the review predates the first known holdings."""
         return self.portfolio.holdings.as_of_date > self.as_of
+
+    @cached_property
+    def macro(self) -> MacroHistory:
+        """Classifies macro regimes as of any date up to the review date."""
+        return MacroHistory(self.macro_rows)
 
     @cached_property
     def returns(self) -> pd.Series:

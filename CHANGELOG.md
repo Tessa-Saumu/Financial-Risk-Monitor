@@ -53,3 +53,9 @@
 - Added rolling diversification, correlation matrices and two attention events for weakening diversification.
 - `min_effective_bets` is now checked with the same policy rules as the other limits.
 - Migrations are applied by missing version number, so branches can add them in any order.
+
+### #27 Release-aware macro features and regime classification
+
+- Added descriptive macro regimes (rate direction, yield curve, inflation trend, volatility) with assumed publication lags, stored per review in `macro_context`.
+- Added DGS2 to the FRED series, and `macro_vintages` for retrieval time and FRED real-time dates.
+- Macro gap checks now depend on series frequency and known source gaps.

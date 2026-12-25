@@ -12,13 +12,17 @@ import logging
 import os
 import sqlite3
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
 import pandas as pd
 import requests
 
-from config import DB_PATH, FRED_SERIES, MAX_MACRO_GAP_DAYS, PRICE_START_DATE
+from config import (
+    DAILY_MACRO_SERIES, DB_PATH, FRED_SERIES, KNOWN_MACRO_GAPS, MAX_DAILY_MACRO_GAP_DAYS, MAX_MACRO_GAP_DAYS,
+    PRICE_START_DATE,
+)
+from scripts.init_db import MACRO_VINTAGES_SQL
 
 from dotenv import load_dotenv; load_dotenv()
 
@@ -81,8 +85,15 @@ def _fetch_window(last_stored: Optional[str]) -> tuple[str, str]:
 
 def _fetch_observations(series_id: str, api_key: str, obs_start: str, obs_end: str) -> list[dict]:
     """
-    Call the FRED observations endpoint and return a list of
-    {"date": "YYYY-MM-DD", "value": float} dicts, dropping missing values.
+    Return FRED observations as {"date": "YYYY-MM-DD", "value": float} dicts,
+    dropping missing values.
+    """
+    return _parse_observations(series_id, _request_observations(series_id, api_key, obs_start, obs_end))
+
+
+def _request_observations(series_id: str, api_key: str, obs_start: str, obs_end: str) -> list[dict]:
+    """
+    Call the FRED observations endpoint and return its observations unchanged.
 
     Handles:
       - HTTP 400  → bad series ID        → raises ValueError
@@ -90,8 +101,6 @@ def _fetch_observations(series_id: str, api_key: str, obs_start: str, obs_end: s
       - HTTP 429  → rate limited         → waits 60 s and retries
       - HTTP 5xx  → server error         → retries with back-off
       - Connection / timeout errors      → retries with back-off
-      - "." values → FRED missing data   → silently dropped
-      - Non-numeric values               → logged and dropped
       - error_message in 200 body        → raises ValueError
     """
     params = {
@@ -147,19 +156,41 @@ def _fetch_observations(series_id: str, api_key: str, obs_start: str, obs_end: s
         if "error_message" in payload:
             raise ValueError(f"[{series_id}] FRED error: {payload['error_message']}")
 
-        clean = []
-        for obs in payload.get("observations", []):
-            raw = obs.get("value", ".")
-            if raw == ".":
-                continue  # FRED sentinel for missing/unpublished values
-            try:
-                clean.append({"date": obs["date"], "value": float(raw)})
-            except (ValueError, TypeError):
-                logger.warning("[%s] Non-numeric value '%s' on %s — skipping.", series_id, raw, obs.get("date"))
-
-        return clean
+        return payload.get("observations", [])
 
     return []  # exhausted retries without raising
+
+
+def _parse_observations(series_id: str, raw_observations: list[dict]) -> list[dict]:
+    """Keep numeric observations. "." marks missing data in FRED and is dropped silently."""
+    clean = []
+    for obs in raw_observations:
+        raw = obs.get("value", ".")
+        if raw == ".":
+            continue
+        try:
+            clean.append({"date": obs["date"], "value": float(raw)})
+        except (ValueError, TypeError):
+            logger.warning("[%s] Non-numeric value '%s' on %s — skipping.", series_id, raw, obs.get("date"))
+    return clean
+
+
+def _record_vintages(conn: sqlite3.Connection, series_id: str, raw_observations: list[dict],
+                     observations: list[dict]) -> None:
+    """
+    Record when each value was retrieved and its FRED real-time period.
+    A default FRED request reports the request date as realtime_start, so it
+    is not a release date.
+    """
+    values = {obs["date"]: obs["value"] for obs in observations}
+    retrieved_at = datetime.now(timezone.utc).isoformat()
+    conn.execute(MACRO_VINTAGES_SQL)
+    conn.executemany(
+        "INSERT OR IGNORE INTO macro_vintages VALUES (?, ?, ?, ?, ?, ?)",
+        [(series_id, obs["date"], obs["realtime_start"], obs["realtime_end"], values[obs["date"]], retrieved_at)
+         for obs in raw_observations if obs.get("date") in values and "realtime_start" in obs],
+    )
+    conn.commit()
 
 
 def _upsert_macro(conn: sqlite3.Connection, series_id: str, observations: list[dict]) -> int:
@@ -181,7 +212,8 @@ def _upsert_macro(conn: sqlite3.Connection, series_id: str, observations: list[d
 
 def _check_gaps(conn: sqlite3.Connection, series_id: str) -> bool:
     """
-    Check stored dates for series_id for gaps exceeding MAX_MACRO_GAP_DAYS.
+    Check stored dates for series_id for gaps exceeding the limit for its frequency.
+    Months the source never published (KNOWN_MACRO_GAPS) count as covered.
     Returns True if clean, False (+ WARNING log) if a gap is found.
     """
     rows = conn.execute(
@@ -192,7 +224,10 @@ def _check_gaps(conn: sqlite3.Connection, series_id: str) -> bool:
     if len(rows) < 2:
         return True
 
-    dates = [datetime.strptime(r[0], "%Y-%m-%d").date() for r in rows]
+    limit = MAX_DAILY_MACRO_GAP_DAYS if series_id in DAILY_MACRO_SERIES else MAX_MACRO_GAP_DAYS
+    stored = {r[0] for r in rows}
+    known = {d for d in KNOWN_MACRO_GAPS.get(series_id, ()) if min(stored) < d < max(stored)}
+    dates = [datetime.strptime(d, "%Y-%m-%d").date() for d in sorted(stored | known)]
     max_gap = timedelta(0)
     gap_location: Optional[tuple] = None
 
@@ -202,7 +237,7 @@ def _check_gaps(conn: sqlite3.Connection, series_id: str) -> bool:
             max_gap = gap
             gap_location = (dates[i - 1], dates[i])
 
-    if max_gap.days > MAX_MACRO_GAP_DAYS:
+    if max_gap.days > limit:
         logger.warning(
             "  [%s] ⚠ GAP DETECTED — %d days between %s and %s. "
             "Downstream calculations may be unreliable.",
@@ -254,7 +289,8 @@ def ingest_macro(db_path: str = DB_PATH) -> None:
 
             # 2. Call FRED
             try:
-                observations = _fetch_observations(series_id, api_key, obs_start, obs_end)
+                raw_observations = _request_observations(series_id, api_key, obs_start, obs_end)
+                observations = _parse_observations(series_id, raw_observations)
             except (ValueError, PermissionError, RuntimeError) as exc:
                 logger.error("  [%s] FAILED: %s", series_id, exc)
                 failed += 1
@@ -275,6 +311,7 @@ def ingest_macro(db_path: str = DB_PATH) -> None:
 
             # 3. Upsert
             written = _upsert_macro(conn, series_id, observations)
+            _record_vintages(conn, series_id, raw_observations, observations)
             logger.info("  [%s] ✓ %d rows written.", series_id, written)
 
             # 4. Gap check against full stored history
