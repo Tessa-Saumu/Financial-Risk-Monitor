@@ -28,6 +28,7 @@
     "name": "asset_changes_binding",
     "type": "Drillthrough",
     "referenceScope": "Default",
+    "acceptsFilterContext": "None",
     "parameters": [
       {
         "name": "Param_asset_changes_drill",
