@@ -1,0 +1,193 @@
+table pbi_reviews
+	lineageTag: 0b9c31ac-0e60-5f40-9afa-9ff1656d2568
+
+	measure 'Policy Status' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR b = SELECTEDVALUE(pbi_reviews[breach_count]) VAR u = SELECTEDVALUE(pbi_reviews[unknown_count]) RETURN SWITCH(SELECTEDVALUE(pbi_reviews[policy_status]), "breach", "BREACH: " & b & " over limit" & IF(u > 0, ", " & u & " unknown"), "unknown", "UNKNOWN: " & u & " not checked", "within", "Within policy", "Not evaluated"), "Select one review")
+		lineageTag: 5f8806d4-2d49-5f35-9531-ac69269df0cd
+
+	measure 'Policy Status Colour' = SWITCH(SELECTEDVALUE(pbi_reviews[policy_status]), "breach", "#B3261E", "within", "#1B6E3C", "#8A5A00")
+		lineageTag: 5ecd2932-63bc-5100-9abc-d5b7ac012b76
+
+	measure 'Freshness' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR d = SELECTEDVALUE(pbi_reviews[price_age_days]) VAR a = DATEDIFF(SELECTEDVALUE(pbi_reviews[as_of_date]), TODAY(), DAY) RETURN IF(d > 0, "Last common price is " & d & " day(s) before the review", "Prices up to the review date") & IF(SELECTEDVALUE(pbi_reviews[is_latest]) = 1, ". Latest review", ". A newer review exists") & IF(a > 7, ". STALE: review is " & a & " days old", ""), BLANK())
+		lineageTag: 951d04de-7997-5c6b-9001-7db17ffd37f7
+
+	measure 'Confidence and Horizon' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), FORMAT(SELECTEDVALUE(pbi_reviews[confidence]), "0%") & " confidence, " & SELECTEDVALUE(pbi_reviews[horizon_days]) & "-day horizon", BLANK())
+		lineageTag: 02f6661e-e149-5fd8-9c3b-f025ef32b9ed
+
+	column calculation_run_id
+		dataType: string
+		lineageTag: 0e636ba4-061b-5d23-9001-61608a23c122
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column portfolio_id
+		dataType: string
+		lineageTag: 7c3fc26a-7d44-54e0-9a0a-d69853f864a1
+		summarizeBy: none
+		sourceColumn: portfolio_id
+
+		annotation SummarizationSetBy = User
+
+	column portfolio_label
+		dataType: string
+		lineageTag: c177a839-43c1-55cc-881f-a4053993d92e
+		summarizeBy: none
+		sourceColumn: portfolio_label
+
+		annotation SummarizationSetBy = User
+
+	column review_label
+		dataType: string
+		lineageTag: f0e54828-5e12-54a6-9041-f03410d414c4
+		summarizeBy: none
+		sourceColumn: review_label
+
+		annotation SummarizationSetBy = User
+
+	column as_of_label
+		dataType: string
+		lineageTag: dc1db750-94f7-5d58-b8b3-222d0cd2a9cb
+		summarizeBy: none
+		sourceColumn: as_of_label
+
+		annotation SummarizationSetBy = User
+
+	column holdings_version
+		dataType: string
+		lineageTag: 65cbcecc-d0a3-5cd9-bab9-9eef8b723831
+		summarizeBy: none
+		sourceColumn: holdings_version
+
+		annotation SummarizationSetBy = User
+
+	column policy_version
+		dataType: string
+		lineageTag: 630444ad-e851-5fab-af72-b2a3dc619ec8
+		summarizeBy: none
+		sourceColumn: policy_version
+
+		annotation SummarizationSetBy = User
+
+	column calculation_version
+		dataType: string
+		lineageTag: c52acc15-e45e-533b-8c72-838d3aca9f10
+		summarizeBy: none
+		sourceColumn: calculation_version
+
+		annotation SummarizationSetBy = User
+
+	column exposure_label
+		dataType: string
+		lineageTag: 32c0e752-fc65-5796-8b70-514dacdf4163
+		summarizeBy: none
+		sourceColumn: exposure_label
+
+		annotation SummarizationSetBy = User
+
+	column policy_status
+		dataType: string
+		lineageTag: 4546170a-10eb-5040-b922-2fbb1fd283c4
+		summarizeBy: none
+		sourceColumn: policy_status
+
+		annotation SummarizationSetBy = User
+
+	column finished_at
+		dataType: string
+		lineageTag: 50f33a47-9ad0-54db-a8cd-66cc303d2350
+		summarizeBy: none
+		sourceColumn: finished_at
+
+		annotation SummarizationSetBy = User
+
+	column is_latest
+		dataType: int64
+		formatString: 0
+		lineageTag: 377ebae8-7fad-5c65-a5ff-ac1d71471be7
+		summarizeBy: none
+		sourceColumn: is_latest
+
+		annotation SummarizationSetBy = User
+
+	column price_age_days
+		dataType: int64
+		formatString: 0
+		lineageTag: ec95e5c8-81dd-5dcf-9dae-4db58bb98457
+		summarizeBy: none
+		sourceColumn: price_age_days
+
+		annotation SummarizationSetBy = User
+
+	column horizon_days
+		dataType: int64
+		formatString: 0
+		lineageTag: a09aee00-42b1-5e88-9c51-58776ae736e4
+		summarizeBy: none
+		sourceColumn: horizon_days
+
+		annotation SummarizationSetBy = User
+
+	column breach_count
+		dataType: int64
+		formatString: 0
+		lineageTag: aea3bb62-fab3-5592-abce-08a80db1e2ce
+		summarizeBy: none
+		sourceColumn: breach_count
+
+		annotation SummarizationSetBy = User
+
+	column unknown_count
+		dataType: int64
+		formatString: 0
+		lineageTag: b09d2c4c-0941-5c24-86ad-b374c4c190c1
+		summarizeBy: none
+		sourceColumn: unknown_count
+
+		annotation SummarizationSetBy = User
+
+	column confidence
+		dataType: double
+		lineageTag: 59614a94-ed33-572d-9b13-e687279657ec
+		summarizeBy: none
+		sourceColumn: confidence
+
+		annotation SummarizationSetBy = User
+
+	column as_of_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 02d0f230-fe0a-5230-bd05-00ba5d8e0077
+		summarizeBy: none
+		sourceColumn: as_of_date
+
+		annotation SummarizationSetBy = User
+
+	column window_start
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 875c4410-5ec9-55dd-825f-489e018cee41
+		summarizeBy: none
+		sourceColumn: window_start
+
+		annotation SummarizationSetBy = User
+
+	column window_end
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 509f576f-e34c-5621-8fed-37a65dd92909
+		summarizeBy: none
+		sourceColumn: window_end
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_reviews = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, portfolio_id, portfolio_label, review_label, as_of_label, holdings_version, policy_version, calculation_version, exposure_label, policy_status, finished_at, is_latest, price_age_days, horizon_days, breach_count, unknown_count, confidence, as_of_date, window_start, window_end FROM pbi_reviews"),
+				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"portfolio_id", type text}, {"portfolio_label", type text}, {"review_label", type text}, {"as_of_label", type text}, {"holdings_version", type text}, {"policy_version", type text}, {"calculation_version", type text}, {"exposure_label", type text}, {"policy_status", type text}, {"finished_at", type text}, {"is_latest", Int64.Type}, {"price_age_days", Int64.Type}, {"horizon_days", Int64.Type}, {"breach_count", Int64.Type}, {"unknown_count", Int64.Type}, {"confidence", type number}, {"as_of_date", type date}, {"window_start", type date}, {"window_end", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,122 @@
+table pbi_policy_checks
+	lineageTag: f9f1eccc-a151-5c10-aa78-8a8fcb3058f1
+
+	measure 'Check Value' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_policy_checks) = 1, VAR v = SELECTEDVALUE(pbi_policy_checks[current_value]) RETURN IF(ISBLANK(v), "Unavailable", FORMAT(v, IF(SELECTEDVALUE(pbi_policy_checks[value_kind]) = "number", "0.00", "0.00%")))), BLANK())
+		lineageTag: d9334277-7ae0-5897-a6fc-b1bfdd0879c6
+
+	measure 'Check Limit' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_policy_checks) = 1, SELECTEDVALUE(pbi_policy_checks[bound]) & " " & (VAR v = SELECTEDVALUE(pbi_policy_checks[policy_limit]) RETURN IF(ISBLANK(v), "Unavailable", FORMAT(v, IF(SELECTEDVALUE(pbi_policy_checks[value_kind]) = "number", "0.00", "0.00%"))))), BLANK())
+		lineageTag: e0254152-3561-5699-a62f-a3ef0edaaeb0
+
+	measure 'Check Headroom' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_policy_checks) = 1, VAR v = SELECTEDVALUE(pbi_policy_checks[distance_to_limit]) RETURN IF(ISBLANK(v), "Unavailable", IF(SELECTEDVALUE(pbi_policy_checks[value_kind]) = "number", FORMAT(v, "+0.00;-0.00;0.00"), FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp"))), BLANK())
+		lineageTag: 22f8311b-b8e4-5487-8b92-06b5df05e95e
+
+	measure 'Check Status' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_policy_checks) = 1, UPPER(SELECTEDVALUE(pbi_policy_checks[status]))), BLANK())
+		lineageTag: cf40d647-dadb-5185-8dbf-3fc7d0f5aed6
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: 8aa7f742-b3fb-5ee3-a0d3-257f19a310fb
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column limit_name
+		dataType: string
+		lineageTag: ebf6f44b-c79e-521b-a5ab-e9d1714ded41
+		summarizeBy: none
+		sourceColumn: limit_name
+
+		annotation SummarizationSetBy = User
+
+	column metric
+		dataType: string
+		lineageTag: 6dbc2421-de3d-5dcf-ad20-fb17ce8f4e88
+		summarizeBy: none
+		sourceColumn: metric
+
+		annotation SummarizationSetBy = User
+
+	column metric_label
+		dataType: string
+		lineageTag: eb7198e8-a713-5c2f-9bae-dbd90e9681e3
+		summarizeBy: none
+		sourceColumn: metric_label
+
+		annotation SummarizationSetBy = User
+
+	column value_kind
+		dataType: string
+		lineageTag: 29ca703e-0f79-5161-b377-b15017d1676f
+		summarizeBy: none
+		sourceColumn: value_kind
+
+		annotation SummarizationSetBy = User
+
+	column bound
+		dataType: string
+		lineageTag: a785c45d-4a19-5a20-b34f-6d1fe6b240c7
+		summarizeBy: none
+		sourceColumn: bound
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: 28725719-0900-5f3e-88bb-37dfa5b4d1bc
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column severity
+		dataType: string
+		lineageTag: c38811c7-b6bb-56b4-8ecd-3877869a997f
+		summarizeBy: none
+		sourceColumn: severity
+
+		annotation SummarizationSetBy = User
+
+	column rule_version
+		dataType: string
+		lineageTag: 2996f37d-5506-567c-b401-6c049f65c357
+		summarizeBy: none
+		sourceColumn: rule_version
+
+		annotation SummarizationSetBy = User
+
+	column current_value
+		dataType: double
+		lineageTag: 8621112c-34cf-5782-aa77-1ecd040406ac
+		summarizeBy: none
+		sourceColumn: current_value
+
+		annotation SummarizationSetBy = User
+
+	column policy_limit
+		dataType: double
+		lineageTag: 5b300034-e731-570c-986e-1e1fafc9c1bb
+		summarizeBy: none
+		sourceColumn: policy_limit
+
+		annotation SummarizationSetBy = User
+
+	column distance_to_limit
+		dataType: double
+		lineageTag: 68c9a7e9-fdc0-5e2d-a367-4c41a371828c
+		summarizeBy: none
+		sourceColumn: distance_to_limit
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_policy_checks = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, limit_name, metric, metric_label, value_kind, bound, status, severity, rule_version, current_value, policy_limit, distance_to_limit FROM pbi_policy_checks"),
+				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"limit_name", type text}, {"metric", type text}, {"metric_label", type text}, {"value_kind", type text}, {"bound", type text}, {"status", type text}, {"severity", type text}, {"rule_version", type text}, {"current_value", type number}, {"policy_limit", type number}, {"distance_to_limit", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

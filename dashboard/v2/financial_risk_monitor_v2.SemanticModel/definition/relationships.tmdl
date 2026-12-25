@@ -1,0 +1,23 @@
+relationship 20de81b4-33f5-52c0-8985-dc698cf35396
+	fromColumn: pbi_portfolio_risk.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship 18e22c46-6a97-5b3e-891d-c26f5454a2ca
+	fromColumn: pbi_asset_risk.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship fd26dc24-fe32-5398-8b5d-630429904e92
+	fromColumn: pbi_holdings.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship 9845a403-2114-55b5-b4ac-03ea5d6e4dd5
+	fromColumn: pbi_policy_checks.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship 0978f68a-f1c4-5f14-a855-82a78f0490c7
+	fromColumn: pbi_risk_changes.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship 8d9f838f-7f76-5ad9-a567-1949a42097b4
+	fromColumn: pbi_events.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id

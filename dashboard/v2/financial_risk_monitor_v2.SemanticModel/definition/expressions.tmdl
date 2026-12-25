@@ -1,0 +1,4 @@
+expression DatabasePath = "C:\FinancialRiskMonitor\database\financial_risk.db" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 55a4ec4e-a97e-5bb1-ba70-10d11a951a2d
+
+	annotation PBI_ResultType = Text
