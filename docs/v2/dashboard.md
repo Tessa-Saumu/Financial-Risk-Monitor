@@ -35,6 +35,13 @@ The Allocation Input page also needs Python. See [allocation_input.md](allocatio
 | `pbi_contributions` | review and asset | risk contribution, rank and driver or reducer label |
 | `pbi_diversification` | review, date and window | diversification values, history and reconciliation totals |
 | `pbi_correlations` | review, date, window and asset pair | correlation matrix |
+| `pbi_scenarios` | review and scenario | selector, outcome, metrics, baseline and deltas |
+| `pbi_scenario_checks` | review, scenario and limit | limits before and after |
+| `pbi_scenario_weights` | review, allocation and asset | current, submitted and effective weights |
+| `pbi_scenario_contributions` | review, scenario and asset | risk share, current and scenario |
+| `pbi_scenario_bands` | review, scenario, percentile and step | fan chart |
+| `pbi_replay_path` | review, replay and step | actual path |
+| `pbi_allocation_searches` | review and search | heuristic search outcomes |
 
 - Every fact view joins `pbi_reviews` on `calculation_run_id` only: many to one, single direction. Tables cannot filter each other, so choosing a ticker never changes a portfolio value.
 - Measures return the stored value of the one selected review. Without exactly one review, cards show "Select one review" and tables are empty. No measure sums or averages.
@@ -46,6 +53,15 @@ The Allocation Input page also needs Python. See [allocation_input.md](allocatio
 - Freshness shows the days between the last common price and the review, and marks a review older than 7 days as STALE.
 - Volatility is annualized. VaR and CVaR are 1-day values at 95% confidence. Changes are in percentage points (pp), or score points for the risk score.
 - Trends and changes use the current weights over past dates, so they show market changes, not past holdings.
+
+## Scenario Lab
+
+- The selector lists the scenarios of the selected review. Scenario tables are not related to each other: each measure reads the rows whose `scenario_id` equals the selected one, and is blank without one selection.
+- Cards show current / scenario (change). A replay shows no baseline or change. Its return and drawdown are shown beside the latest window with the same number of returns.
+- The rate shock is a one-off return. Its daily metrics and policy checks equal the baseline and do not include that loss.
+- The fan chart is empty for replays and the actual path is empty for everything else. Ending below the threshold and falling by the threshold on the way are separate probabilities.
+- Outcomes: within policy, improved but still breaching, breaching, not verified, or unavailable with a reason. The search table reports when no feasible candidate was found within the budget.
+- No measure recalculates a risk value. The V1 score multiplier is not used.
 
 ## Change the report
 
@@ -75,8 +91,8 @@ The export reads the base tables, not the `pbi_` views. Select each review in De
 ## Desktop checklist (not done yet)
 
 - [ ] The project opens without a repair or schema message.
-- [ ] Refresh completes for all ten tables.
-- [ ] The model view shows nine single-direction relationships to `pbi_reviews`.
+- [ ] Refresh completes for all 17 ODBC tables.
+- [ ] The model view shows 16 single-direction relationships to `pbi_reviews`.
 - [ ] Selecting each portfolio changes every card, table and chart on the page.
 - [ ] Both selectors keep their choice on the Asset Changes and Risk Decomposition pages, and all page buttons work.
 - [ ] Selecting a ticker leaves the portfolio values unchanged.
@@ -90,3 +106,7 @@ The export reads the base tables, not the `pbi_` views. Select each review in De
 - [ ] Screenshots are saved of Risk Decomposition for a hedged and a concentrated portfolio.
 - [ ] Screenshots are saved for a normal, a breach and an unknown review.
 - [ ] Text is readable and nothing is cut off at 100% zoom.
+- [ ] Scenario Lab: the selector lists only scenarios of the selected review and changes every scenario visual.
+- [ ] Scenario Lab: a replay shows a path and no bands. A synthetic stress shows bands and no path.
+- [ ] Scenario Lab: values match `scenarios`, `scenario_policy_checks` and `allocation_weights` in SQLite.
+- [ ] Scenario Lab: an edited allocation appears after a refresh. If it is missing, refresh again, because the ODBC tables may load before Python stores the result.
