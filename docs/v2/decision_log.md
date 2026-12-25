@@ -48,6 +48,8 @@
 | 2026-12-25 | #26 | The matrix uses the full estimation window only | It matches the covariance behind the contributions, and the 63-interval history is a separate, labelled chart |
 | 2026-12-25 | #26 | "Undefined" and "Unavailable" are different texts | Undefined has no mathematical meaning, unavailable was not stored |
 | 2026-12-25 | #26 | Page buttons are used instead of row drill-through | Drill-through needs page filter bindings that cannot be checked without Desktop |
+| 2026-12-25 | #26 | Add a shared asset table (`pbi_assets`) for drill-through | Drill-through needs the same field on the source and target; portfolio totals ignore it |
+| 2026-12-25 | #26 | Drill-through passes only the asset, not the other filters | Synced selectors already carry the review; hidden filters would leave the page blank after a portfolio change |
 | 2026-12-25 | #27 | Assume late-leaning publication lags and label them `assumed_lag_revised_data` | The database has observation dates only and exact ALFRED vintages are not loaded |
 | 2026-12-25 | #27 | Do not use FRED `realtime_start` as a release date | A default request returns the request date |
 | 2026-12-25 | #27 | Keep 35 days as the monthly gap limit, add 7 days for daily series, and list October 2025 as a known gap | A missing month must still be flagged; staleness limits are separate (85 and 100 days) |
