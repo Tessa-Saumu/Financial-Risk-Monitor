@@ -126,6 +126,7 @@ Checked on 2026-12-25 with Power BI Desktop 2.161, live data to 2026-12-24, thre
 - [x] A replay shows a path, no bands and "Not simulated". An allocation shows bands and no path.
 - [x] An allocation edited in Desktop appears in the Scenario Lab after a refresh.
 - [x] Screenshots are saved in `assets/` for a breach and a review within policy.
-- [ ] A hedge with a negative bar, and a review whose policy status is UNKNOWN. The live portfolios contain neither; both are covered by automated tests.
+- [x] A review with an unknown check reads "UNKNOWN: 1 not checked" in amber. No live portfolio has one, so one stored check was set to unknown in a test copy.
+- [x] A hedge has a negative share and the role Reducer. With 60% SPY and 40% TLT at the end of 2020, TLT is -2.7% of risk. Read from the loaded model; the bar itself was not viewed.
 
-On a laptop with 8 GB of memory, a full refresh took about three minutes and the Scenario Lab up to a minute to draw. Close other programs first.
+On a laptop with 8 GB of memory, a full refresh took about three minutes and the Scenario Lab up to a minute to draw. Close other programs first. Once, with about 340 MB of free memory, the refresh stopped with "A cyclic reference was encountered". The queries have no cycle, and refreshing again worked.
