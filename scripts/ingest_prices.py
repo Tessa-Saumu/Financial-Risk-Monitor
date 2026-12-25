@@ -2,18 +2,25 @@
 ingest_prices.py — pulls historical asset price data from Yahoo Finance
 via yfinance and writes OHLCV rows to the raw_prices SQLite table.
 
+Prices are split and dividend adjusted (auto_adjust=True). Yahoo rewrites past
+adjusted prices after each dividend, so appended rows can sit on a different
+basis from older ones. Use --full to replace the whole history on one basis.
+
 Usage:
     python -m scripts.ingest_prices
+    python -m scripts.ingest_prices --full
 """
+import argparse
 import logging
 import sqlite3
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
 import pandas as pd
 import yfinance as yf
 
 from config import DB_PATH, MIN_ROWS_PER_TICKER, MIN_TICKERS_REQUIRED, PRICE_START_DATE, TICKERS
+from scripts.init_db import PRICE_METADATA_SQL
 
 logger = logging.getLogger(__name__)
 
@@ -107,16 +114,26 @@ def _upsert_prices(conn: sqlite3.Connection, rows: list[tuple]) -> int:
     return len(rows)
 
 
+def _record_basis(conn: sqlite3.Connection, ticker: str, load_type: str) -> None:
+    """Record how the ticker's stored prices were adjusted and loaded."""
+    conn.execute(
+        "INSERT OR REPLACE INTO price_metadata VALUES (?, 'yahoo_auto_adjusted_close', ?, ?)",
+        (ticker, load_type, datetime.now(timezone.utc).isoformat()),
+    )
+    conn.commit()
+
+
 # ── Public function ───────────────────────────────────────────────────────────
 
 
-def ingest_prices(db_path: str = DB_PATH) -> None:
+def ingest_prices(db_path: str = DB_PATH, full_refresh: bool = False) -> None:
     """
     Download OHLCV data for all tickers in config.TICKERS and write to raw_prices.
 
     - First run  : downloads from PRICE_START_DATE to today.
     - Subsequent : fetches only the delta from the last stored date.
     - Re-run safe: INSERT OR REPLACE on (date, ticker) prevents duplicates.
+    - full_refresh: replaces each ticker's history so it has one adjustment basis.
     - Abort gate : raises RuntimeError if fewer than MIN_TICKERS_REQUIRED succeed,
                    so the downstream pipeline does not run on insufficient data.
     """
@@ -128,11 +145,12 @@ def ingest_prices(db_path: str = DB_PATH) -> None:
 
     conn = sqlite3.connect(db_path)
     try:
+        conn.execute(PRICE_METADATA_SQL)
         for ticker in TICKERS:
             logger.info("Processing %s", ticker)
 
             # 1. Work out what window to fetch
-            last_stored = _get_last_stored_date(conn, ticker)
+            last_stored = None if full_refresh else _get_last_stored_date(conn, ticker)
             start, end = _fetch_window(last_stored)
 
             if start == "":
@@ -163,7 +181,10 @@ def ingest_prices(db_path: str = DB_PATH) -> None:
                 )
                 for idx, row in df.iterrows()
             ]
+            if full_refresh:
+                conn.execute("DELETE FROM raw_prices WHERE ticker = ?", (ticker,))
             written = _upsert_prices(conn, rows)
+            _record_basis(conn, ticker, "incremental" if last_stored else "full")
 
             # 4. Validate row count on initial load only
             if last_stored is None:
@@ -210,4 +231,6 @@ if __name__ == "__main__":
         format="%(asctime)s | %(levelname)-8s | %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S",
     )
-    ingest_prices()
+    parser = argparse.ArgumentParser(description="Load prices from Yahoo Finance.")
+    parser.add_argument("--full", action="store_true", help="replace the whole history on one adjustment basis")
+    ingest_prices(full_refresh=parser.parse_args().full)
