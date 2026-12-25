@@ -59,3 +59,8 @@
 - Added descriptive macro regimes (rate direction, yield curve, inflation trend, volatility) with assumed publication lags, stored per review in `macro_context`.
 - Added DGS2 to the FRED series, and `macro_vintages` for retrieval time and FRED real-time dates.
 - Macro gap checks now depend on series frequency and known source gaps.
+
+### #35 Risk outlook evaluation and defensible outputs
+
+- Evaluated a Prophet volatility outlook against four simple baselines on held-out data (`scripts/evaluate_risk_outlook.py`, `docs/v2/risk_outlook_evaluation.md`).
+- Each review stores a `risk_outlook` row (migration 9). It currently reads "validated forward risk outlook unavailable".

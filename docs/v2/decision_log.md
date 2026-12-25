@@ -42,3 +42,8 @@
 | 2026-12-25 | #27 | Keep 35 days as the monthly gap limit, add 7 days for daily series, and list October 2025 as a known gap | A missing month must still be flagged; staleness limits are separate (85 and 100 days) |
 | 2026-12-25 | #27 | A missing month makes a component unknown | Filling it would invent an observation |
 | 2026-12-25 | #27 | Put the macro fingerprint and classifier version in the run parameters | A changed macro input makes a new run while the price fingerprint keeps its meaning |
+| 2026-12-25 | #35 | Do not keep the Prophet risk outlook | Test error was 14.8% below the best baseline, but the 80% band covered 54.4% of outcomes and the written minimum was 70% |
+| 2026-12-25 | #35 | Fix the target, splits and criteria in a commit before the first run | The numbers could not influence the rules |
+| 2026-12-25 | #35 | Treat simple baselines as references, not candidates | The lowest error alone does not make a validated outlook |
+| 2026-12-25 | #35 | Do not tune or recalibrate on the same test period | It has been used once, so a new attempt needs later data |
+| 2026-12-25 | #35 | Keep the V1 Prophet price forecast unchanged | It is a separate capability and not a risk measure |
