@@ -1,0 +1,39 @@
+{
+  "portfolio_id": "sample_concentrated",
+  "portfolio_name": "Sample: concentrated (synthetic)",
+  "base_currency": "USD",
+  "active": true,
+  "holdings": {
+    "as_of_date": "2026-07-01",
+    "weights": [
+      {
+        "ticker": "QQQ",
+        "weight": 0.4
+      },
+      {
+        "ticker": "AAPL",
+        "weight": 0.2
+      },
+      {
+        "ticker": "BTC-USD",
+        "weight": 0.25
+      },
+      {
+        "ticker": "ETH-USD",
+        "weight": 0.15
+      }
+    ]
+  },
+  "policy": {
+    "effective_date": "2026-07-01",
+    "confidence": 0.95,
+    "horizon_days": 1,
+    "limits": {
+      "max_volatility": 0.14,
+      "max_drawdown": 0.2,
+      "max_cvar": 0.025,
+      "max_single_name_weight": 0.3,
+      "min_effective_bets": 2
+    }
+  }
+}
