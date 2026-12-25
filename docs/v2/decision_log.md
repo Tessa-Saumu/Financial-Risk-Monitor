@@ -50,3 +50,6 @@
 | 2026-12-25 | #32 | No default funding rule when weights do not sum to 1.0 | The user decides who absorbs the difference; nothing is rescaled silently |
 | 2026-12-25 | #32 | Results are attached to the review they were tested on, and stored once per request | Baseline and candidate always share the same inputs |
 | 2026-12-25 | #32 | Refuse to evaluate if stored prices changed since the review | The baseline would no longer match |
+| 2026-12-25 | #33 | Use a deterministic beam search ordered by turnover | Simple to explain, needs no optimizer or random seed, and tries small changes first |
+| 2026-12-25 | #33 | Check every candidate again through the normal evaluator before storing it | The search cannot mark its own result as compliant |
+| 2026-12-25 | #33 | Default step 1 point, turnover 30%, 2,000 evaluations | Runs in seconds; each can be changed on the command line |

@@ -70,3 +70,8 @@
 - Added `python -m scripts.evaluate_allocation`, which compares a proposed allocation with a stored review.
 - Added three explicit change modes and funding rules (`models/portfolio/allocation.py`).
 - Added the `allocations` and `allocation_weights` tables and the `allocation_comparison` view.
+
+### #33 Bounded risk-restoring allocation heuristic
+
+- Added `python -m scripts.find_allocation`, which searches for a low-turnover allocation inside every policy limit.
+- Added `models/portfolio/heuristic.py` and the `allocation_searches` table.
