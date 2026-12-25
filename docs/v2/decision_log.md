@@ -87,3 +87,5 @@
 | 2026-12-25 | #35 | Treat simple baselines as references, not candidates | The lowest error alone does not make a validated outlook |
 | 2026-12-25 | #35 | Do not tune or recalibrate on the same test period | It has been used once, so a new attempt needs later data |
 | 2026-12-25 | #35 | Keep the V1 Prophet price forecast unchanged | It is a separate capability and not a risk measure |
+| 2026-12-25 | #37 | Scenario tables relate only to reviews, and measures match the selected scenario_id | avoids many-to-many relationships |
+| 2026-12-25 | #37 | Replays have no delta from the baseline | the window lengths differ |
