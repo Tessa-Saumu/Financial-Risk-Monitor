@@ -66,7 +66,10 @@ def load_base_review(conn: sqlite3.Connection, run_id: str, extra_tickers: Colle
         raise AllocationError(["base review: stored prices have changed since it ran; run the review again first"])
     if added := sorted(set(extra_tickers) - held):
         wider = build_panel(prices, sorted(held | set(added)), ASSET_CLASS, run["as_of_date"], rules)
-        if not wider.window.index.equals(panel.window.index) or wider.periods_per_year != panel.periods_per_year:
+        if wider.periods_per_year != panel.periods_per_year:
+            raise AllocationError([f"changes: {', '.join(added)} trades on market days, but the base review of a "
+                                   "crypto-only portfolio uses every calendar day"])
+        if not wider.window.index.equals(panel.window.index):
             raise AllocationError([f"changes: {', '.join(added)} has no prices on every date of the base review window"])
         panel = wider
     evaluation = EvaluationSettings(run["window_end"], run["seed"], panel.periods_per_year, rules.min_observations,
