@@ -165,7 +165,16 @@ def dashboard_headlines(conn: sqlite3.Connection) -> list[dict]:
             s.change_7d AS score_change_7d, s.change_30d AS score_change_30d,
             o.change_7d AS volatility_change_7d, o.change_30d AS volatility_change_30d,
             (SELECT COUNT(*) FROM risk_events e
-             WHERE e.calculation_run_id = r.calculation_run_id AND e.breach_status <> 'resolved') AS open_events
+             WHERE e.calculation_run_id = r.calculation_run_id AND e.breach_status <> 'resolved') AS open_events,
+            (SELECT c.ticker FROM risk_contributions c WHERE c.calculation_run_id = r.calculation_run_id
+             AND c.status = 'ok' ORDER BY c.component DESC, c.ticker LIMIT 1) AS top_driver,
+            (SELECT c.percentage FROM risk_contributions c WHERE c.calculation_run_id = r.calculation_run_id
+             AND c.status = 'ok' ORDER BY c.component DESC, c.ticker LIMIT 1) AS top_driver_share,
+            (SELECT SUM(c.component) FROM risk_contributions c
+             WHERE c.calculation_run_id = r.calculation_run_id) AS component_total,
+            (SELECT SUM(c.percentage) FROM risk_contributions c
+             WHERE c.calculation_run_id = r.calculation_run_id) AS percentage_total,
+            d.sum_of_parts_volatility, d.diversification_benefit, d.effective_bets, d.weighted_correlation
         FROM runs r
         LEFT JOIN portfolio_risk k ON k.calculation_run_id = r.calculation_run_id AND k.date = r.window_end
         LEFT JOIN policy_checks v ON v.calculation_run_id = r.calculation_run_id AND v.limit_name = 'max_volatility'
@@ -173,4 +182,6 @@ def dashboard_headlines(conn: sqlite3.Connection) -> list[dict]:
             AND s.subject = 'portfolio' AND s.metric = 'risk_score'
         LEFT JOIN risk_changes o ON o.calculation_run_id = r.calculation_run_id
             AND o.subject = 'portfolio' AND o.metric = 'volatility'
+        LEFT JOIN diversification d ON d.calculation_run_id = r.calculation_run_id AND d.window = (
+            SELECT MAX(window) FROM diversification m WHERE m.calculation_run_id = r.calculation_run_id)
         WHERE r.recency = 1 ORDER BY r.portfolio_id, r.as_of_date DESC""", ())

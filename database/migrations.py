@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 from database.connection import connect, transaction
 from database.dashboard_views import DASHBOARD_VIEWS
+from database.decomposition_views import DECOMPOSITION_VIEWS
 from scripts.init_db import SCHEMA_SQL as V1_SCHEMA
 
 CORE = """
@@ -249,6 +250,7 @@ MIGRATIONS: list[tuple[int, str, str]] = [
     (3, "policy checks, changes and event lifecycle", POLICY_EVENTS),
     (5, "dashboard views", DASHBOARD_VIEWS),
     (6, "diversification and correlations", DIVERSIFICATION),
+    (13, "risk decomposition views", DECOMPOSITION_VIEWS),
 ]
 
 
