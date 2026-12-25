@@ -30,12 +30,12 @@ PAGE = Page("portfolio_review", "Portfolio Review", (
         "pbi_portfolio_risk.Volatility Trend": "Volatility", "pbi_portfolio_risk.Volatility Limit": "Policy limit"}),
     line("score trend", Box(436, 350, 410, 250), "Risk score trend (current weights)", DATE, {
         "pbi_portfolio_risk.Risk Score Trend": "Risk score"}),
-    table("drivers", Box(856, 350, 408, 120), "Primary risk drivers", {
+    table("drivers", Box(856, 350, 408, 110), "Primary risk drivers", {
         "pbi_contributions.driver_rank": "Rank", "pbi_contributions.ticker": "Ticker",
         "pbi_contributions.Contribution Weight": "Weight", "pbi_contributions.Contribution Percentage": "Share of risk",
         "pbi_contributions.role_label": "Role"},
         ("pbi_contributions.driver_rank", "Ascending"), (equals("pbi_contributions.is_top_driver", 1),)),
-    table("macro summary", Box(856, 478, 408, 122), "Macro regime (association, not cause)", {
+    table("macro summary", Box(856, 466, 408, 134), "Macro regime (association, not cause)", {
         "pbi_macro_context.component_label": "Component", "pbi_macro_context.state_label": "State",
         "pbi_macro_context.change_label": "Since previous review"}),
     table("footer", Box(16, 608, 1040, 104), "Freshness and versions", {
