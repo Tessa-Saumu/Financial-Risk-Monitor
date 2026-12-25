@@ -144,6 +144,14 @@ def test_asset_without_full_history_is_refused(tmp_path):
             evaluate_allocation(c, run, AllocationRequest("gold", "percentage_points", {"GLD": 0.1}, "proportional"))
 
 
+def test_listed_asset_cannot_join_a_crypto_only_review(tmp_path):
+    portfolio = make_portfolio(weights={"BTC-USD": 0.5, "ETH-USD": 0.5})
+    with connect(build_database(str(tmp_path / "x.db"), [portfolio])) as c:
+        run = run_review(c, "p1", "2024-12-31", settings=FAST).run_id
+        with pytest.raises(AllocationError, match="every calendar day"):
+            evaluate_allocation(c, run, AllocationRequest("add", "percentage_points", {"SPY": 0.1}, "proportional"))
+
+
 def test_changed_prices_are_refused(conn, run_id):
     conn.execute("UPDATE raw_prices SET close = close * 2 WHERE ticker = 'SPY' AND date = '2024-12-30'")
     with pytest.raises(AllocationError, match="prices have changed"):
