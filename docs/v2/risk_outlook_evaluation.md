@@ -90,7 +90,7 @@ The V1 Prophet price forecast is unchanged and separate. Its price interval is n
 ## How to rerun
 
 ```
-python -m scripts.evaluate_risk_outlook --db data/financial_data.db --out results.json
+python -m scripts.evaluate_risk_outlook --out results.json
 ```
 
 It took 92 seconds. The JSON holds every forecast, its origin and its target dates.

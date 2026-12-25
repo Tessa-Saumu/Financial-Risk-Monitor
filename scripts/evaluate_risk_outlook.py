@@ -1,7 +1,7 @@
 """Compare the Prophet volatility model with simple baselines on held-out data.
 
 Usage:
-    python -m scripts.evaluate_risk_outlook --db data/financial_data.db --out results.json
+    python -m scripts.evaluate_risk_outlook --db database/financial_risk.db --out results.json
 """
 import argparse
 import json
