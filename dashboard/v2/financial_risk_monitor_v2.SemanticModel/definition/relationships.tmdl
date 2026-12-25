@@ -53,3 +53,23 @@ relationship 5f15b25a-55b0-577c-a98c-ee24627833cf
 relationship b5a229be-c65c-583f-98c7-6c040109c968
 	fromColumn: pbi_risk_outlook.calculation_run_id
 	toColumn: pbi_reviews.calculation_run_id
+
+relationship 92301b49-e816-53cb-8300-c3c9c0af9571
+	fromColumn: pbi_asset_risk.ticker
+	toColumn: pbi_assets.ticker
+
+relationship 11488e83-5946-5ac9-b5f2-791bb095315e
+	fromColumn: pbi_holdings.ticker
+	toColumn: pbi_assets.ticker
+
+relationship bfcd0b8b-0f82-5867-bb43-40cacc8399f3
+	fromColumn: pbi_risk_changes.subject
+	toColumn: pbi_assets.ticker
+
+relationship 87a306d5-0bac-532d-83b9-48efba1406fc
+	fromColumn: pbi_events.subject_label
+	toColumn: pbi_assets.ticker
+
+relationship 122b08b4-06c2-5670-87fa-9df10c5e8427
+	fromColumn: pbi_contributions.ticker
+	toColumn: pbi_assets.ticker

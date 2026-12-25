@@ -1,5 +1,5 @@
 """Builders for PBIR visual.json content (visualContainer schema 2.10.0)."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import NamedTuple
 
 from dashboard.allocation_input import RESULT
@@ -29,6 +29,7 @@ class Page:
     key: str
     title: str
     visuals: tuple[Visual, ...]
+    drill_field: str = ""  # drilling through on this 'table.column' opens the page filtered to one value
 
 
 def literal(value: str | bool | int) -> dict:
@@ -103,6 +104,14 @@ def matrix(key: str, box: Box, title: str, rows: str, columns: str, value: str,
     objects = {"subTotals": [{"properties": {"rowSubtotals": literal(False), "columnSubtotals": literal(False)}}]}
     roles = {"Rows": {rows: "Ticker"}, "Columns": {columns: "Ticker"}, "Values": {value: title}}
     return Visual(key, box, _query_visual("pivotTable", title, roles, objects), filters)
+
+
+def explain(visual: Visual, text: str) -> Visual:
+    """Add a help icon whose tooltip explains the visual."""
+    objects = {**visual.body["visualContainerObjects"],
+               "visualHeader": [{"properties": {"show": literal(True), "showTooltipButton": literal(True)}}],
+               "visualHeaderTooltip": [{"properties": {"text": literal(text)}}]}
+    return replace(visual, body={**visual.body, "visualContainerObjects": objects})
 
 
 def slicer(key: str, box: Box, title: str, column: str, direction: str = "Ascending") -> Visual:
