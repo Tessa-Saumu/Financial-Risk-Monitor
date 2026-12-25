@@ -133,3 +133,9 @@
 
 - Added `tests/test_v2_acceptance.py`, which reconciles every stored number for five portfolio types.
 - Added `docs/v2/validation.md` with what passed and what is still open.
+
+### #40 V2 documentation and release preparation
+
+- Updated `README.md`, `STRUCTURE.md` and `docs/schema_diagram.md` for V2.
+- Added `docs/v2/release_notes_draft.md` with upgrade steps and the checks to finish before tagging.
+- Added `dashboard/financial_risk_monitor_v2.pbix`, the V2 report as a normal Power BI file.

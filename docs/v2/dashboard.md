@@ -90,6 +90,8 @@ The Allocation Input page also needs Python. See [allocation_input.md](allocatio
 
 Edit `dashboard/model.py` (tables and measures) or `dashboard/pages/`, then run `python -m dashboard.build_report` and commit the output. To add a page, write a module with a `PAGE` and list it in `dashboard/pages/__init__.py`. The build replaces changes made in Desktop, so copy those into the specs first.
 
+`dashboard/financial_risk_monitor_v2.pbix` is a saved copy of this project with synthetic sample portfolios and market data to 2026-12-24. After changing the project, open the `.pbip`, refresh, and use File > Save as > Power BI file to replace the copy. Set neutral paths first, because the file stores them.
+
 ## Reconcile with SQLite
 
 ```
