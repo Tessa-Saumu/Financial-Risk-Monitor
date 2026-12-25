@@ -78,6 +78,9 @@ class ScenarioInputs:
     """Transformed asset returns (one column per holding) and the weights applied to them."""
     returns: pd.DataFrame
     weights: Mapping[str, float]
+    one_off_return: float = 0.0  # portfolio return applied once, in the first simulated interval
+    assumptions: Mapping[str, object] = field(default_factory=dict)
+    expected_direction: str | None = None
 
 
 @dataclass(frozen=True)
@@ -108,6 +111,9 @@ class ScenarioResult:
     statistics: Mapping[str, float] = field(default_factory=dict)
     bands: tuple[dict, ...] = ()
     paths: tuple[dict, ...] = ()
+    one_off_return: float = 0.0
+    assumptions: Mapping[str, object] = field(default_factory=dict)
+    expected_direction: str | None = None
 
     def as_rows(self) -> Rows:
         """Rows per table. An unavailable scenario has only its scenarios row."""
@@ -133,6 +139,9 @@ class ScenarioResult:
             "scenario_contributions": [{**key, **c.as_row()} for c in self.contributions],
             "scenario_bands": [{**key, **row} for row in self.bands],
             "scenario_paths": [{**key, **row} for row in self.paths],
+            "scenario_assumptions": [{
+                **key, "one_off_return": self.one_off_return, "expected_direction": self.expected_direction,
+                "assumptions": json.dumps(dict(self.assumptions), sort_keys=True)}] if self.assumptions else [],
         }
 
 
@@ -163,6 +172,8 @@ def _check_inputs(inputs: ScenarioInputs) -> None:
         errors.append("returns: contain missing or infinite values")
     elif (values <= -1).any():
         errors.append("returns: contain a loss of 100% or more")
+    if not math.isfinite(inputs.one_off_return) or inputs.one_off_return <= -1:
+        errors.append("one_off_return: must be finite and above -100%")
     if errors:
         raise ScenarioUnavailable("; ".join(errors))
 
@@ -182,6 +193,7 @@ def evaluate_scenario(definition: ScenarioDefinition, inputs: ScenarioInputs,
     cov = covariance(inputs.returns, settings.periods_per_year)
     spread = diversification(inputs.weights, cov)
     growth = bootstrap_paths(returns, definition.n_paths, definition.horizon_days, settings.seed)
+    growth = growth * (1 + inputs.one_off_return)
     bands, paths = _path_rows(growth, path_dates(settings.origin, definition.horizon_days, settings.periods_per_year))
     return ScenarioResult(
         definition, settings.seed, settings.origin, "ok",
@@ -189,7 +201,9 @@ def evaluate_scenario(definition: ScenarioDefinition, inputs: ScenarioInputs,
         weights=dict(inputs.weights), metrics=metrics,
         checks=tuple(evaluate(policy_values(metrics, inputs.weights, spread.effective_bets), settings.limits)),
         contributions=tuple(attribute(inputs.weights, cov)),
-        statistics=path_statistics(growth, definition.loss_threshold), bands=bands, paths=paths, diversification=spread)
+        statistics=path_statistics(growth, definition.loss_threshold), bands=bands, paths=paths, diversification=spread,
+        one_off_return=inputs.one_off_return, assumptions=inputs.assumptions,
+        expected_direction=inputs.expected_direction)
 
 
 def unavailable(definition: ScenarioDefinition, settings: EvaluationSettings, reason: str) -> ScenarioResult:

@@ -6,9 +6,17 @@ ScenarioInputs, or raises ScenarioUnavailable(reason), and listing it in SCENARI
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
+from config import BOND_SENSITIVITIES
 from models.portfolio.scenarios import (EvaluationSettings, ScenarioDefinition, ScenarioInputs, ScenarioResult,
                                         evaluate_scenario, unavailable)
+from models.portfolio.stress import (BondSensitivity, raise_correlation, rate_shock,
+                                     scale_volatility, varying_assets)
 from pipeline.context import ReviewContext, ReviewSettings
+
+VOLATILITY_FACTOR = 2.0
+CORRELATION_MIXTURE = 0.5
+RATE_SHOCK_BP = 100.0
+BONDS = {ticker: BondSensitivity(**values) for ticker, values in BOND_SENSITIVITIES.items()}
 
 
 @dataclass(frozen=True)
@@ -31,8 +39,60 @@ def baseline(ctx: ReviewContext) -> ScenarioInputs:
     return ScenarioInputs(ctx.panel.window, ctx.weights)
 
 
+def double_volatility(ctx: ReviewContext) -> ScenarioInputs:
+    returns = scale_volatility(ctx.panel.window, VOLATILITY_FACTOR)
+    return ScenarioInputs(returns, ctx.weights, expected_direction="higher_volatility", assumptions={
+        "mean": "unchanged", "volatility_multiplier": VOLATILITY_FACTOR,
+        "covariance_multiplier": VOLATILITY_FACTOR ** 2})
+
+
+def correlation_crisis(ctx: ReviewContext) -> ScenarioInputs:
+    window = ctx.panel.window
+    varying = varying_assets(window)
+    affected = sum(ctx.weights[t] > 0 for t in varying) > 1
+    return ScenarioInputs(
+        raise_correlation(window, CORRELATION_MIXTURE), ctx.weights,
+        expected_direction="higher_volatility" if affected else "unchanged",
+        assumptions={"target": "(1 - k) * sample correlation + k * ones", "k": CORRELATION_MIXTURE,
+                     "mean": "unchanged", "asset_volatility": "unchanged",
+                     "constant_assets": sorted(set(window) - set(varying))})
+
+
+def parallel_rate_shock(ctx: ReviewContext) -> ScenarioInputs:
+    """A one-off repricing of supported bonds. Daily returns do not change."""
+    impacts = rate_shock(ctx.weights, BONDS, RATE_SHOCK_BP)
+    total = sum(impacts.values())
+    held = {ticker for ticker, weight in ctx.weights.items() if weight > 0}
+    return ScenarioInputs(
+        ctx.panel.window, ctx.weights, one_off_return=total,
+        expected_direction="lower_value" if total < 0 else "higher_value" if total > 0 else "unchanged",
+        assumptions={
+            "timing": "first simulated interval", "modelled_holdings": sorted(impacts),
+            "modelled_weight": sum(ctx.weights[t] for t in impacts), "not_modelled": sorted(held - set(impacts)),
+            "portfolio_impact_by_holding": impacts,
+            "sensitivity_after_review_date": sorted(t for t in impacts if BONDS[t].as_of > ctx.as_of),
+            "daily_metrics": "unchanged: volatility, VaR, CVaR, drawdown and score do not estimate a one-off shock",
+            "path_metrics": "include the shock"})
+
+
+def _rate_parameters() -> tuple[dict[str, float | str], dict[str, tuple[float, float]]]:
+    """Shock size and bond metadata, so that a change to either gives a new scenario ID."""
+    parameters: dict[str, float | str] = {"basis_points": RATE_SHOCK_BP}
+    bounds = {"basis_points": (-300.0, 300.0)}
+    for ticker, bond in BONDS.items():
+        parameters |= {f"{ticker}_duration": bond.duration, f"{ticker}_convexity": bond.convexity,
+                       f"{ticker}_as_of": bond.as_of, f"{ticker}_source": bond.source}
+        bounds |= {f"{ticker}_duration": (0.0, 50.0), f"{ticker}_convexity": (0.0, 2000.0)}
+    return parameters, bounds
+
+
 SCENARIOS = [
     Scenario("baseline", "baseline", "1", "historical_bootstrap", baseline),
+    Scenario("2x volatility", "synthetic", "1", "scaled_centred_returns", double_volatility,
+             {"factor": VOLATILITY_FACTOR}, {"factor": (0, 5)}),
+    Scenario("correlation crisis", "synthetic", "1", "correlation_mixture", correlation_crisis,
+             {"k": CORRELATION_MIXTURE}, {"k": (0, 1)}),
+    Scenario("parallel rate shock", "synthetic", "1", "duration_convexity", parallel_rate_shock, *_rate_parameters()),
 ]
 
 
