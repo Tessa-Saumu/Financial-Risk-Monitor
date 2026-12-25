@@ -2,7 +2,7 @@
 
 Edit what-if weights in Power Query and refresh. Python calculates the result with the same service as the command line. Real holdings never change, and a slicer or DAX measure never runs a calculation.
 
-**Status:** the adapter, the generated queries and the script text are covered by automated tests outside Desktop. The project has not been opened or refreshed in Power BI Desktop yet. Steps marked (check) describe expected Desktop behaviour.
+**Status:** checked in Power BI Desktop 2.161 on 2026-12-25. Changing the bitcoin value in the grid from -0.5 to -1 and applying it gave scenario `s-e50ad2cf1119`. The command line returned the same ID and reported "already stored".
 
 ## Set up once
 
@@ -14,7 +14,7 @@ Edit what-if weights in Power Query and refresh. Python calculates the result wi
 
 ## Edit inputs, apply, compare
 
-1. **Edit.** In Transform data, select `allocation_input` and the gear icon next to Source (check). Enter one row per ticker, as fractions (0.05 is 5%).
+1. **Edit.** In Transform data, select `allocation_input` and the gear icon next to Source. Enter one row per ticker, as fractions (0.05 is 5%).
 
    | Column | Meaning |
    |---|---|
@@ -22,7 +22,7 @@ Edit what-if weights in Power Query and refresh. Python calculates the result wi
    | `value` | the change or target weight, read according to `AllocationMode` |
    | `funding_share` | only for the `tickers` funding rule: this asset's share of the difference. Shares sum to 1 |
 
-2. Set the parameters:
+2. Set the parameters, and select Apply under each one you change:
 
    | Parameter | Value |
    |---|---|
@@ -79,10 +79,10 @@ Microsoft states that Python data source settings, and all other steps in a quer
 
 Sources, read on 2026-12-25: [Run Python scripts in Desktop](https://learn.microsoft.com/en-us/power-bi/connect-data/desktop-python-scripts) and [Python in Power Query Editor](https://learn.microsoft.com/en-gb/power-bi/connect-data/desktop-python-in-query-editor).
 
-## Desktop checklist (not done yet)
+## Desktop checklist
 
-- [ ] The project opens, and the gear icon opens the input grid.
-- [ ] The script runs with the chosen Python, and the privacy prompts match this page.
-- [ ] Changed target weights give a new scenario ID that matches the command line.
-- [ ] Invalid weights show NOT EVALUATED and keep the earlier results in the stored list.
-- [ ] A recording of the steps is saved.
+- [x] The project opens, and the gear icon opens the input grid.
+- [x] The script runs with the chosen Python after one approval prompt. No privacy prompt appeared in this setup.
+- [x] A changed weight gives a new scenario ID that matches the command line, and is stored once.
+- [ ] Invalid weights show NOT EVALUATED in Desktop. Covered by automated tests only.
+- [ ] A screen recording. Screenshots were saved instead.
