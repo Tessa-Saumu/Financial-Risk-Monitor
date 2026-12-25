@@ -32,6 +32,7 @@ The Allocation Input page also needs Python. See [allocation_input.md](allocatio
 | `pbi_policy_checks` | review and limit | policy table |
 | `pbi_risk_changes` | review, subject and metric | 7 and 30-day changes |
 | `pbi_events` | review and event | attention list (`needs_attention = 1`) and diversification events |
+| `pbi_assets` | asset | drill-through and asset filter |
 | `pbi_contributions` | review and asset | risk contribution, rank and driver or reducer label |
 | `pbi_diversification` | review, date and window | diversification values, history and reconciliation totals |
 | `pbi_correlations` | review, date, window and asset pair | correlation matrix |
@@ -41,7 +42,7 @@ The Allocation Input page also needs Python. See [allocation_input.md](allocatio
 | `pbi_regime_episodes` | review and episode | matched episodes |
 | `pbi_risk_outlook` | review | validated outlook, or the reason it is unavailable |
 
-- Every fact view joins `pbi_reviews` on `calculation_run_id` only: many to one, single direction. Tables cannot filter each other, so choosing a ticker never changes a portfolio value.
+- Every fact view joins `pbi_reviews` on `calculation_run_id`. Facts about one asset also join `pbi_assets` on the ticker. All joins are many to one and single direction. Tables cannot filter each other, so choosing a ticker never changes a portfolio value.
 - Measures return the stored value of the one selected review. Without exactly one review, cards show "Select one review" and tables are empty. No measure sums or averages.
 - Contribution totals are stored per review in `pbi_diversification`, over all holdings. A ticker filter cannot reach them.
 - `is_full_window = 1` marks the estimation window used for contributions, the cards and the correlation matrix. `0` marks the rolling window (63 intervals) used for the diversification history and events.
@@ -61,6 +62,13 @@ The Allocation Input page also needs Python. See [allocation_input.md](allocatio
 - An unknown component is amber and reads UNKNOWN, with "(stale)" for old data. The reason is in the table.
 - Similar-regime values replay the current weights over past dates. With too few episodes they read "Unavailable".
 - No tested outlook method met the criteria, so the panel reads "validated forward risk outlook unavailable" and the chart shows past volatility only.
+
+## Drill-through and help
+
+- Right-click an asset in Primary risk drivers, the attention list, the weight chart or the contribution table, then choose Drill through > Asset Changes. The page shows that asset's weight, share of risk, changes, volatility and drawdown for the selected review.
+- "Showing" names the asset. The page keeps it until you drill through on another one or clear the ticker filter in the Filters pane.
+- On Risk Decomposition, point at a visual and then at its question mark to see how the value is defined.
+- `pbi_assets` lists every holding once and relates to the facts about single assets. It never filters portfolio totals: the portfolio change cards ignore it.
 
 ## Change the report
 

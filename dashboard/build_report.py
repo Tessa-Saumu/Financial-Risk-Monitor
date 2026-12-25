@@ -110,12 +110,17 @@ def visual_json(page: Page, visual: Visual, order: int) -> tuple[str, dict]:
 
 
 def _drill_through(page: Page) -> dict:
-    """Make the page a drill-through target. It stays visible and shows everything when opened directly."""
+    """Make the page a drill-through target that receives only the asset.
+
+    The selectors are synced between pages, so the review carries over without
+    the source page's other filters.
+    """
     if not page.drill_field:
         return {}
     name, source = f"{page.key}_drill", field(page.drill_field)
     return {"filterConfig": {"filters": [{"name": name, "field": source, "type": "Categorical", "howCreated": "User"}]},
             "pageBinding": {"name": f"{page.key}_binding", "type": "Drillthrough", "referenceScope": "Default",
+                            "acceptsFilterContext": "None",
                             "parameters": [{"name": f"Param_{name}", "boundFilter": name, "fieldExpr": source}]},
             "type": "Drillthrough"}
 

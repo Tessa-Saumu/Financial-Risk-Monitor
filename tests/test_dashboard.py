@@ -217,6 +217,7 @@ def test_risk_pages_drill_through_to_one_asset():
     [filtered], [parameter] = page["filterConfig"]["filters"], page["pageBinding"]["parameters"]
     assert page["type"] == page["pageBinding"]["type"] == "Drillthrough"
     assert parameter["boundFilter"] == filtered["name"] and parameter["fieldExpr"] == filtered["field"]
+    assert page["pageBinding"]["acceptsFilterContext"] == "None"  # otherwise hidden filters of the source page stay
     asset = ("Column", ASSETS, "ticker")
     for source, count in (("portfolio_review", 2), ("risk_decomposition", 2)):  # visuals that offer the drill-through
         visuals = [json.loads(t) for p, t in files.items() if f"/{source}/visuals/" in p]
