@@ -7,7 +7,7 @@ table pbi_policy_checks
 	measure 'Check Limit' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_policy_checks) = 1, SELECTEDVALUE(pbi_policy_checks[bound]) & " " & (VAR v = SELECTEDVALUE(pbi_policy_checks[policy_limit]) RETURN IF(ISBLANK(v), "Unavailable", FORMAT(v, IF(SELECTEDVALUE(pbi_policy_checks[value_kind]) = "number", "0.00", "0.00%"))))), BLANK())
 		lineageTag: e0254152-3561-5699-a62f-a3ef0edaaeb0
 
-	measure 'Check Headroom' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_policy_checks) = 1, VAR v = SELECTEDVALUE(pbi_policy_checks[distance_to_limit]) RETURN IF(ISBLANK(v), "Unavailable", IF(SELECTEDVALUE(pbi_policy_checks[value_kind]) = "number", FORMAT(v, "+0.00;-0.00;0.00"), FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp"))), BLANK())
+	measure 'Check Headroom' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_policy_checks) = 1, VAR v = SELECTEDVALUE(pbi_policy_checks[distance_to_limit]) RETURN IF(ISBLANK(v), "Unavailable", IF(SELECTEDVALUE(pbi_policy_checks[value_kind]) = "number", FORMAT(v, "+0.000;-0.000;0.000"), FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp"))), BLANK())
 		lineageTag: 22f8311b-b8e4-5487-8b92-06b5df05e95e
 
 	measure 'Check Status' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_policy_checks) = 1, UPPER(SELECTEDVALUE(pbi_policy_checks[status]))), BLANK())

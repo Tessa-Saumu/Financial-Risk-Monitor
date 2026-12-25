@@ -4,7 +4,7 @@ table pbi_events
 	measure 'Event Value' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_events) = 1, VAR v = SELECTEDVALUE(pbi_events[current_value]) RETURN IF(ISBLANK(v), "Unavailable", FORMAT(v, IF(SELECTEDVALUE(pbi_events[value_kind]) = "number", "0.00", "0.00%")))), BLANK())
 		lineageTag: 9efe2535-52ce-565e-a567-b3970d21795b
 
-	measure 'Event Change 30 Days' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_events) = 1, VAR v = SELECTEDVALUE(pbi_events[change_30d]) RETURN IF(ISBLANK(v), "Unavailable", IF(SELECTEDVALUE(pbi_events[value_kind]) = "number", FORMAT(v, "+0.00;-0.00;0.00"), FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp"))), BLANK())
+	measure 'Event Change 30 Days' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_events) = 1, VAR v = SELECTEDVALUE(pbi_events[change_30d]) RETURN IF(ISBLANK(v), "Unavailable", IF(SELECTEDVALUE(pbi_events[value_kind]) = "number", FORMAT(v, "+0.000;-0.000;0.000"), FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp"))), BLANK())
 		lineageTag: de6a9f1e-9b3b-5397-b479-a8435448a40b
 
 	column calculation_run_id

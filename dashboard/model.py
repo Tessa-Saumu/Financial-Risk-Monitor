@@ -40,7 +40,7 @@ def _value_text(table: str, column: str) -> str:
 def _change_text(table: str, column: str) -> str:
     return _or_unavailable(
         f"SELECTEDVALUE({table}[{column}])",
-        f'IF(SELECTEDVALUE({table}[value_kind]) = "number", FORMAT(v, "+0.00;-0.00;0.00"), '
+        f'IF(SELECTEDVALUE({table}[value_kind]) = "number", FORMAT(v, "+0.000;-0.000;0.000"), '
         'FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp")')
 
 
