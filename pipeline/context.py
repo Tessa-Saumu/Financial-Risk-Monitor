@@ -6,8 +6,9 @@ import pandas as pd
 
 from config import FORECAST_HORIZON_DAYS, MONTE_CARLO_DRAWDOWN_THRESHOLD, MONTE_CARLO_PATHS
 from models.portfolio.definition import Portfolio
+from models.portfolio.events import PreviousReview
 from models.portfolio.panel import ReturnPanel, covariance
-from models.portfolio.risk import RiskMetrics, compute_metrics, portfolio_returns
+from models.portfolio.risk import RiskMetrics, compute_metrics, portfolio_returns, rolling_metrics
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,7 @@ class ReviewContext:
     seed: int
     panel: ReturnPanel
     settings: ReviewSettings = ReviewSettings()
+    previous: PreviousReview | None = None
 
     @property
     def weights(self) -> dict[str, float]:
@@ -53,6 +55,40 @@ class ReviewContext:
     @cached_property
     def metrics(self) -> RiskMetrics:
         return compute_metrics(self.window_returns, self.panel.periods_per_year, self.panel.rules.min_observations)
+
+    def _history(self, returns: pd.Series, days: int) -> dict[str, RiskMetrics]:
+        rules = self.panel.rules
+        history = rolling_metrics(returns, self.panel.periods_per_year, rules.window, rules.min_observations, days)
+        return {day.strftime("%Y-%m-%d"): metrics for day, metrics in history.items()}
+
+    @cached_property
+    def history(self) -> dict[str, RiskMetrics]:
+        """Portfolio metrics per date under the current weights."""
+        return self._history(self.returns, self.settings.history_days)
+
+    @cached_property
+    def asset_history(self) -> dict[str, dict[str, RiskMetrics]]:
+        return {ticker: self._history(returns, self.settings.asset_history_days)
+                for ticker, returns in self.panel.returns.items()}
+
+    @property
+    def revisions(self) -> dict:
+        """What the user changed since the last review, and its effect on volatility.
+
+        The effect compares two allocations on the same past date, so market
+        moves are not part of it.
+        """
+        old = self.previous
+        if old is None:
+            return {"previous_run_id": None}
+        holdings_changed = old.holdings_version != self.portfolio.holdings.version
+        effect = None
+        replayed = self.history.get(old.date)
+        if holdings_changed and replayed and replayed.status == "ok" and old.risk.get("volatility") is not None:
+            effect = replayed.volatility - old.risk["volatility"]
+        return {"previous_run_id": old.run_id, "holdings_changed": holdings_changed,
+                "policy_changed": old.policy_version != self.portfolio.policy.version,
+                "holdings_effect_on_volatility": effect}
 
     @property
     def date(self) -> str:

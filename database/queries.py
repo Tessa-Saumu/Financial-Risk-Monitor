@@ -9,6 +9,8 @@ import pandas as pd
 from database.connection import transaction
 from models.portfolio.definition import LIMIT_RULES, Holdings, Portfolio, RiskPolicy
 
+from models.portfolio.events import PreviousReview
+
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -109,13 +111,25 @@ def run_is_complete(conn: sqlite3.Connection, run_id: str) -> bool:
                         (run_id,)).fetchone() is not None
 
 
-def previous_run(conn: sqlite3.Connection, portfolio_id: str, as_of: str) -> str | None:
-    """The latest complete review dated before as_of."""
-    row = conn.execute(
-        "SELECT calculation_run_id FROM calculation_runs WHERE portfolio_id = ? AND status = 'complete' "
-        "AND as_of_date < ? ORDER BY as_of_date DESC, finished_at DESC, rowid DESC LIMIT 1",
-        (portfolio_id, as_of)).fetchone()
-    return row[0] if row else None
+def previous_review(conn: sqlite3.Connection, portfolio_id: str, as_of: str) -> PreviousReview | None:
+    """The latest complete review dated before as_of, with its events."""
+    run = _records(conn, "SELECT calculation_run_id, window_end, holdings_version, policy_version "
+                         "FROM calculation_runs WHERE portfolio_id = ? AND status = 'complete' AND as_of_date < ? "
+                         "ORDER BY as_of_date DESC, finished_at DESC, rowid DESC LIMIT 1", (portfolio_id, as_of))
+    if not run:
+        return None
+    run_id = run[0]["calculation_run_id"]
+    events = _records(conn, "SELECT * FROM risk_events WHERE calculation_run_id = ?", (run_id,))
+    risk = _records(conn, "SELECT * FROM portfolio_risk WHERE calculation_run_id = ? AND date = ?",
+                    (run_id, run[0]["window_end"]))
+    return PreviousReview(run_id, run[0]["window_end"], run[0]["holdings_version"], run[0]["policy_version"],
+                          tuple(events), risk[0] if risk else {})
+
+
+def _records(conn: sqlite3.Connection, sql: str, params: tuple) -> list[dict]:
+    cursor = conn.execute(sql, params)
+    names = [column[0] for column in cursor.description]
+    return [dict(zip(names, row)) for row in cursor]
 
 
 def active_portfolios(conn: sqlite3.Connection) -> list[str]:
