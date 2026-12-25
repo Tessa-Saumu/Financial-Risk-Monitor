@@ -82,7 +82,7 @@ def months_before(day: str, months: int) -> str:
 def _available_dates(days: list[str], rule: SeriesRule) -> list[str]:
     dates = np.array(days, dtype="datetime64[D]")
     if rule.frequency == "monthly":
-        return (dates + rule.lag).astype(str).tolist()
+        return (dates + np.timedelta64(rule.lag, "D")).astype(str).tolist()
     return np.busday_offset(dates, rule.lag, roll="backward").astype(str).tolist()
 
 
