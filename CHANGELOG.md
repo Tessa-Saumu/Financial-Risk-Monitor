@@ -18,3 +18,9 @@
 - Added `database/`: connections with foreign keys, ordered migrations and all V2 queries.
 - Added `scripts/migrate_db.py`: backup, upgrade and all-or-nothing portfolio import.
 - Added V2 tables and the `latest_reviews` view. V1 tables are unchanged.
+
+### #19 Aligned multi-asset return panels and data-quality checks
+
+- Added `models/portfolio/panel.py`: common valuation dates, compounded crypto weekends, coverage and staleness checks, covariance and correlation.
+- Added `python -m scripts.ingest_prices --full`, which reloads all prices on one adjustment basis.
+- Added the `price_metadata` table with the price basis and load type per ticker.

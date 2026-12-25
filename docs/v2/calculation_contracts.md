@@ -16,6 +16,7 @@ Python, SQLite and Power BI all use these definitions. Calculation version: `2.0
 | Calendar | Dates with a price for any non-crypto asset in the database. Crypto-only portfolios use every calendar day. |
 | Crypto weekends | Compounded into the next common interval |
 | Missing price | The date is excluded for every holding and the reason is stored. Never filled with zero. |
+| Data quality | At least 95% of window dates usable; latest common price at most 5 days before the review date. Otherwise the review fails and names the holding. |
 | Estimation window | Latest 252 common intervals, minimum 126 |
 | Rebalancing | Constant target weights, rebalanced every interval |
 | Annualization | 252 intervals; 365 for crypto-only portfolios |

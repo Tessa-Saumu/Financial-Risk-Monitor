@@ -1,10 +1,10 @@
 """
-init_db.py — creates the SQLite database and all six tables if they
+init_db.py — creates the SQLite database and its base tables if they
 do not already exist. Safe to re-run (uses CREATE TABLE IF NOT EXISTS).
 
 Tables created:
   raw_prices, raw_macro, asset_returns,
-  risk_scores, forecasts, monte_carlo
+  risk_scores, forecasts, monte_carlo, price_metadata
 
 Usage:
     python -m scripts.init_db   
@@ -13,7 +13,16 @@ import sqlite3
 from config import DB_PATH
 
 
-SCHEMA_SQL = """
+PRICE_METADATA_SQL = """
+CREATE TABLE IF NOT EXISTS price_metadata (
+    ticker       TEXT PRIMARY KEY,
+    price_basis  TEXT NOT NULL,
+    load_type    TEXT NOT NULL,  -- 'full' or 'incremental'
+    loaded_at    TEXT NOT NULL
+);
+"""
+
+SCHEMA_SQL = PRICE_METADATA_SQL + """
 CREATE TABLE IF NOT EXISTS raw_prices (
     date         TEXT NOT NULL,
     ticker       TEXT NOT NULL,
