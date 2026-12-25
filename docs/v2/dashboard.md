@@ -124,8 +124,8 @@ It compares row counts, missing values and totals of every column with SQLite, a
 Checked on 2026-12-25 with Power BI Desktop 2.161, live data to 2026-12-24, three portfolios and three review dates.
 
 - [x] The project opens without a repair or schema message.
-- [x] Refresh completes for all 22 ODBC tables and the Python table.
-- [x] `reconcile_desktop.ps1`: 278 columns in 22 tables compared, 0 differ.
+- [x] Refresh completes for all 23 ODBC tables and the Python table.
+- [x] `reconcile_desktop.ps1`: 279 columns in 23 tables compared, 0 differ.
 - [x] Headline measures match `reconciliation.csv` for all nine reviews.
 - [x] Portfolio and date selectors change the page and keep their choice on the other pages. An older review is marked STALE.
 - [x] Selecting a ticker leaves the portfolio cards and the reconciliation unchanged.
@@ -133,6 +133,8 @@ Checked on 2026-12-25 with Power BI Desktop 2.161, live data to 2026-12-24, thre
 - [x] Unknown inflation is amber with its reason. The outlook panel shows the unavailable text.
 - [x] A replay shows a path, no bands and "Not simulated". An allocation shows bands and no path.
 - [x] An allocation edited in Desktop appears in the Scenario Lab after a refresh.
+- [x] Drill-through from the risk drivers and from the weight chart opens Asset Changes for that asset only, and changing the portfolio there updates it. The attention list and contribution table offer the same menu.
+- [x] The help icon on Effective bets shows its explanation.
 - [x] Screenshots are saved in `assets/` for a breach and a review within policy.
 - [x] A review with an unknown check reads "UNKNOWN: 1 not checked" in amber. No live portfolio has one, so one stored check was set to unknown in a test copy.
 - [x] A hedge has a negative share and the role Reducer. With 60% SPY and 40% TLT at the end of 2020, TLT is -2.7% of risk. Read from the loaded model; the bar itself was not viewed.
