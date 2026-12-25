@@ -48,3 +48,24 @@ Do not compare 1-interval values with terminal values.
 | Name | Type | Change |
 |---|---|---|
 | `baseline` | `baseline` | None |
+
+## Allocation scenarios
+
+`python -m scripts.evaluate_allocation request.json --portfolio <id>` tests a proposed allocation against a stored review. It never changes holdings and is not advice.
+
+| Mode | A value means | Example with 20% bitcoin |
+|---|---|---|
+| `target_weights` | Final weight; every current holding must be listed | `0.10` gives 10% |
+| `relative_change` | Fraction of the current weight | `-0.5` gives 10% |
+| `percentage_points` | Amount added to the weight | `-0.05` gives 15% |
+
+"BTC -50%" without a mode is rejected. If the weights do not sum to 1.0, the request must say who absorbs the difference: `proportional` (all unchanged holdings by weight) or `tickers` with shares. Submitted, funded and final weights are stored.
+
+The candidate uses the review's own prices, window, seed, limits and score calibration. If stored prices changed since the review, or an added asset lacks a price on any window date, nothing is evaluated.
+
+| Outcome | Meaning |
+|---|---|
+| `within_policy` | Every limit is met |
+| `improved_but_breaching` | At least one breach is smaller, none is larger or new, but a limit is still broken |
+| `breaching` | A limit is broken without that clean improvement |
+| `not_verified` | No breach found, but a limit could not be checked |
