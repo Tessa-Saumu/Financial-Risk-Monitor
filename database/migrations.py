@@ -223,11 +223,41 @@ SELECT calculation_run_id, SUM(state <> 'unknown') AS known_components, COUNT(*)
 FROM macro_context GROUP BY calculation_run_id;
 """
 
+DIVERSIFICATION = """
+CREATE TABLE diversification (
+    calculation_run_id       TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    date                     TEXT NOT NULL,
+    window                   INTEGER NOT NULL,
+    portfolio_volatility     REAL NOT NULL,
+    sum_of_parts_volatility  REAL NOT NULL,
+    diversification_benefit  REAL,
+    diversification_ratio    REAL,
+    effective_bets           REAL,
+    weighted_correlation     REAL,
+    status                   TEXT NOT NULL CHECK (status IN ('ok', 'undefined')),
+    method_version           TEXT NOT NULL,
+    PRIMARY KEY (calculation_run_id, date, window)
+);
+CREATE TABLE correlations (
+    calculation_run_id  TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    date                TEXT NOT NULL,
+    window              INTEGER NOT NULL,
+    ticker_a            TEXT NOT NULL,
+    ticker_b            TEXT NOT NULL,
+    correlation         REAL,
+    sample_count        INTEGER NOT NULL,
+    status              TEXT NOT NULL CHECK (status IN ('ok', 'undefined')),
+    PRIMARY KEY (calculation_run_id, date, window, ticker_a, ticker_b)
+);
+ALTER TABLE risk_events ADD COLUMN lookback_change REAL;
+"""
+
 MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "portfolio core", CORE),
     (2, "simulation summaries", SIMULATIONS),
     (3, "policy checks, changes and event lifecycle", POLICY_EVENTS),
     (4, "macro context and vintages", MACRO),
+    (6, "diversification and correlations", DIVERSIFICATION),
 ]
 
 
@@ -235,8 +265,8 @@ def _statements(sql: str) -> list[str]:
     return [s for s in sql.split(";") if s.strip()]
 
 
-def current_version(conn: sqlite3.Connection) -> int:
-    return conn.execute("SELECT COALESCE(MAX(version), 0) FROM schema_version").fetchone()[0]
+def _applied(conn: sqlite3.Connection) -> set[int]:
+    return {row[0] for row in conn.execute("SELECT version FROM schema_version")}
 
 
 def migrate(db_path: str) -> int:
@@ -249,10 +279,10 @@ def migrate(db_path: str) -> int:
                          "version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL)")
         for version, name, sql in MIGRATIONS:
             with transaction(conn):
-                if version <= current_version(conn):
+                if version in _applied(conn):
                     continue
                 for statement in _statements(sql):
                     conn.execute(statement)
                 conn.execute("INSERT INTO schema_version VALUES (?, ?, ?)",
                              (version, name, datetime.now(timezone.utc).isoformat()))
-        return current_version(conn)
+        return max(_applied(conn))
