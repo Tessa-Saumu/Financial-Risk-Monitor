@@ -22,6 +22,19 @@ CREATE TABLE IF NOT EXISTS price_metadata (
 );
 """
 
+# Created by ingestion and by migration 4, so it is not part of the V1 schema below.
+MACRO_VINTAGES_SQL = """
+CREATE TABLE IF NOT EXISTS macro_vintages (
+    indicator_name  TEXT NOT NULL,
+    date            TEXT NOT NULL,
+    realtime_start  TEXT NOT NULL,
+    realtime_end    TEXT NOT NULL,
+    value           REAL NOT NULL,
+    retrieved_at    TEXT NOT NULL,
+    PRIMARY KEY (indicator_name, date, realtime_start)
+);
+"""
+
 SCHEMA_SQL = PRICE_METADATA_SQL + """
 CREATE TABLE IF NOT EXISTS raw_prices (
     date         TEXT NOT NULL,

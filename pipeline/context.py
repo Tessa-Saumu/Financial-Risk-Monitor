@@ -7,7 +7,10 @@ import pandas as pd
 from config import FORECAST_HORIZON_DAYS, MONTE_CARLO_DRAWDOWN_THRESHOLD, MONTE_CARLO_PATHS
 from models.portfolio.attribution import Contribution, attribute
 from models.portfolio.definition import Portfolio
+from models.portfolio.diversification import (Diversification, DiversificationRules, diversification,
+                                              rolling_diversification)
 from models.portfolio.events import PreviousReview
+from models.portfolio.macro import MacroHistory
 from models.portfolio.panel import ReturnPanel, covariance
 from models.portfolio.risk import RiskMetrics, compute_metrics, portfolio_returns, rolling_metrics
 
@@ -20,6 +23,7 @@ class ReviewSettings:
     n_paths: int = MONTE_CARLO_PATHS
     horizon_days: int = FORECAST_HORIZON_DAYS
     loss_threshold: float = MONTE_CARLO_DRAWDOWN_THRESHOLD
+    diversification: DiversificationRules = DiversificationRules()
 
 
 @dataclass(frozen=True)
@@ -30,6 +34,7 @@ class ReviewContext:
     panel: ReturnPanel
     settings: ReviewSettings = ReviewSettings()
     previous: PreviousReview | None = None
+    macro_rows: tuple[tuple[str, str, float], ...] = ()
 
     @property
     def weights(self) -> dict[str, float]:
@@ -39,6 +44,11 @@ class ReviewContext:
     def is_hypothetical(self) -> bool:
         """True when the review predates the first known holdings."""
         return self.portfolio.holdings.as_of_date > self.as_of
+
+    @cached_property
+    def macro(self) -> MacroHistory:
+        """Classifies macro regimes as of any date up to the review date."""
+        return MacroHistory(self.macro_rows)
 
     @cached_property
     def returns(self) -> pd.Series:
@@ -56,6 +66,17 @@ class ReviewContext:
     @cached_property
     def contributions(self) -> list[Contribution]:
         return attribute(self.weights, self.covariance)
+
+    @cached_property
+    def diversification(self) -> Diversification:
+        return diversification(self.weights, self.covariance)
+
+    @cached_property
+    def rolling_diversification(self) -> dict[str, Diversification]:
+        rules = self.settings.diversification
+        history = rolling_diversification(self.panel.returns, self.weights, self.panel.periods_per_year, rules.window,
+                                          max(self.settings.history_days, rules.lookback + 1))
+        return {day.strftime("%Y-%m-%d"): value for day, value in history.items()}
 
     @cached_property
     def metrics(self) -> RiskMetrics:

@@ -11,6 +11,7 @@ import pandas as pd
 from models.monte_carlo.simulation import bootstrap_paths, path_statistics
 from models.portfolio.attribution import Contribution, attribute
 from models.portfolio.definition import validate_weights
+from models.portfolio.diversification import Diversification, diversification
 from models.portfolio.panel import covariance
 from models.portfolio.policy import PolicyCheck, evaluate, policy_values
 from models.portfolio.risk import RiskMetrics, compute_metrics, portfolio_returns
@@ -103,6 +104,7 @@ class ScenarioResult:
     metrics: RiskMetrics | None = None
     checks: tuple[PolicyCheck, ...] = ()
     contributions: tuple[Contribution, ...] = ()
+    diversification: Diversification | None = None
     statistics: Mapping[str, float] = field(default_factory=dict)
     bands: tuple[dict, ...] = ()
     paths: tuple[dict, ...] = ()
@@ -117,7 +119,8 @@ class ScenarioResult:
             "window_start": self.window_start, "window_end": self.window_end,
             "portfolio_volatility": m and m.volatility, "portfolio_var": m and m.var_95,
             "portfolio_cvar": m and m.cvar_95, "portfolio_drawdown": m and m.max_drawdown,
-            "risk_score": m and m.risk_score, "status": self.status, "reason": self.reason}]}
+            "risk_score": m and m.risk_score,
+            "effective_bets": self.diversification and self.diversification.effective_bets, "status": self.status, "reason": self.reason}]}
         if self.status != "ok":
             return rows
         return {
@@ -176,15 +179,17 @@ def evaluate_scenario(definition: ScenarioDefinition, inputs: ScenarioInputs,
     metrics = compute_metrics(returns, settings.periods_per_year, settings.min_observations)
     if metrics.status != "ok":
         raise ScenarioUnavailable(f"only {len(returns)} returns; {settings.min_observations} are required")
+    cov = covariance(inputs.returns, settings.periods_per_year)
+    spread = diversification(inputs.weights, cov)
     growth = bootstrap_paths(returns, definition.n_paths, definition.horizon_days, settings.seed)
     bands, paths = _path_rows(growth, path_dates(settings.origin, definition.horizon_days, settings.periods_per_year))
     return ScenarioResult(
         definition, settings.seed, settings.origin, "ok",
         window_start=returns.index[0].strftime("%Y-%m-%d"), window_end=returns.index[-1].strftime("%Y-%m-%d"),
         weights=dict(inputs.weights), metrics=metrics,
-        checks=tuple(evaluate(policy_values(metrics, inputs.weights), settings.limits)),
-        contributions=tuple(attribute(inputs.weights, covariance(inputs.returns, settings.periods_per_year))),
-        statistics=path_statistics(growth, definition.loss_threshold), bands=bands, paths=paths)
+        checks=tuple(evaluate(policy_values(metrics, inputs.weights, spread.effective_bets), settings.limits)),
+        contributions=tuple(attribute(inputs.weights, cov)),
+        statistics=path_statistics(growth, definition.loss_threshold), bands=bands, paths=paths, diversification=spread)
 
 
 def unavailable(definition: ScenarioDefinition, settings: EvaluationSettings, reason: str) -> ScenarioResult:
