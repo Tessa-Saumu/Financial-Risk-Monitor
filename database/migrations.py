@@ -310,6 +310,49 @@ CREATE TABLE correlations (
 ALTER TABLE risk_events ADD COLUMN lookback_change REAL;
 """
 
+REPLAYS = """
+CREATE TABLE scenario_replays (
+    calculation_run_id         TEXT NOT NULL,
+    scenario_id                TEXT NOT NULL,
+    basis                      TEXT NOT NULL,
+    price_start                TEXT NOT NULL,
+    first_return_date          TEXT NOT NULL,
+    price_end                  TEXT NOT NULL,
+    return_count               INTEGER NOT NULL,
+    cumulative_return          REAL NOT NULL,
+    max_drawdown               REAL NOT NULL,
+    metrics_status             TEXT NOT NULL CHECK (metrics_status IN ('ok', 'insufficient_data')),
+    metrics_reason             TEXT,
+    comparability              TEXT NOT NULL,
+    matched_first_return       TEXT,
+    matched_end                TEXT,
+    matched_cumulative_return  REAL,
+    matched_max_drawdown       REAL,
+    PRIMARY KEY (calculation_run_id, scenario_id),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
+);
+CREATE TABLE scenario_replay_path (
+    calculation_run_id  TEXT NOT NULL,
+    scenario_id         TEXT NOT NULL,
+    step                INTEGER NOT NULL,
+    date                TEXT NOT NULL,
+    value               REAL NOT NULL,
+    drawdown            REAL NOT NULL,
+    PRIMARY KEY (calculation_run_id, scenario_id, step),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
+);
+CREATE TABLE scenario_replay_assets (
+    calculation_run_id   TEXT NOT NULL,
+    scenario_id          TEXT NOT NULL,
+    ticker               TEXT NOT NULL,
+    weight               REAL NOT NULL,
+    cumulative_return    REAL NOT NULL,
+    return_contribution  REAL NOT NULL,
+    PRIMARY KEY (calculation_run_id, scenario_id, ticker),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
+);
+"""
+
 MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "portfolio core", CORE),
     (2, "simulation summaries", SIMULATIONS),
@@ -317,6 +360,7 @@ MIGRATIONS: list[tuple[int, str, str]] = [
     (4, "macro context and vintages", MACRO),
     (6, "diversification and correlations", DIVERSIFICATION),
     (7, "scenario results", SCENARIO_RESULTS),
+    (10, "historical replays", REPLAYS),
 ]
 
 

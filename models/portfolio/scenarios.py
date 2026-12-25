@@ -156,7 +156,7 @@ def _path_rows(growth: np.ndarray, dates: list[str]) -> tuple[tuple[dict, ...], 
               for p in range(min(SAMPLE_PATHS, len(full))) for i, day in steps))
 
 
-def _check_inputs(inputs: ScenarioInputs) -> None:
+def check_inputs(inputs: ScenarioInputs) -> None:
     errors = validate_weights(list(inputs.weights.items()), list(inputs.returns.columns))
     values = inputs.returns.to_numpy(dtype=float)
     if not np.isfinite(values).all():
@@ -174,7 +174,7 @@ def evaluate_scenario(definition: ScenarioDefinition, inputs: ScenarioInputs,
     The same seed and number of observations give common random draws. Holdings
     are never dropped or renormalized. Raises ValueError if it cannot be valid.
     """
-    _check_inputs(inputs)
+    check_inputs(inputs)
     returns = portfolio_returns(inputs.returns, inputs.weights)
     metrics = compute_metrics(returns, settings.periods_per_year, settings.min_observations)
     if metrics.status != "ok":
