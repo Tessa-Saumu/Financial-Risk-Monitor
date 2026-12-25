@@ -375,6 +375,8 @@ def run_monte_carlo(
     n_paths: int = MONTE_CARLO_PATHS,
     horizon: int = FORECAST_HORIZON_DAYS,
     initial_value: float = 100_000.0,
+    random_seed: int | None = None,
+    start_date: str | None = None,
 ) -> None:
     """Run the Monte Carlo portfolio simulation from current asset_returns
     history and write results to the monte_carlo table.
@@ -403,6 +405,8 @@ def run_monte_carlo(
             horizon=horizon,
             initial_value=initial_value,
             drawdown_threshold=MONTE_CARLO_DRAWDOWN_THRESHOLD,
+            random_seed=random_seed,
+            start_date=start_date,
         )
 
         conn.execute("BEGIN")

@@ -18,6 +18,8 @@ import time
 import numpy as np
 import pandas as pd
 
+from models.risk_metrics import conditional_var, value_at_risk
+
 
 def _weighted_portfolio_returns(returns_df: pd.DataFrame, weights: dict) -> pd.Series:
     """Collapse a wide per-ticker return DataFrame into a single weighted
@@ -52,6 +54,41 @@ def _weighted_portfolio_returns(returns_df: pd.DataFrame, weights: dict) -> pd.S
     return portfolio_returns
 
 
+def bootstrap_paths(returns: pd.Series, n_paths: int, horizon: int, random_seed: int | None = None) -> np.ndarray:
+    """Growth of 1.0 along n_paths bootstrapped paths, shape (n_paths, horizon).
+
+    The same seed and the same number of observations draw the same dates, so a
+    baseline and a scenario can be compared on common random draws.
+    """
+    if len(returns) < 2:
+        raise ValueError(
+            f"Only {len(returns)} overlapping historical return "
+            "observation(s) available — too few to bootstrap from."
+        )
+    rng = np.random.default_rng(random_seed)
+    sampled = rng.choice(returns.to_numpy(), size=(n_paths, horizon), replace=True)
+    return np.cumprod(1.0 + sampled, axis=1)
+
+
+def path_statistics(growth: np.ndarray, loss_threshold: float) -> dict[str, float]:
+    """Horizon statistics for growth paths that start at 1.0.
+
+    terminal_loss_probability counts paths that END below 1 - loss_threshold.
+    path_drawdown_probability counts paths whose peak-to-trough fall reaches
+    loss_threshold at any time, even if they recover.
+    """
+    terminal = pd.Series(growth[:, -1] - 1.0)
+    with_start = np.column_stack([np.ones(len(growth)), growth])
+    worst = (with_start / np.maximum.accumulate(with_start, axis=1) - 1.0).min(axis=1)
+    return {
+        "terminal_var_95": value_at_risk(terminal),
+        "terminal_cvar_95": conditional_var(terminal),
+        "terminal_loss_probability": float((terminal < -loss_threshold).mean()),
+        "path_drawdown_probability": float((worst <= -loss_threshold).mean()),
+        "median_path_drawdown": float(np.median(worst)),
+    }
+
+
 def simulate(
     returns_df: pd.DataFrame,
     weights: dict,
@@ -60,6 +97,7 @@ def simulate(
     initial_value: float = 100_000.0,
     drawdown_threshold: float = 0.20,
     random_seed: int | None = None,
+    start_date: "str | pd.Timestamp | None" = None,
 ) -> pd.DataFrame:
     """
     Run Monte Carlo simulation.
@@ -80,6 +118,8 @@ def simulate(
             initial_value * (1 - drawdown_threshold). Default 0.20 (20% loss).
         random_seed: optional seed for reproducibility (tests use this;
             production runs should leave it None for a fresh draw).
+        start_date: first simulated date. Defaults to today; pass it
+            explicitly for reproducible output.
 
     Returns:
         Long-format DataFrame with columns: run_id, date, portfolio_value,
@@ -109,31 +149,14 @@ def simulate(
     start = time.perf_counter()
 
     portfolio_returns = _weighted_portfolio_returns(returns_df, weights)
-    if len(portfolio_returns) < 2:
-        raise ValueError(
-            f"Only {len(portfolio_returns)} overlapping historical return "
-            "observation(s) available — too few to bootstrap from."
-        )
-
-    rng = np.random.default_rng(random_seed)
-
-    # Vectorized draw: n_paths x horizon samples, with replacement, from
-    # the empirical portfolio return distribution. One call instead of a
-    # per-path Python loop — this is what keeps 10,000 x 30 comfortably
-    # under the 2-minute budget (a Python-level loop over paths would not).
-    sampled_returns = rng.choice(
-        portfolio_returns.values, size=(n_paths, horizon), replace=True
-    )
-
-    # Cumulative compounding per path: value[t] = initial_value * prod(1+r) up to t.
-    growth_factors = np.cumprod(1.0 + sampled_returns, axis=1)
-    portfolio_values = initial_value * growth_factors  # shape (n_paths, horizon)
+    portfolio_values = initial_value * bootstrap_paths(portfolio_returns, n_paths, horizon, random_seed)
 
     final_values = portfolio_values[:, -1]
     breach_threshold = initial_value * (1.0 - drawdown_threshold)
     breach_flags = (final_values < breach_threshold).astype(int)
 
-    dates = pd.bdate_range(start=pd.Timestamp.now().normalize(), periods=horizon)
+    origin = pd.Timestamp.now() if start_date is None else pd.Timestamp(start_date)
+    dates = pd.bdate_range(start=origin.normalize(), periods=horizon)
 
     run_ids = np.repeat(np.arange(n_paths), horizon)
     date_col = np.tile(dates, n_paths)
