@@ -2,12 +2,14 @@
 
 Add a stage by writing a function and listing it in STAGES.
 """
+import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 from models.monte_carlo.simulation import bootstrap_paths, path_statistics
 from models.portfolio.changes import MEANINGFUL_RISE, is_meaningful_rise, risk_changes
 from models.portfolio.events import Signal, update_events
+from models.portfolio.macro import AVAILABILITY_BASIS, CLASSIFIER_VERSION
 from models.portfolio.policy import RULE_VERSION, evaluate, policy_values
 from pipeline.context import ReviewContext
 
@@ -61,9 +63,17 @@ def simulation(ctx: ReviewContext) -> Rows:
         "loss_threshold": s.loss_threshold, **path_statistics(growth, s.loss_threshold)}]}
 
 
+def macro_context(ctx: ReviewContext) -> Rows:
+    return {"macro_context": [
+        {**asdict(regime), "inputs": json.dumps([asdict(o) for o in regime.inputs]),
+         "availability_basis": AVAILABILITY_BASIS, "classifier_version": CLASSIFIER_VERSION}
+        for regime in ctx.macro.classify(ctx.as_of)]}
+
+
 STAGES = [
     Stage("portfolio risk", portfolio_risk),
     Stage("asset risk", asset_risk),
     Stage("policy and events", policy_and_events),
     Stage("simulation", simulation),
+    Stage("macro context", macro_context, required=False),
 ]

@@ -80,6 +80,13 @@ def load_prices(conn: sqlite3.Connection, as_of: str) -> pd.DataFrame:
                        conn, params=(as_of,))
 
 
+def load_macro(conn: sqlite3.Connection, as_of: str) -> list[tuple[str, str, float]]:
+    """Return (series, observation date, value) rows observed on or before as_of."""
+    return conn.execute("SELECT indicator_name, date, indicator_value FROM raw_macro "
+                        "WHERE date <= ? AND indicator_value IS NOT NULL ORDER BY indicator_name, date",
+                        (as_of,)).fetchall()
+
+
 def publish_run(conn: sqlite3.Connection, run: dict, outputs: Mapping[str, list[dict]]) -> None:
     """Store a complete run and all its rows in one transaction, replacing the same run ID."""
     run_id = run["calculation_run_id"]
