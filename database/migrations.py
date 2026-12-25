@@ -3,6 +3,7 @@ import sqlite3
 from datetime import datetime, timezone
 
 from database.connection import connect, transaction
+from database.dashboard_views import DASHBOARD_VIEWS
 from scripts.init_db import SCHEMA_SQL as V1_SCHEMA
 
 CORE = """
@@ -217,6 +218,7 @@ MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "portfolio core", CORE),
     (2, "simulation summaries", SIMULATIONS),
     (3, "policy checks, changes and event lifecycle", POLICY_EVENTS),
+    (5, "dashboard views", DASHBOARD_VIEWS),
 ]
 
 
