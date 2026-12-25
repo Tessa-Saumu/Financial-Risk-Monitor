@@ -87,6 +87,14 @@ The export reads the base tables, not the `pbi_` views. Select each review in De
 | `sum_of_parts_volatility`, `diversification_benefit`, `effective_bets`, `weighted_correlation` | Cards on Risk Decomposition (`unavailable` in the CSV can read Undefined in the report) |
 | `window_end`, `holdings_version`, `policy_version` | Freshness and versions |
 
+To compare the whole loaded model at once, open and refresh the report in Desktop, then run:
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\reconcile_desktop.ps1 -Database C:\path\financial_risk.db
+```
+
+It compares row counts, missing values and totals of every column with SQLite, and lists any difference.
+
 ## Desktop checklist (not done yet)
 
 - [ ] The project opens without a repair or schema message.

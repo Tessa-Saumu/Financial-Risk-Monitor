@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
   "name": "aa37502c4f87d2664fee",
   "position": {
-    "x": 860,
-    "y": 490,
+    "x": 856,
+    "y": 478,
     "z": 13000,
-    "height": 90,
-    "width": 404,
+    "height": 122,
+    "width": 408,
     "tabOrder": 13000
   },
   "visual": {
@@ -17,32 +17,47 @@
           "projections": [
             {
               "field": {
-                "Measure": {
+                "Column": {
                   "Expression": {
                     "SourceRef": {
                       "Entity": "pbi_macro_context"
                     }
                   },
-                  "Property": "Macro Summary"
+                  "Property": "component_label"
                 }
               },
-              "queryRef": "pbi_macro_context.Macro Summary",
-              "nativeQueryRef": "Macro Summary",
-              "displayName": "Current"
+              "queryRef": "pbi_macro_context.component_label",
+              "nativeQueryRef": "component_label",
+              "displayName": "Component"
             },
             {
               "field": {
-                "Measure": {
+                "Column": {
                   "Expression": {
                     "SourceRef": {
                       "Entity": "pbi_macro_context"
                     }
                   },
-                  "Property": "Macro Changes"
+                  "Property": "state_label"
                 }
               },
-              "queryRef": "pbi_macro_context.Macro Changes",
-              "nativeQueryRef": "Macro Changes",
+              "queryRef": "pbi_macro_context.state_label",
+              "nativeQueryRef": "state_label",
+              "displayName": "State"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_macro_context"
+                    }
+                  },
+                  "Property": "change_label"
+                }
+              },
+              "queryRef": "pbi_macro_context.change_label",
+              "nativeQueryRef": "change_label",
               "displayName": "Since previous review"
             }
           ]
@@ -57,6 +72,32 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }

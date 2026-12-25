@@ -216,19 +216,6 @@ TABLES = [
         "Regime Value": _row_text("pbi_macro_context", _or_unavailable(
             "SELECTEDVALUE(pbi_macro_context[value])",
             'FORMAT(v, "0.00") & IF(SELECTEDVALUE(pbi_macro_context[unit]) = "percentage points", " pp")')),
-        "Macro Summary": one_review(
-            'IF(ISEMPTY(pbi_macro_context), "Unavailable", CONCATENATEX(pbi_macro_context, '
-            'pbi_macro_context[component_label] & ": " & pbi_macro_context[state_label], ", ", '
-            'pbi_macro_context[component_label]))'),
-        "Macro Changes": one_review(
-            'VAR d = SELECTEDVALUE(pbi_macro_context[previous_as_of]) RETURN IF(ISEMPTY(pbi_macro_context), '
-            '"Unavailable", IF(ISBLANK(d), "No earlier review", IF(COUNTROWS(FILTER(pbi_macro_context, '
-            'pbi_macro_context[change_label] = "Unchanged")) = COUNTROWS(pbi_macro_context), "No change", '
-            'CONCATENATEX(FILTER(pbi_macro_context, pbi_macro_context[change_label] <> "Unchanged"), '
-            'pbi_macro_context[component_label] & ": " & IF(pbi_macro_context[is_changed] = 1, '
-            'pbi_macro_context[previous_state] & " to " & pbi_macro_context[state], '
-            'pbi_macro_context[change_label]), ", ", pbi_macro_context[component_label])) & '
-            '" (since " & FORMAT(d, "yyyy-mm-dd") & ")"))'),
     }),
     Table("pbi_regime_history", _columns("component component_label state_label", number="value", date="review_date")),
     Table("pbi_regime_summary", _columns(

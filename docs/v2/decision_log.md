@@ -37,6 +37,8 @@
 | 2026-12-25 | #23 | Fact views join pbi_reviews by calculation_run_id only, single direction | one selected review cannot show another portfolio's rows |
 | 2026-12-25 | #23 | Measures return stored values for exactly one review and never aggregate | ratios, scores and limits must not be summed |
 | 2026-12-25 | #23 | Reviews older than 7 days are marked STALE in the report | a quiet dashboard must not look current |
+| 2026-12-25 | #23 | Report queries read every column as text and convert it in Power Query | Power BI's ODBC import loaded missing numbers as 0 when a column started with NULL, which would show missing data as zero risk |
+| 2026-12-25 | #23 | Compare the loaded Desktop model with SQLite by script, not by eye | Checks every column and can be repeated after each refresh |
 | 2026-12-25 | #24 | Negative contributions are kept and rank last | A hedge must stay visible as a risk reducer |
 | 2026-12-25 | #24 | Volatility at or below 1e-10 counts as zero; components are 0 and percentages undefined | Avoids dividing rounding noise |
 | 2026-12-25 | #25 | Effective bets is the squared diversification ratio | Simple, documented proxy that equals the asset count for equal-risk uncorrelated assets |
