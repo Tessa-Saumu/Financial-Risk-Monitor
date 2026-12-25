@@ -128,3 +128,8 @@
 - Added `python -m scripts.review_status`, which says whether ingestion, calculation or a Power BI refresh is outstanding, and shows the last failure.
 - `run_portfolio_review` accepts `--allocations` to evaluate what-if requests with each review.
 - Added end-to-end journey tests in `tests/test_v2_journey.py`.
+
+### #39 Validation of V2 journeys and calculations
+
+- Added `tests/test_v2_acceptance.py`, which reconciles every stored number for five portfolio types.
+- Added `docs/v2/validation.md` with what passed and what is still open.
