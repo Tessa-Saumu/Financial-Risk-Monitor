@@ -1,0 +1,197 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "c7cd375bb8ef674b8453",
+  "position": {
+    "x": 16,
+    "y": 228,
+    "z": 11000,
+    "height": 190,
+    "width": 570,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_scenario_checks"
+                    }
+                  },
+                  "Property": "metric_label"
+                }
+              },
+              "queryRef": "pbi_scenario_checks.metric_label",
+              "nativeQueryRef": "metric_label",
+              "displayName": "Measure"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_scenario_checks"
+                    }
+                  },
+                  "Property": "Limit Before"
+                }
+              },
+              "queryRef": "pbi_scenario_checks.Limit Before",
+              "nativeQueryRef": "Limit Before",
+              "displayName": "Before"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_scenario_checks"
+                    }
+                  },
+                  "Property": "Limit After"
+                }
+              },
+              "queryRef": "pbi_scenario_checks.Limit After",
+              "nativeQueryRef": "Limit After",
+              "displayName": "After"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_scenario_checks"
+                    }
+                  },
+                  "Property": "Limit Value"
+                }
+              },
+              "queryRef": "pbi_scenario_checks.Limit Value",
+              "nativeQueryRef": "Limit Value",
+              "displayName": "Limit"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_scenario_checks"
+                    }
+                  },
+                  "Property": "Limit Headroom"
+                }
+              },
+              "queryRef": "pbi_scenario_checks.Limit Headroom",
+              "nativeQueryRef": "Limit Headroom",
+              "displayName": "Headroom after"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_scenario_checks"
+                    }
+                  },
+                  "Property": "Limit Status"
+                }
+              },
+              "queryRef": "pbi_scenario_checks.Limit Status",
+              "nativeQueryRef": "Limit Status",
+              "displayName": "Status"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Policy limits before and after'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

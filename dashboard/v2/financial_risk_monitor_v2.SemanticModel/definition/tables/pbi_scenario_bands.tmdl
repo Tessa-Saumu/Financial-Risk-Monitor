@@ -1,0 +1,86 @@
+table pbi_scenario_bands
+	lineageTag: c76d66f3-fe10-5a03-a9e3-fba3a68a23c0
+
+	measure 'Band 5' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR s = SELECTEDVALUE(pbi_scenarios[scenario_id]) RETURN IF(NOT ISBLANK(s), CALCULATE(CALCULATE(SELECTEDVALUE(pbi_scenario_bands[value]), pbi_scenario_bands[percentile] = 5), pbi_scenario_bands[scenario_id] = s)), BLANK())
+		formatString: 0.00
+		lineageTag: 8053593e-5a8e-5098-8982-df690d2a316a
+
+	measure 'Band 25' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR s = SELECTEDVALUE(pbi_scenarios[scenario_id]) RETURN IF(NOT ISBLANK(s), CALCULATE(CALCULATE(SELECTEDVALUE(pbi_scenario_bands[value]), pbi_scenario_bands[percentile] = 25), pbi_scenario_bands[scenario_id] = s)), BLANK())
+		formatString: 0.00
+		lineageTag: 7eb2ddb5-1093-53c6-9441-f06a53af0968
+
+	measure 'Band 50' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR s = SELECTEDVALUE(pbi_scenarios[scenario_id]) RETURN IF(NOT ISBLANK(s), CALCULATE(CALCULATE(SELECTEDVALUE(pbi_scenario_bands[value]), pbi_scenario_bands[percentile] = 50), pbi_scenario_bands[scenario_id] = s)), BLANK())
+		formatString: 0.00
+		lineageTag: 4714fc0c-f283-5da8-b132-638d87c1e90a
+
+	measure 'Band 75' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR s = SELECTEDVALUE(pbi_scenarios[scenario_id]) RETURN IF(NOT ISBLANK(s), CALCULATE(CALCULATE(SELECTEDVALUE(pbi_scenario_bands[value]), pbi_scenario_bands[percentile] = 75), pbi_scenario_bands[scenario_id] = s)), BLANK())
+		formatString: 0.00
+		lineageTag: 0180caa7-6167-51a0-8bc6-67f5fd555193
+
+	measure 'Band 95' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR s = SELECTEDVALUE(pbi_scenarios[scenario_id]) RETURN IF(NOT ISBLANK(s), CALCULATE(CALCULATE(SELECTEDVALUE(pbi_scenario_bands[value]), pbi_scenario_bands[percentile] = 95), pbi_scenario_bands[scenario_id] = s)), BLANK())
+		formatString: 0.00
+		lineageTag: 93cb96b5-975f-5048-b9c0-828996b3f16d
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: a5a9e83c-d182-5d3e-8c11-4b707620f587
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column scenario_id
+		dataType: string
+		lineageTag: e1cbcf4a-b3bb-5ebd-b9e2-a7cf209f15c2
+		summarizeBy: none
+		sourceColumn: scenario_id
+
+		annotation SummarizationSetBy = User
+
+	column percentile
+		dataType: int64
+		formatString: 0
+		lineageTag: 27d49536-082e-5eb6-8d5d-ec9c1b30c132
+		summarizeBy: none
+		sourceColumn: percentile
+
+		annotation SummarizationSetBy = User
+
+	column step
+		dataType: int64
+		formatString: 0
+		lineageTag: c7bad198-6d5a-5c21-8cc9-dc98828946b5
+		summarizeBy: none
+		sourceColumn: step
+
+		annotation SummarizationSetBy = User
+
+	column value
+		dataType: double
+		lineageTag: dedb602c-cfe5-5b00-b583-fce62c78f82c
+		summarizeBy: none
+		sourceColumn: value
+
+		annotation SummarizationSetBy = User
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 0ea4b201-0c27-583f-bbf3-4f664ac879d2
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_scenario_bands = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(scenario_id AS TEXT), '') AS scenario_id, COALESCE(CAST(percentile AS TEXT), '') AS percentile, COALESCE(CAST(step AS TEXT), '') AS step, COALESCE(CAST(value AS TEXT), '') AS value, COALESCE(CAST(date AS TEXT), '') AS date FROM pbi_scenario_bands"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"scenario_id", type text}, {"percentile", Int64.Type}, {"step", Int64.Type}, {"value", type number}, {"date", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

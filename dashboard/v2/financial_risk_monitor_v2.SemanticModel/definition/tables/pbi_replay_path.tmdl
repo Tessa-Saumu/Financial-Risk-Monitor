@@ -1,0 +1,69 @@
+table pbi_replay_path
+	lineageTag: 326a0852-4d2c-504d-9722-f30a3c410520
+
+	measure 'Replay Value' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR s = SELECTEDVALUE(pbi_scenarios[scenario_id]) RETURN IF(NOT ISBLANK(s), CALCULATE(SELECTEDVALUE(pbi_replay_path[value]), pbi_replay_path[scenario_id] = s)), BLANK())
+		formatString: 0.00
+		lineageTag: f6fc4c71-cffc-5eb3-9008-18013aadb4af
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: 6b48b40c-7e22-5e56-aabb-cc7c1426ecf5
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column scenario_id
+		dataType: string
+		lineageTag: 0f942a43-4ab6-5667-a2eb-a24d180d013d
+		summarizeBy: none
+		sourceColumn: scenario_id
+
+		annotation SummarizationSetBy = User
+
+	column step
+		dataType: int64
+		formatString: 0
+		lineageTag: 74d53737-70ee-5377-b27d-9fa03772e4f6
+		summarizeBy: none
+		sourceColumn: step
+
+		annotation SummarizationSetBy = User
+
+	column value
+		dataType: double
+		lineageTag: 35994603-c269-5bdf-b543-91a29a732531
+		summarizeBy: none
+		sourceColumn: value
+
+		annotation SummarizationSetBy = User
+
+	column drawdown
+		dataType: double
+		lineageTag: 1c9ed343-d809-53ec-aebd-e32a48f7f6a6
+		summarizeBy: none
+		sourceColumn: drawdown
+
+		annotation SummarizationSetBy = User
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 7f34eeac-81fe-5364-8701-fa70fbbb08f7
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_replay_path = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(scenario_id AS TEXT), '') AS scenario_id, COALESCE(CAST(step AS TEXT), '') AS step, COALESCE(CAST(value AS TEXT), '') AS value, COALESCE(CAST(drawdown AS TEXT), '') AS drawdown, COALESCE(CAST(date AS TEXT), '') AS date FROM pbi_replay_path"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"scenario_id", type text}, {"step", Int64.Type}, {"value", type number}, {"drawdown", type number}, {"date", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

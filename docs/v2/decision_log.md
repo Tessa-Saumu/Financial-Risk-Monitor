@@ -94,3 +94,5 @@
 | 2026-12-25 | #36 | Regime history uses one point per stored review, up to the selected review | states are stored per run, and later reviews must not leak in |
 | 2026-12-25 | #36 | Regime changes compare with the previous stored review of the same portfolio | both states can be traced to a run |
 | 2026-12-25 | #36 | Unknown components are amber and read UNKNOWN | they must not look normal |
+| 2026-12-25 | #37 | Scenario tables relate only to reviews, and measures match the selected scenario_id | avoids many-to-many relationships |
+| 2026-12-25 | #37 | Replays have no delta from the baseline | the window lengths differ |

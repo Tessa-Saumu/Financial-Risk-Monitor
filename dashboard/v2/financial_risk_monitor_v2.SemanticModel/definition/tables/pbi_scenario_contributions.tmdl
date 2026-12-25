@@ -1,0 +1,69 @@
+table pbi_scenario_contributions
+	lineageTag: a39b9e19-d714-5832-b8df-1b419497a6e9
+
+	measure 'Driver Current' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR s = SELECTEDVALUE(pbi_scenarios[scenario_id]) RETURN IF(NOT ISBLANK(s), CALCULATE(IF(NOT ISEMPTY(pbi_scenario_contributions), IF(ISBLANK(SELECTEDVALUE(pbi_scenario_contributions[current_share])), "Unavailable", FORMAT(SELECTEDVALUE(pbi_scenario_contributions[current_share]), "0.0%"))), pbi_scenario_contributions[scenario_id] = s)), BLANK())
+		lineageTag: 2b768294-84fa-5f1f-b26b-2f355664f743
+
+	measure 'Driver Scenario' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR s = SELECTEDVALUE(pbi_scenarios[scenario_id]) RETURN IF(NOT ISBLANK(s), CALCULATE(IF(NOT ISEMPTY(pbi_scenario_contributions), IF(ISBLANK(SELECTEDVALUE(pbi_scenario_contributions[scenario_share])), "Unavailable", FORMAT(SELECTEDVALUE(pbi_scenario_contributions[scenario_share]), "0.0%"))), pbi_scenario_contributions[scenario_id] = s)), BLANK())
+		lineageTag: e5051aa4-bc9f-57f5-aa1a-b434fe3dfdaa
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: ecf8da71-24b4-5fe3-a968-8c0623e2334c
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column scenario_id
+		dataType: string
+		lineageTag: 74c1db51-727f-55c6-95c6-a0178d0b2dee
+		summarizeBy: none
+		sourceColumn: scenario_id
+
+		annotation SummarizationSetBy = User
+
+	column ticker
+		dataType: string
+		lineageTag: 3fde9109-2a71-5dc6-afe1-002cee4fe1b7
+		summarizeBy: none
+		sourceColumn: ticker
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: bddc588a-c387-56b7-aff7-1e756ca146c3
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column current_share
+		dataType: double
+		lineageTag: 780cef3b-4d1f-5bc3-953c-76224039aaaa
+		summarizeBy: none
+		sourceColumn: current_share
+
+		annotation SummarizationSetBy = User
+
+	column scenario_share
+		dataType: double
+		lineageTag: 77f64c43-c44c-5ca8-b08d-2ca3d351af66
+		summarizeBy: none
+		sourceColumn: scenario_share
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_scenario_contributions = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(scenario_id AS TEXT), '') AS scenario_id, COALESCE(CAST(ticker AS TEXT), '') AS ticker, COALESCE(CAST(status AS TEXT), '') AS status, COALESCE(CAST(current_share AS TEXT), '') AS current_share, COALESCE(CAST(scenario_share AS TEXT), '') AS scenario_share FROM pbi_scenario_contributions"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"scenario_id", type text}, {"ticker", type text}, {"status", type text}, {"current_share", type number}, {"scenario_share", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

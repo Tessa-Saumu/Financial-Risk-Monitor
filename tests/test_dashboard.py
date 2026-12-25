@@ -19,6 +19,7 @@ from tests.test_similar_regimes import macro_rows
 
 FAST = ReviewSettings(history_days=60, asset_history_days=60, n_paths=100, horizon_days=5)
 FACTS = [t for t in TABLES if t.name not in (DIMENSION, ASSETS)]
+ON_DEMAND = {"pbi_scenario_weights", "pbi_replay_path", "pbi_allocation_searches"}  # tested in test_scenario_views
 COLUMNS = {t.name: set(t.columns) for t in (*TABLES, RESULT)}
 
 
@@ -96,6 +97,14 @@ def test_visual_fields_exist_in_the_model():
         field("pbi_reviews.not_a_field")
 
 
+def test_names_do_not_clash_when_case_is_ignored():
+    """Desktop refuses a project in which a measure and a column, or two measures, share a name."""
+    measures = [m.lower() for t in (*TABLES, RESULT) for m in t.measures]
+    assert len(measures) == len(set(measures))
+    for table in (*TABLES, RESULT):
+        assert not {m.lower() for m in table.measures} & {c.lower() for c in table.columns}, table.name
+
+
 def test_queries_keep_missing_values_missing(conn):
     """Power BI loads NULL numbers as 0 unless they arrive as empty text and are converted in the query."""
     for table in TABLES:
@@ -156,7 +165,7 @@ def test_every_fact_row_belongs_to_one_listed_review(conn, table):
     orphans = fetch(conn, f"SELECT 1 FROM {table.name} WHERE {KEY} NOT IN (SELECT {KEY} FROM pbi_reviews)")
     runs = {r[KEY] for r in fetch(conn, f"SELECT DISTINCT {KEY} FROM {table.name}")}
     assert not orphans
-    assert runs
+    assert runs or table.name in ON_DEMAND
 
 
 def test_selecting_one_review_shows_only_its_portfolio(conn):

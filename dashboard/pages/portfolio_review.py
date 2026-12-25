@@ -2,6 +2,7 @@
 from dashboard.pages.asset_changes import PAGE as ASSET_CHANGES
 from dashboard.pages.risk_decomposition import PAGE as RISK_DECOMPOSITION
 from dashboard.pages.risk_outlook import PAGE as RISK_OUTLOOK
+from dashboard.pages.scenario_lab import PAGE as SCENARIO_LAB
 from dashboard.visuals import Box, Page, card, equals, line, page_button, selectors, table, text
 
 DATE = "pbi_portfolio_risk.date"
@@ -45,7 +46,8 @@ PAGE = Page("portfolio_review", "Portfolio Review", (
         "pbi_reviews.finished_at": "Run finished (UTC)", "pbi_reviews.holdings_version": "Holdings version",
         "pbi_reviews.policy_version": "Policy version", "pbi_reviews.calculation_version": "Calculation",
         "pbi_reviews.calculation_run_id": "Run ID"}),
-    page_button("open asset changes", Box(1066, 608, 198, 30), "Asset changes", ASSET_CHANGES.key),
-    page_button("open risk decomposition", Box(1066, 645, 198, 30), "Risk decomposition", RISK_DECOMPOSITION.key),
-    page_button("open risk outlook", Box(1066, 682, 198, 30), "Outlook & regime", RISK_OUTLOOK.key),
+    page_button("open asset changes", Box(1066, 608, 198, 23), "Asset changes", ASSET_CHANGES.key),
+    page_button("open risk decomposition", Box(1066, 635, 198, 23), "Risk decomposition", RISK_DECOMPOSITION.key),
+    page_button("open risk outlook", Box(1066, 662, 198, 23), "Outlook & regime", RISK_OUTLOOK.key),
+    page_button("open scenario lab", Box(1066, 689, 198, 23), "Scenario Lab", SCENARIO_LAB.key),
 ))

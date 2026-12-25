@@ -118,3 +118,7 @@
 ### #36 Risk Outlook and Regime page and macro review summary
 
 - Added the Risk Outlook & Regime page, five `pbi_` views (migration 16) and the macro summary on Portfolio Review.
+
+### #37 Scenario and Rebalancing Lab
+
+- Added the Scenario Lab page and seven views (migration 17)

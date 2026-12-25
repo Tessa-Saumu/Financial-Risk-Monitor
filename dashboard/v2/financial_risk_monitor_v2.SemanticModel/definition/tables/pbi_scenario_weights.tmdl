@@ -1,0 +1,72 @@
+table pbi_scenario_weights
+	lineageTag: df199695-8645-5c08-8115-6ffa169c52e8
+
+	measure 'Weight Current' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR s = SELECTEDVALUE(pbi_scenarios[scenario_id]) RETURN IF(NOT ISBLANK(s), CALCULATE(IF(NOT ISEMPTY(pbi_scenario_weights), IF(ISBLANK(SELECTEDVALUE(pbi_scenario_weights[current_weight])), "Unavailable", FORMAT(SELECTEDVALUE(pbi_scenario_weights[current_weight]), "0.0%"))), pbi_scenario_weights[scenario_id] = s)), BLANK())
+		lineageTag: 27961c08-cf28-53fe-aa8a-41a3bcb485ad
+
+	measure 'Weight Submitted' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR s = SELECTEDVALUE(pbi_scenarios[scenario_id]) RETURN IF(NOT ISBLANK(s), CALCULATE(IF(NOT ISEMPTY(pbi_scenario_weights), IF(ISBLANK(SELECTEDVALUE(pbi_scenario_weights[proposed_weight])), "Unavailable", FORMAT(SELECTEDVALUE(pbi_scenario_weights[proposed_weight]), "0.0%"))), pbi_scenario_weights[scenario_id] = s)), BLANK())
+		lineageTag: c69cd5a9-b46f-5e41-9851-7a9fa6d4dc0d
+
+	measure 'Weight Effective' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR s = SELECTEDVALUE(pbi_scenarios[scenario_id]) RETURN IF(NOT ISBLANK(s), CALCULATE(IF(NOT ISEMPTY(pbi_scenario_weights), IF(ISBLANK(SELECTEDVALUE(pbi_scenario_weights[effective_weight])), "Unavailable", FORMAT(SELECTEDVALUE(pbi_scenario_weights[effective_weight]), "0.0%"))), pbi_scenario_weights[scenario_id] = s)), BLANK())
+		lineageTag: 597e2d33-e450-59dd-a2cc-7f8d790214b2
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: 1ff2cbba-df6a-56d2-9ad2-238f423d14d5
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column scenario_id
+		dataType: string
+		lineageTag: 30ce7e2a-406c-586e-ab42-c0ff570640a4
+		summarizeBy: none
+		sourceColumn: scenario_id
+
+		annotation SummarizationSetBy = User
+
+	column ticker
+		dataType: string
+		lineageTag: b859c81d-a217-5f1d-80be-d1f9457de39c
+		summarizeBy: none
+		sourceColumn: ticker
+
+		annotation SummarizationSetBy = User
+
+	column current_weight
+		dataType: double
+		lineageTag: ff8d593b-b908-595b-8a79-21842c3da986
+		summarizeBy: none
+		sourceColumn: current_weight
+
+		annotation SummarizationSetBy = User
+
+	column proposed_weight
+		dataType: double
+		lineageTag: 18d14c9d-5083-5428-94ab-3d3e0d7e300f
+		summarizeBy: none
+		sourceColumn: proposed_weight
+
+		annotation SummarizationSetBy = User
+
+	column effective_weight
+		dataType: double
+		lineageTag: eb1e8782-eeed-5f52-a321-25f248e748c5
+		summarizeBy: none
+		sourceColumn: effective_weight
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_scenario_weights = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(scenario_id AS TEXT), '') AS scenario_id, COALESCE(CAST(ticker AS TEXT), '') AS ticker, COALESCE(CAST(current_weight AS TEXT), '') AS current_weight, COALESCE(CAST(proposed_weight AS TEXT), '') AS proposed_weight, COALESCE(CAST(effective_weight AS TEXT), '') AS effective_weight FROM pbi_scenario_weights"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"scenario_id", type text}, {"ticker", type text}, {"current_weight", type number}, {"proposed_weight", type number}, {"effective_weight", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
