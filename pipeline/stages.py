@@ -34,6 +34,10 @@ def asset_risk(ctx: ReviewContext) -> Rows:
         for ticker, history in ctx.asset_history.items() for day, metrics in history.items()]}
 
 
+def risk_attribution(ctx: ReviewContext) -> Rows:
+    return {"risk_contributions": [c.as_row() for c in ctx.contributions]}
+
+
 def policy_and_events(ctx: ReviewContext) -> Rows:
     checks = evaluate(policy_values(ctx.metrics, ctx.weights), ctx.portfolio.policy.limits)
     changes = risk_changes("portfolio", ctx.history, ctx.date)
@@ -64,6 +68,7 @@ def simulation(ctx: ReviewContext) -> Rows:
 STAGES = [
     Stage("portfolio risk", portfolio_risk),
     Stage("asset risk", asset_risk),
+    Stage("risk attribution", risk_attribution),
     Stage("policy and events", policy_and_events),
     Stage("simulation", simulation),
 ]

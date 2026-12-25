@@ -5,6 +5,7 @@ from functools import cached_property
 import pandas as pd
 
 from config import FORECAST_HORIZON_DAYS, MONTE_CARLO_DRAWDOWN_THRESHOLD, MONTE_CARLO_PATHS
+from models.portfolio.attribution import Contribution, attribute
 from models.portfolio.definition import Portfolio
 from models.portfolio.events import PreviousReview
 from models.portfolio.panel import ReturnPanel, covariance
@@ -51,6 +52,10 @@ class ReviewContext:
     @cached_property
     def covariance(self) -> pd.DataFrame:
         return covariance(self.panel.window, self.panel.periods_per_year)
+
+    @cached_property
+    def contributions(self) -> list[Contribution]:
+        return attribute(self.weights, self.covariance)
 
     @cached_property
     def metrics(self) -> RiskMetrics:
