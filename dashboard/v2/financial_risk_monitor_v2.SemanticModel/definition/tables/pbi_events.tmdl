@@ -7,6 +7,9 @@ table pbi_events
 	measure 'Event Change 30 Days' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_events) = 1, VAR v = SELECTEDVALUE(pbi_events[change_30d]) RETURN IF(ISBLANK(v), "Unavailable", IF(SELECTEDVALUE(pbi_events[value_kind]) = "number", FORMAT(v, "+0.000;-0.000;0.000"), FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp"))), BLANK())
 		lineageTag: de6a9f1e-9b3b-5397-b479-a8435448a40b
 
+	measure 'Event Lookback Change' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_events) = 1, VAR v = SELECTEDVALUE(pbi_events[lookback_change]) RETURN IF(ISBLANK(v), "Unavailable", IF(SELECTEDVALUE(pbi_events[value_kind]) = "number", FORMAT(v, "+0.000;-0.000;0.000"), FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp"))), BLANK())
+		lineageTag: 7aea7ecc-f65a-582f-9b20-15de6af0662c
+
 	column calculation_run_id
 		dataType: string
 		isHidden
@@ -162,6 +165,14 @@ table pbi_events
 
 		annotation SummarizationSetBy = User
 
+	column lookback_change
+		dataType: double
+		lineageTag: cba82425-3af1-528b-872f-c96e9cd5d473
+		summarizeBy: none
+		sourceColumn: lookback_change
+
+		annotation SummarizationSetBy = User
+
 	column event_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
@@ -193,8 +204,8 @@ table pbi_events
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, event_id, event_type, event_label, subject_label, metric, metric_label, value_kind, severity, breach_status, onset_label, rule_version, needs_attention, onset_known, current_value, policy_limit, distance_to_limit, change_7d, change_30d, event_date, first_breached_date, status_since FROM pbi_events"),
-				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"event_id", type text}, {"event_type", type text}, {"event_label", type text}, {"subject_label", type text}, {"metric", type text}, {"metric_label", type text}, {"value_kind", type text}, {"severity", type text}, {"breach_status", type text}, {"onset_label", type text}, {"rule_version", type text}, {"needs_attention", Int64.Type}, {"onset_known", Int64.Type}, {"current_value", type number}, {"policy_limit", type number}, {"distance_to_limit", type number}, {"change_7d", type number}, {"change_30d", type number}, {"event_date", type date}, {"first_breached_date", type date}, {"status_since", type date}}, "en-US")
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, event_id, event_type, event_label, subject_label, metric, metric_label, value_kind, severity, breach_status, onset_label, rule_version, needs_attention, onset_known, current_value, policy_limit, distance_to_limit, change_7d, change_30d, lookback_change, event_date, first_breached_date, status_since FROM pbi_events"),
+				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"event_id", type text}, {"event_type", type text}, {"event_label", type text}, {"subject_label", type text}, {"metric", type text}, {"metric_label", type text}, {"value_kind", type text}, {"severity", type text}, {"breach_status", type text}, {"onset_label", type text}, {"rule_version", type text}, {"needs_attention", Int64.Type}, {"onset_known", Int64.Type}, {"current_value", type number}, {"policy_limit", type number}, {"distance_to_limit", type number}, {"change_7d", type number}, {"change_30d", type number}, {"lookback_change", type number}, {"event_date", type date}, {"first_breached_date", type date}, {"status_since", type date}}, "en-US")
 				in
 				    Typed
 

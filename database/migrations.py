@@ -3,8 +3,10 @@ import sqlite3
 from datetime import datetime, timezone
 
 from database.connection import connect, transaction
-from scripts.init_db import MACRO_VINTAGES_SQL, SCHEMA_SQL as V1_SCHEMA
 from database.dashboard_views import DASHBOARD_VIEWS
+from database.decomposition_views import DECOMPOSITION_VIEWS
+from scripts.init_db import MACRO_VINTAGES_SQL, SCHEMA_SQL as V1_SCHEMA
+
 from scripts.init_db import SCHEMA_SQL as V1_SCHEMA
 
 CORE = """
@@ -215,6 +217,45 @@ CREATE TABLE risk_changes (
 );
 """
 
+MACRO = MACRO_VINTAGES_SQL + """
+ALTER TABLE macro_context ADD COLUMN frequency TEXT;
+ALTER TABLE macro_context ADD COLUMN freshness TEXT CHECK (freshness IN ('fresh', 'stale', 'missing'));
+ALTER TABLE macro_context ADD COLUMN reason TEXT;
+ALTER TABLE macro_context ADD COLUMN inputs TEXT;
+CREATE VIEW macro_coverage AS
+SELECT calculation_run_id, SUM(state <> 'unknown') AS known_components, COUNT(*) AS total_components
+FROM macro_context GROUP BY calculation_run_id;
+"""
+
+DIVERSIFICATION = """
+CREATE TABLE diversification (
+    calculation_run_id       TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    date                     TEXT NOT NULL,
+    window                   INTEGER NOT NULL,
+    portfolio_volatility     REAL NOT NULL,
+    sum_of_parts_volatility  REAL NOT NULL,
+    diversification_benefit  REAL,
+    diversification_ratio    REAL,
+    effective_bets           REAL,
+    weighted_correlation     REAL,
+    status                   TEXT NOT NULL CHECK (status IN ('ok', 'undefined')),
+    method_version           TEXT NOT NULL,
+    PRIMARY KEY (calculation_run_id, date, window)
+);
+CREATE TABLE correlations (
+    calculation_run_id  TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    date                TEXT NOT NULL,
+    window              INTEGER NOT NULL,
+    ticker_a            TEXT NOT NULL,
+    ticker_b            TEXT NOT NULL,
+    correlation         REAL,
+    sample_count        INTEGER NOT NULL,
+    status              TEXT NOT NULL CHECK (status IN ('ok', 'undefined')),
+    PRIMARY KEY (calculation_run_id, date, window, ticker_a, ticker_b)
+);
+ALTER TABLE risk_events ADD COLUMN lookback_change REAL;
+"""
+
 SCENARIO_RESULTS = """
 ALTER TABLE scenarios ADD COLUMN effective_bets REAL;
 CREATE TABLE scenario_weights (
@@ -273,43 +314,138 @@ CREATE TABLE scenario_paths (
 );
 """
 
-MACRO = MACRO_VINTAGES_SQL + """
-ALTER TABLE macro_context ADD COLUMN frequency TEXT;
-ALTER TABLE macro_context ADD COLUMN freshness TEXT CHECK (freshness IN ('fresh', 'stale', 'missing'));
-ALTER TABLE macro_context ADD COLUMN reason TEXT;
-ALTER TABLE macro_context ADD COLUMN inputs TEXT;
-CREATE VIEW macro_coverage AS
-SELECT calculation_run_id, SUM(state <> 'unknown') AS known_components, COUNT(*) AS total_components
-FROM macro_context GROUP BY calculation_run_id;
+REGIMES = """
+CREATE TABLE regime_summaries (
+    calculation_run_id       TEXT PRIMARY KEY REFERENCES calculation_runs ON DELETE CASCADE,
+    status                   TEXT NOT NULL CHECK (status IN ('ok', 'insufficient_history', 'insufficient_coverage')),
+    reason                   TEXT,
+    match_level              TEXT CHECK (match_level IN ('exact', 'relaxed')),
+    components               TEXT NOT NULL,
+    left_out                 TEXT NOT NULL,
+    history_start            TEXT NOT NULL,
+    history_end              TEXT NOT NULL,
+    history_observations     INTEGER NOT NULL,
+    comparable_observations  INTEGER NOT NULL,
+    episode_count            INTEGER NOT NULL,
+    episode_observations     INTEGER NOT NULL,
+    median_volatility        REAL,
+    median_drawdown          REAL,
+    worst_drawdown           REAL,
+    elevated_threshold       REAL NOT NULL,
+    elevated_frequency       REAL CHECK (elevated_frequency BETWEEN 0 AND 1),
+    basis                    TEXT NOT NULL,
+    availability_basis       TEXT NOT NULL,
+    classifier_version       TEXT NOT NULL,
+    rule_version             TEXT NOT NULL
+);
+CREATE TABLE regime_episodes (
+    calculation_run_id    TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    episode               INTEGER NOT NULL,
+    start_date            TEXT NOT NULL,
+    end_date              TEXT NOT NULL,
+    observations          INTEGER NOT NULL,
+    matched_observations  INTEGER NOT NULL,
+    volatility            REAL NOT NULL,
+    max_drawdown          REAL NOT NULL,
+    elevated              INTEGER NOT NULL CHECK (elevated IN (0, 1)),
+    is_current            INTEGER NOT NULL CHECK (is_current IN (0, 1)),
+    PRIMARY KEY (calculation_run_id, episode)
+);
 """
 
-DIVERSIFICATION = """
-CREATE TABLE diversification (
-    calculation_run_id       TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
-    date                     TEXT NOT NULL,
-    window                   INTEGER NOT NULL,
-    portfolio_volatility     REAL NOT NULL,
-    sum_of_parts_volatility  REAL NOT NULL,
-    diversification_benefit  REAL,
-    diversification_ratio    REAL,
-    effective_bets           REAL,
-    weighted_correlation     REAL,
-    status                   TEXT NOT NULL CHECK (status IN ('ok', 'undefined')),
-    method_version           TEXT NOT NULL,
-    PRIMARY KEY (calculation_run_id, date, window)
+RISK_OUTLOOK = """
+CREATE TABLE risk_outlook (
+    calculation_run_id   TEXT PRIMARY KEY REFERENCES calculation_runs ON DELETE CASCADE,
+    origin_date          TEXT NOT NULL,
+    target_start         TEXT NOT NULL,
+    target_end           TEXT NOT NULL,
+    horizon_intervals    INTEGER NOT NULL,
+    method               TEXT,
+    calibration_version  TEXT,
+    point                REAL,
+    lower                REAL,
+    upper                REAL,
+    status               TEXT NOT NULL CHECK (status IN ('ok', 'unavailable')),
+    reason               TEXT,
+    outlook_version      TEXT NOT NULL,
+    CHECK ((status = 'ok' AND method IS NOT NULL AND point IS NOT NULL AND lower IS NOT NULL AND upper IS NOT NULL
+            AND 0 <= lower AND lower <= point AND point <= upper)
+        OR (status = 'unavailable' AND reason IS NOT NULL AND point IS NULL AND lower IS NULL AND upper IS NULL))
 );
-CREATE TABLE correlations (
-    calculation_run_id  TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+"""
+
+REPLAYS = """
+CREATE TABLE scenario_replays (
+    calculation_run_id         TEXT NOT NULL,
+    scenario_id                TEXT NOT NULL,
+    basis                      TEXT NOT NULL,
+    price_start                TEXT NOT NULL,
+    first_return_date          TEXT NOT NULL,
+    price_end                  TEXT NOT NULL,
+    return_count               INTEGER NOT NULL,
+    cumulative_return          REAL NOT NULL,
+    max_drawdown               REAL NOT NULL,
+    metrics_status             TEXT NOT NULL CHECK (metrics_status IN ('ok', 'insufficient_data')),
+    metrics_reason             TEXT,
+    comparability              TEXT NOT NULL,
+    matched_first_return       TEXT,
+    matched_end                TEXT,
+    matched_cumulative_return  REAL,
+    matched_max_drawdown       REAL,
+    PRIMARY KEY (calculation_run_id, scenario_id),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
+);
+CREATE TABLE scenario_replay_path (
+    calculation_run_id  TEXT NOT NULL,
+    scenario_id         TEXT NOT NULL,
+    step                INTEGER NOT NULL,
     date                TEXT NOT NULL,
-    window              INTEGER NOT NULL,
-    ticker_a            TEXT NOT NULL,
-    ticker_b            TEXT NOT NULL,
-    correlation         REAL,
-    sample_count        INTEGER NOT NULL,
-    status              TEXT NOT NULL CHECK (status IN ('ok', 'undefined')),
-    PRIMARY KEY (calculation_run_id, date, window, ticker_a, ticker_b)
+    value               REAL NOT NULL,
+    drawdown            REAL NOT NULL,
+    PRIMARY KEY (calculation_run_id, scenario_id, step),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
 );
-ALTER TABLE risk_events ADD COLUMN lookback_change REAL;
+CREATE TABLE scenario_replay_assets (
+    calculation_run_id   TEXT NOT NULL,
+    scenario_id          TEXT NOT NULL,
+    ticker               TEXT NOT NULL,
+    weight               REAL NOT NULL,
+    cumulative_return    REAL NOT NULL,
+    return_contribution  REAL NOT NULL,
+    PRIMARY KEY (calculation_run_id, scenario_id, ticker),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
+);
+"""
+
+STRESS = """
+CREATE TABLE scenario_assumptions (
+    calculation_run_id  TEXT NOT NULL,
+    scenario_id         TEXT NOT NULL,
+    one_off_return      REAL NOT NULL,
+    expected_direction  TEXT,
+    assumptions         TEXT NOT NULL,
+    PRIMARY KEY (calculation_run_id, scenario_id),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
+);
+CREATE VIEW scenario_deltas AS
+SELECT s.calculation_run_id, s.scenario_id, s.scenario_name, s.status, s.reason,
+       a.expected_direction, a.one_off_return,
+       s.portfolio_volatility - b.portfolio_volatility AS volatility_delta,
+       s.portfolio_var - b.portfolio_var AS var_delta,
+       s.portfolio_cvar - b.portfolio_cvar AS cvar_delta,
+       s.portfolio_drawdown - b.portfolio_drawdown AS drawdown_delta,
+       s.risk_score - b.risk_score AS risk_score_delta,
+       s.effective_bets - b.effective_bets AS effective_bets_delta,
+       m.terminal_var_95 - n.terminal_var_95 AS terminal_var_delta,
+       m.terminal_cvar_95 - n.terminal_cvar_95 AS terminal_cvar_delta,
+       m.terminal_loss_probability - n.terminal_loss_probability AS terminal_loss_probability_delta,
+       m.path_drawdown_probability - n.path_drawdown_probability AS path_drawdown_probability_delta
+FROM scenarios s
+JOIN scenarios b ON b.calculation_run_id = s.calculation_run_id AND b.scenario_type = 'baseline'
+LEFT JOIN scenario_assumptions a ON a.calculation_run_id = s.calculation_run_id AND a.scenario_id = s.scenario_id
+LEFT JOIN simulation_summaries m ON m.calculation_run_id = s.calculation_run_id AND m.scenario_id = s.scenario_id
+LEFT JOIN simulation_summaries n ON n.calculation_run_id = b.calculation_run_id AND n.scenario_id = b.scenario_id
+WHERE s.scenario_type NOT IN ('baseline', 'historical_replay');
 """
 
 ALLOCATIONS = """
@@ -358,6 +494,25 @@ JOIN (
    AND m.baseline_id = a.baseline_scenario_id;
 """
 
+ALLOCATION_SEARCHES = """
+CREATE TABLE allocation_searches (
+    calculation_run_id  TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    search_id           TEXT NOT NULL,
+    status              TEXT NOT NULL CHECK (status IN ('feasible_found', 'no_feasible_within_budget',
+                        'invalid_constraints', 'insufficient_data')),
+    reason              TEXT NOT NULL,
+    constraints         TEXT NOT NULL,
+    method_version      TEXT NOT NULL,
+    evaluations         INTEGER NOT NULL,
+    turnover            REAL,
+    scenario_id         TEXT,
+    validated_outcome   TEXT,
+    searched_at         TEXT NOT NULL,
+    PRIMARY KEY (calculation_run_id, search_id),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES allocations
+);
+"""
+
 MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "portfolio core", CORE),
     (2, "simulation summaries", SIMULATIONS),
@@ -366,7 +521,13 @@ MIGRATIONS: list[tuple[int, str, str]] = [
     (5, "dashboard views", DASHBOARD_VIEWS),
     (6, "diversification and correlations", DIVERSIFICATION),
     (7, "scenario results", SCENARIO_RESULTS),
+    (8, "similar regimes", REGIMES),
+    (9, "risk outlook", RISK_OUTLOOK),
+    (10, "historical replays", REPLAYS),
+    (11, "scenario assumptions and deltas", STRESS),
     (12, "allocation candidates", ALLOCATIONS),
+    (13, "risk decomposition views", DECOMPOSITION_VIEWS),
+    (15, "allocation searches", ALLOCATION_SEARCHES),
 ]
 
 

@@ -23,6 +23,12 @@ CHILD_TABLES = ("simulation_summaries", "scenario_weights", "scenario_policy_che
                 "scenario_bands", "scenario_paths")
 
 
+@pytest.fixture(autouse=True)
+def only_baseline(monkeypatch):
+    """These tests cover the contract. Named scenarios have their own tests."""
+    monkeypatch.setattr(registry, "SCENARIOS", registry.SCENARIOS[:1])
+
+
 @pytest.fixture
 def returns():
     return synthetic_prices(tuple(WEIGHTS)).dropna().pct_change().dropna().tail(252)
@@ -129,7 +135,7 @@ def test_common_draws_use_the_same_days(returns):
 def test_stored_baseline_equals_the_review(conn):
     run = run_review(conn, "p1", AS_OF, settings=FAST).run_id
     risk = fetch(conn, "SELECT * FROM portfolio_risk WHERE date = ?", AS_OF)[0]
-    row = fetch(conn, "SELECT * FROM scenarios")[0]
+    row = fetch(conn, "SELECT * FROM scenarios WHERE scenario_name = 'baseline'")[0]
     names = {"portfolio_volatility": "volatility", "portfolio_var": "var_95", "portfolio_cvar": "cvar_95",
              "portfolio_drawdown": "max_drawdown", "risk_score": "risk_score"}
     assert [row[k] for k in names] == pytest.approx([risk[v] for v in names.values()], abs=1e-12)
@@ -150,7 +156,8 @@ def test_scenarios_coexist_and_one_unavailable_does_not_stop_the_others(conn, mo
     assert result.status == "complete" and result.run_id != before
     rows = {r["scenario_name"]: r for r in fetch(
         conn, "SELECT * FROM scenarios WHERE calculation_run_id = ?", result.run_id)}
-    assert {n: r["status"] for n, r in rows.items()} == {"baseline": "ok", "no data": "unavailable", "half": "ok"}
+    assert {n: r["status"] for n, r in rows.items()} == {
+        "baseline": "ok", "no data": "unavailable", "half": "ok"}
     assert rows["no data"]["reason"] == "no prices in the window" and rows["no data"]["risk_score"] is None
     assert rows["half"]["portfolio_volatility"] == pytest.approx(rows["baseline"]["portfolio_volatility"] / 2)
     assert rows["half"]["risk_score"] < rows["baseline"]["risk_score"]

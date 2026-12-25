@@ -1,0 +1,153 @@
+table pbi_diversification
+	lineageTag: 476402c3-3620-58fd-ba3c-00ac50c10eea
+
+	measure 'Volatility versus Parts' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_diversification[status]), pbi_diversification[is_full_window] = 1)), "Unavailable", IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_diversification[portfolio_volatility]), pbi_diversification[is_full_window] = 1)), "Undefined", FORMAT(CALCULATE(SELECTEDVALUE(pbi_diversification[portfolio_volatility]), pbi_diversification[is_full_window] = 1), "0.0%")) & " / " & IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_diversification[sum_of_parts_volatility]), pbi_diversification[is_full_window] = 1)), "Undefined", FORMAT(CALCULATE(SELECTEDVALUE(pbi_diversification[sum_of_parts_volatility]), pbi_diversification[is_full_window] = 1), "0.0%"))), "Select one review")
+		lineageTag: 1d0cb7c2-8708-5c4c-bf6c-a1e35e8de8bd
+
+	measure 'Diversification Benefit' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_diversification[status]), pbi_diversification[is_full_window] = 1)), "Unavailable", IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_diversification[diversification_benefit]), pbi_diversification[is_full_window] = 1)), "Undefined", FORMAT(CALCULATE(SELECTEDVALUE(pbi_diversification[diversification_benefit]), pbi_diversification[is_full_window] = 1), "0.0%"))), "Select one review")
+		lineageTag: 8fd1ce47-efcf-5c6f-8100-83661429da43
+
+	measure 'Effective Bets' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_diversification[status]), pbi_diversification[is_full_window] = 1)), "Unavailable", IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_diversification[effective_bets]), pbi_diversification[is_full_window] = 1)), "Undefined", FORMAT(CALCULATE(SELECTEDVALUE(pbi_diversification[effective_bets]), pbi_diversification[is_full_window] = 1), "0.00"))), "Select one review")
+		lineageTag: c94ebb98-0117-5f19-bc48-a9cf52f10d76
+
+	measure 'Weighted Correlation' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_diversification[status]), pbi_diversification[is_full_window] = 1)), "Unavailable", IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_diversification[weighted_correlation]), pbi_diversification[is_full_window] = 1)), "Undefined", FORMAT(CALCULATE(SELECTEDVALUE(pbi_diversification[weighted_correlation]), pbi_diversification[is_full_window] = 1), "0.00"))), "Select one review")
+		lineageTag: 2b3cd6e2-7464-5998-b1c3-a2a586ecb0cd
+
+	measure 'Reconciliation' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_diversification[status]), pbi_diversification[is_full_window] = 1)), "Unavailable", "Components " & IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_diversification[component_total]), pbi_diversification[is_full_window] = 1)), "Undefined", FORMAT(CALCULATE(SELECTEDVALUE(pbi_diversification[component_total]), pbi_diversification[is_full_window] = 1), "0.00%")) & " versus volatility " & IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_diversification[portfolio_volatility]), pbi_diversification[is_full_window] = 1)), "Undefined", FORMAT(CALCULATE(SELECTEDVALUE(pbi_diversification[portfolio_volatility]), pbi_diversification[is_full_window] = 1), "0.00%")) & ". Shares " & IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_diversification[percentage_total]), pbi_diversification[is_full_window] = 1)), "Undefined", FORMAT(CALCULATE(SELECTEDVALUE(pbi_diversification[percentage_total]), pbi_diversification[is_full_window] = 1), "0.00%")) & IF(CALCULATE(SELECTEDVALUE(pbi_diversification[reconciles]), pbi_diversification[is_full_window] = 1) = 1, ". Reconciled", ". NOT RECONCILED")), "Select one review")
+		lineageTag: 530be959-bd56-5787-a25e-36fdbfb4da7a
+
+	measure 'Rolling Correlation' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), CALCULATE(SELECTEDVALUE(pbi_diversification[weighted_correlation]), pbi_diversification[is_full_window] = 0), BLANK())
+		formatString: 0.00
+		lineageTag: 0bdf1f87-7859-57df-b39e-841b63e15987
+
+	measure 'Rolling Benefit' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), CALCULATE(SELECTEDVALUE(pbi_diversification[diversification_benefit]), pbi_diversification[is_full_window] = 0), BLANK())
+		formatString: 0.00
+		lineageTag: 60686a27-755a-59fc-88e8-a10645654859
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: 33cddc8f-397b-58f5-b8a1-4e03a22f21c2
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: 8dd1d668-bad6-51df-a66d-0e7f3084861a
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column method_version
+		dataType: string
+		lineageTag: 7acf319b-8ea1-5891-a3a3-7d2e0bfcda22
+		summarizeBy: none
+		sourceColumn: method_version
+
+		annotation SummarizationSetBy = User
+
+	column window
+		dataType: int64
+		formatString: 0
+		lineageTag: d5bf4bc4-f3f4-5160-90d1-775254898130
+		summarizeBy: none
+		sourceColumn: window
+
+		annotation SummarizationSetBy = User
+
+	column is_full_window
+		dataType: int64
+		formatString: 0
+		lineageTag: a68219c0-66da-5f36-99bb-28a0ed89832d
+		summarizeBy: none
+		sourceColumn: is_full_window
+
+		annotation SummarizationSetBy = User
+
+	column reconciles
+		dataType: int64
+		formatString: 0
+		lineageTag: 48001861-8707-59a9-98bf-378c37c313d3
+		summarizeBy: none
+		sourceColumn: reconciles
+
+		annotation SummarizationSetBy = User
+
+	column portfolio_volatility
+		dataType: double
+		lineageTag: 6c601493-9d98-5772-9023-25c14b1f26ba
+		summarizeBy: none
+		sourceColumn: portfolio_volatility
+
+		annotation SummarizationSetBy = User
+
+	column sum_of_parts_volatility
+		dataType: double
+		lineageTag: 148967bd-eb9e-50db-b316-7ffcde6b93bf
+		summarizeBy: none
+		sourceColumn: sum_of_parts_volatility
+
+		annotation SummarizationSetBy = User
+
+	column diversification_benefit
+		dataType: double
+		lineageTag: 8bea48a6-5d34-5ec5-8f43-03358330d9e3
+		summarizeBy: none
+		sourceColumn: diversification_benefit
+
+		annotation SummarizationSetBy = User
+
+	column effective_bets
+		dataType: double
+		lineageTag: 93f2452d-67b4-50f2-88cf-30097f35adb4
+		summarizeBy: none
+		sourceColumn: effective_bets
+
+		annotation SummarizationSetBy = User
+
+	column weighted_correlation
+		dataType: double
+		lineageTag: 7c54a3d0-495e-5f6e-b212-6c42326a22e3
+		summarizeBy: none
+		sourceColumn: weighted_correlation
+
+		annotation SummarizationSetBy = User
+
+	column component_total
+		dataType: double
+		lineageTag: 5c961160-1011-5ddd-a987-df80c9ec926c
+		summarizeBy: none
+		sourceColumn: component_total
+
+		annotation SummarizationSetBy = User
+
+	column percentage_total
+		dataType: double
+		lineageTag: 1c5fe416-a929-59ad-9db0-45d6ec543728
+		summarizeBy: none
+		sourceColumn: percentage_total
+
+		annotation SummarizationSetBy = User
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 9153894c-48d1-52f3-92f5-9c09e0d7024b
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_diversification = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, status, method_version, window, is_full_window, reconciles, portfolio_volatility, sum_of_parts_volatility, diversification_benefit, effective_bets, weighted_correlation, component_total, percentage_total, date FROM pbi_diversification"),
+				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"status", type text}, {"method_version", type text}, {"window", Int64.Type}, {"is_full_window", Int64.Type}, {"reconciles", Int64.Type}, {"portfolio_volatility", type number}, {"sum_of_parts_volatility", type number}, {"diversification_benefit", type number}, {"effective_bets", type number}, {"weighted_correlation", type number}, {"component_total", type number}, {"percentage_total", type number}, {"date", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

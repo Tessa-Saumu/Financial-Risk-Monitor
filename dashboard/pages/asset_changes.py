@@ -14,4 +14,5 @@ PAGE = Page("asset_changes", "Asset Changes", (
         "pbi_risk_changes.Change 30 Days": "30-day change"},
         ("pbi_risk_changes.subject", "Ascending"), (equals("pbi_risk_changes.is_portfolio", 0),)),
     page_button("back to review", Box(16, 652, 196, 52), "Portfolio Review", "portfolio_review"),
+    page_button("open risk decomposition", Box(222, 652, 196, 52), "Risk decomposition", "risk_decomposition"),
 ))

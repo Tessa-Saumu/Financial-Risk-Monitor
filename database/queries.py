@@ -161,6 +161,47 @@ def price_load_types(conn: sqlite3.Connection, tickers: list[str]) -> dict[str, 
     return {t: known.get(t, "not_recorded") for t in tickers}
 
 
+def dashboard_headlines(conn: sqlite3.Connection) -> list[dict]:
+    """Headline values of the latest complete run per portfolio and date, read from the base tables.
+
+    It does not use the pbi_ views, so it can be used to check them.
+    """
+    return _records(conn, """
+        WITH runs AS (
+            SELECT *, ROW_NUMBER() OVER (PARTITION BY portfolio_id, as_of_date
+                                         ORDER BY finished_at DESC, rowid DESC) AS recency
+            FROM calculation_runs WHERE status = 'complete')
+        SELECT r.portfolio_id, r.as_of_date, r.calculation_run_id, r.window_end, r.holdings_version, r.policy_version,
+            k.status AS data_status, k.risk_score, k.volatility, v.policy_limit AS volatility_limit,
+            (SELECT COUNT(*) FROM policy_checks c
+             WHERE c.calculation_run_id = r.calculation_run_id AND c.status = 'breach') AS breaches,
+            (SELECT COUNT(*) FROM policy_checks c
+             WHERE c.calculation_run_id = r.calculation_run_id AND c.status = 'unknown') AS unknown_checks,
+            s.change_7d AS score_change_7d, s.change_30d AS score_change_30d,
+            o.change_7d AS volatility_change_7d, o.change_30d AS volatility_change_30d,
+            (SELECT COUNT(*) FROM risk_events e
+             WHERE e.calculation_run_id = r.calculation_run_id AND e.breach_status <> 'resolved') AS open_events,
+            (SELECT c.ticker FROM risk_contributions c WHERE c.calculation_run_id = r.calculation_run_id
+             AND c.status = 'ok' ORDER BY c.component DESC, c.ticker LIMIT 1) AS top_driver,
+            (SELECT c.percentage FROM risk_contributions c WHERE c.calculation_run_id = r.calculation_run_id
+             AND c.status = 'ok' ORDER BY c.component DESC, c.ticker LIMIT 1) AS top_driver_share,
+            (SELECT SUM(c.component) FROM risk_contributions c
+             WHERE c.calculation_run_id = r.calculation_run_id) AS component_total,
+            (SELECT SUM(c.percentage) FROM risk_contributions c
+             WHERE c.calculation_run_id = r.calculation_run_id) AS percentage_total,
+            d.sum_of_parts_volatility, d.diversification_benefit, d.effective_bets, d.weighted_correlation
+        FROM runs r
+        LEFT JOIN portfolio_risk k ON k.calculation_run_id = r.calculation_run_id AND k.date = r.window_end
+        LEFT JOIN policy_checks v ON v.calculation_run_id = r.calculation_run_id AND v.limit_name = 'max_volatility'
+        LEFT JOIN risk_changes s ON s.calculation_run_id = r.calculation_run_id
+            AND s.subject = 'portfolio' AND s.metric = 'risk_score'
+        LEFT JOIN risk_changes o ON o.calculation_run_id = r.calculation_run_id
+            AND o.subject = 'portfolio' AND o.metric = 'volatility'
+        LEFT JOIN diversification d ON d.calculation_run_id = r.calculation_run_id AND d.window = (
+            SELECT MAX(window) FROM diversification m WHERE m.calculation_run_id = r.calculation_run_id)
+        WHERE r.recency = 1 ORDER BY r.portfolio_id, r.as_of_date DESC""", ())
+
+
 def latest_run(conn: sqlite3.Connection, portfolio_id: str) -> str:
     row = conn.execute("SELECT calculation_run_id FROM latest_reviews WHERE portfolio_id = ?", (portfolio_id,)).fetchone()
     if row is None:
@@ -206,31 +247,10 @@ def stored_allocations(conn: sqlite3.Connection) -> list[dict]:
         ORDER BY a.evaluated_at DESC LIMIT 50""", ())
 
 
-def dashboard_headlines(conn: sqlite3.Connection) -> list[dict]:
-    """Headline values of the latest complete run per portfolio and date, read from the base tables.
-
-    It does not use the pbi_ views, so it can be used to check them.
-    """
-    return _records(conn, """
-        WITH runs AS (
-            SELECT *, ROW_NUMBER() OVER (PARTITION BY portfolio_id, as_of_date
-                                         ORDER BY finished_at DESC, rowid DESC) AS recency
-            FROM calculation_runs WHERE status = 'complete')
-        SELECT r.portfolio_id, r.as_of_date, r.calculation_run_id, r.window_end, r.holdings_version, r.policy_version,
-            k.status AS data_status, k.risk_score, k.volatility, v.policy_limit AS volatility_limit,
-            (SELECT COUNT(*) FROM policy_checks c
-             WHERE c.calculation_run_id = r.calculation_run_id AND c.status = 'breach') AS breaches,
-            (SELECT COUNT(*) FROM policy_checks c
-             WHERE c.calculation_run_id = r.calculation_run_id AND c.status = 'unknown') AS unknown_checks,
-            s.change_7d AS score_change_7d, s.change_30d AS score_change_30d,
-            o.change_7d AS volatility_change_7d, o.change_30d AS volatility_change_30d,
-            (SELECT COUNT(*) FROM risk_events e
-             WHERE e.calculation_run_id = r.calculation_run_id AND e.breach_status <> 'resolved') AS open_events
-        FROM runs r
-        LEFT JOIN portfolio_risk k ON k.calculation_run_id = r.calculation_run_id AND k.date = r.window_end
-        LEFT JOIN policy_checks v ON v.calculation_run_id = r.calculation_run_id AND v.limit_name = 'max_volatility'
-        LEFT JOIN risk_changes s ON s.calculation_run_id = r.calculation_run_id
-            AND s.subject = 'portfolio' AND s.metric = 'risk_score'
-        LEFT JOIN risk_changes o ON o.calculation_run_id = r.calculation_run_id
-            AND o.subject = 'portfolio' AND o.metric = 'volatility'
-        WHERE r.recency = 1 ORDER BY r.portfolio_id, r.as_of_date DESC""", ())
+def save_search(conn: sqlite3.Connection, row: dict) -> None:
+    """Store a search result once per review and search ID."""
+    with transaction(conn):
+        known = conn.execute("SELECT 1 FROM allocation_searches WHERE calculation_run_id = ? AND search_id = ?",
+                             (row["calculation_run_id"], row["search_id"])).fetchone()
+        if not known:
+            insert_rows(conn, "allocation_searches", [row])
