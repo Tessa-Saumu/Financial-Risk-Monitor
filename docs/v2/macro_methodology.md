@@ -46,3 +46,24 @@ Ingestion warns about gaps above 35 days in monthly series and 7 days in daily s
 - Databases loaded before V2 have no DGS2, so `yield_curve` is `unknown` until the next ingestion.
 
 Source: [FRED series observations](https://fred.stlouisfed.org/docs/api/fred/series_observations.html), which defines the observation and real-time (vintage) parameters.
+
+## Similar regimes
+
+Rule version `similar-1`. Code: `models/portfolio/regimes.py`. The current weights are applied to past returns on dates whose macro labels match the review date. This is a **hypothetical fixed-allocation replay**, not what the investor earned. It shows association, not cause, and does not predict returns.
+
+| Item | Definition |
+|---|---|
+| Compared components | Those known on the review date. Unknown ones are left out and listed in `left_out`. Fewer than 3 known gives `insufficient_coverage`. |
+| Exact match | Every compared component has the same state |
+| Relaxed match | At most one compared component differs. Used only when exact matches miss the sample minimums. A component unknown in the past never counts as agreeing. |
+| Episode | A run of matched intervals. Gaps of up to 3 unmatched intervals are bridged, and their returns are included. Runs shorter than 10 intervals are dropped. |
+| Current episode | An episode ending within 3 intervals of the last date. It is listed with `is_current = 1` and left out of every statistic. |
+| Sample minimums | 5 past episodes and 126 intervals. Otherwise the status is `insufficient_history` and every statistic is NULL. |
+| Volatility | Annualized, from the returns inside one episode |
+| Drawdown | Lowest running drawdown inside one episode. Wealth restarts at 1.0 before its first interval. |
+| Medians | One value per episode, so overlapping daily windows are never counted as separate evidence |
+| Elevated-risk frequency | Past episodes with volatility above the full-replay volatility (`elevated_threshold`), divided by all past episodes (`episode_count`) |
+
+`regime_summaries` holds the statistics, sample sizes, history dates, versions and revised-data status. Coverage is `comparable_observations / history_observations`: the share of dates where every compared component was known. `regime_episodes` lists every episode. The rules are part of the run ID, and the holdings version is on the run.
+
+Limits: 5 episodes is a small sample, short episodes give noisy volatility, and the labels use revised data. The minimums and tolerances are design choices, not estimates.
