@@ -65,6 +65,12 @@
 - Added the scenario contract, one shared evaluator and a `scenarios` review stage that replaces the `simulation` stage.
 - Added migration 7: scenario weights, policy checks, contributions, percentile bands and sample paths.
 
+### #32 Manual allocation scenarios and policy comparisons
+
+- Added `python -m scripts.evaluate_allocation`, which compares a proposed allocation with a stored review.
+- Added three explicit change modes and funding rules (`models/portfolio/allocation.py`).
+- Added the `allocations` and `allocation_weights` tables and the `allocation_comparison` view.
+
 ### #31 Volatility, correlation-crisis and parallel-rate stress scenarios
 
 - Added three synthetic stress scenarios: 2x volatility, correlation crisis (k = 0.5) and a +100 basis point parallel rate shock.

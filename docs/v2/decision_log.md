@@ -46,6 +46,10 @@
 | 2026-12-25 | #29 | Store percentile bands and 20 sample paths, not every path | 300,000 rows per scenario would not add information to the report |
 | 2026-12-25 | #29 | Crypto-only portfolios use calendar-day path dates, others weekdays | matches the interval of the resampled returns |
 | 2026-12-25 | #29 | An unavailable scenario is stored with a reason and no metrics | one missing input must not hide the other scenarios |
+| 2026-12-25 | #32 | A change mode is mandatory | "BTC -50%" can mean half the weight or 50 points |
+| 2026-12-25 | #32 | No default funding rule when weights do not sum to 1.0 | The user decides who absorbs the difference; nothing is rescaled silently |
+| 2026-12-25 | #32 | Results are attached to the review they were tested on, and stored once per request | Baseline and candidate always share the same inputs |
+| 2026-12-25 | #32 | Refuse to evaluate if stored prices changed since the review | The baseline would no longer match |
 | 2026-12-25 | #31 | The rate shock is applied once, in the first simulated interval; daily metrics and score stay equal to the baseline | a one-off loss is not evidence about daily volatility |
 | 2026-12-25 | #31 | 2x volatility is unavailable if a return reaches -100% | clipping would break the exact 2x and 4x relation |
 | 2026-12-25 | #31 | Singular correlation uses a pseudo-inverse and checks the achieved result, with no ridge | a target that cannot be reached is reported, not approximated |
