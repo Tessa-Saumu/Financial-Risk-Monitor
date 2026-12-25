@@ -1,0 +1,194 @@
+"""Ordered, additive schema migrations. V1 tables are created if absent and never altered."""
+import sqlite3
+from datetime import datetime, timezone
+
+from database.connection import connect, transaction
+from scripts.init_db import SCHEMA_SQL as V1_SCHEMA
+
+CORE = """
+CREATE TABLE portfolios (
+    portfolio_id    TEXT PRIMARY KEY,
+    portfolio_name  TEXT NOT NULL,
+    base_currency   TEXT NOT NULL,
+    active          INTEGER NOT NULL CHECK (active IN (0, 1)),
+    created_at      TEXT NOT NULL
+);
+CREATE TABLE holdings_versions (
+    portfolio_id      TEXT NOT NULL REFERENCES portfolios,
+    holdings_version  TEXT NOT NULL,
+    as_of_date        TEXT NOT NULL,
+    imported_at       TEXT NOT NULL,
+    PRIMARY KEY (portfolio_id, holdings_version)
+);
+CREATE TABLE holdings (
+    portfolio_id      TEXT NOT NULL,
+    holdings_version  TEXT NOT NULL,
+    ticker            TEXT NOT NULL,
+    weight            REAL NOT NULL CHECK (weight >= 0),
+    PRIMARY KEY (portfolio_id, holdings_version, ticker),
+    FOREIGN KEY (portfolio_id, holdings_version) REFERENCES holdings_versions
+);
+CREATE TABLE risk_policy (
+    portfolio_id            TEXT NOT NULL REFERENCES portfolios,
+    policy_version          TEXT NOT NULL,
+    effective_date          TEXT NOT NULL,
+    max_volatility          REAL,
+    max_drawdown            REAL,
+    max_cvar                REAL,
+    max_single_name_weight  REAL,
+    min_effective_bets      REAL,
+    confidence              REAL NOT NULL,
+    horizon_days            INTEGER NOT NULL,
+    imported_at             TEXT NOT NULL,
+    PRIMARY KEY (portfolio_id, policy_version)
+);
+CREATE TABLE calculation_runs (
+    calculation_run_id   TEXT PRIMARY KEY,
+    portfolio_id         TEXT NOT NULL REFERENCES portfolios,
+    as_of_date           TEXT NOT NULL,
+    holdings_version     TEXT NOT NULL,
+    policy_version       TEXT NOT NULL,
+    calculation_version  TEXT NOT NULL,
+    source_fingerprint   TEXT,
+    window_start         TEXT,
+    window_end           TEXT,
+    parameters           TEXT NOT NULL,
+    seed                 INTEGER NOT NULL,
+    confidence           REAL NOT NULL,
+    horizon_days         INTEGER NOT NULL,
+    status               TEXT NOT NULL CHECK (status IN ('complete', 'failed')),
+    started_at           TEXT NOT NULL,
+    finished_at          TEXT NOT NULL,
+    diagnostics          TEXT NOT NULL,
+    FOREIGN KEY (portfolio_id, holdings_version) REFERENCES holdings_versions,
+    FOREIGN KEY (portfolio_id, policy_version) REFERENCES risk_policy
+);
+CREATE INDEX idx_runs_latest ON calculation_runs (portfolio_id, status, as_of_date, finished_at);
+CREATE TABLE portfolio_risk (
+    calculation_run_id  TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    date                TEXT NOT NULL,
+    basis               TEXT NOT NULL CHECK (basis IN ('snapshot', 'replay')),
+    volatility          REAL,
+    var_95              REAL,
+    cvar_95             REAL,
+    current_drawdown    REAL,
+    max_drawdown        REAL,
+    risk_score          REAL CHECK (risk_score BETWEEN 0 AND 1),
+    sample_count        INTEGER NOT NULL,
+    status              TEXT NOT NULL CHECK (status IN ('ok', 'insufficient_data')),
+    PRIMARY KEY (calculation_run_id, date)
+);
+CREATE TABLE asset_risk (
+    calculation_run_id  TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    ticker              TEXT NOT NULL,
+    date                TEXT NOT NULL,
+    volatility          REAL,
+    var_95              REAL,
+    cvar_95             REAL,
+    current_drawdown    REAL,
+    max_drawdown        REAL,
+    risk_score          REAL CHECK (risk_score BETWEEN 0 AND 1),
+    sample_count        INTEGER NOT NULL,
+    status              TEXT NOT NULL CHECK (status IN ('ok', 'insufficient_data')),
+    PRIMARY KEY (calculation_run_id, ticker, date)
+);
+CREATE TABLE risk_contributions (
+    calculation_run_id  TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    ticker              TEXT NOT NULL,
+    weight              REAL NOT NULL,
+    marginal            REAL,
+    component           REAL,
+    percentage          REAL,
+    status              TEXT NOT NULL CHECK (status IN ('ok', 'undefined')),
+    PRIMARY KEY (calculation_run_id, ticker)
+);
+CREATE TABLE risk_events (
+    calculation_run_id   TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    event_id             TEXT NOT NULL,
+    portfolio_id         TEXT NOT NULL REFERENCES portfolios,
+    event_date           TEXT NOT NULL,
+    metric               TEXT NOT NULL,
+    current_value        REAL,
+    policy_limit         REAL,
+    distance_to_limit    REAL,
+    change_7d            REAL,
+    change_30d           REAL,
+    severity             TEXT NOT NULL,
+    breach_status        TEXT NOT NULL CHECK (breach_status IN ('active', 'reopened', 'resolved', 'unknown')),
+    first_breached_date  TEXT NOT NULL,
+    onset_known          INTEGER NOT NULL CHECK (onset_known IN (0, 1)),
+    rule_version         TEXT NOT NULL,
+    PRIMARY KEY (calculation_run_id, event_id)
+);
+CREATE TABLE macro_context (
+    calculation_run_id  TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    component           TEXT NOT NULL,
+    state               TEXT NOT NULL,
+    value               REAL,
+    observation_date    TEXT,
+    available_date      TEXT,
+    availability_basis  TEXT NOT NULL,
+    classifier_version  TEXT NOT NULL,
+    PRIMARY KEY (calculation_run_id, component)
+);
+CREATE TABLE scenarios (
+    calculation_run_id    TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    scenario_id           TEXT NOT NULL,
+    scenario_name         TEXT NOT NULL,
+    scenario_type         TEXT NOT NULL,
+    scenario_version      TEXT NOT NULL,
+    method                TEXT NOT NULL,
+    parameters            TEXT NOT NULL,
+    seed                  INTEGER,
+    n_paths               INTEGER,
+    horizon_days          INTEGER,
+    window_start          TEXT,
+    window_end            TEXT,
+    portfolio_volatility  REAL,
+    portfolio_var         REAL,
+    portfolio_cvar        REAL,
+    portfolio_drawdown    REAL,
+    risk_score            REAL CHECK (risk_score BETWEEN 0 AND 1),
+    status                TEXT NOT NULL CHECK (status IN ('ok', 'unavailable')),
+    reason                TEXT,
+    PRIMARY KEY (calculation_run_id, scenario_id)
+);
+CREATE VIEW latest_reviews AS
+SELECT * FROM (
+    SELECT r.*, ROW_NUMBER() OVER (
+        PARTITION BY portfolio_id ORDER BY as_of_date DESC, finished_at DESC, rowid DESC
+    ) AS recency
+    FROM calculation_runs r WHERE status = 'complete'
+) WHERE recency = 1;
+"""
+
+MIGRATIONS: list[tuple[int, str, str]] = [
+    (1, "portfolio core", CORE),
+]
+
+
+def _statements(sql: str) -> list[str]:
+    return [s for s in sql.split(";") if s.strip()]
+
+
+def current_version(conn: sqlite3.Connection) -> int:
+    return conn.execute("SELECT COALESCE(MAX(version), 0) FROM schema_version").fetchone()[0]
+
+
+def migrate(db_path: str) -> int:
+    """Bring a new or V1 database to the latest schema and return its version."""
+    with connect(db_path) as conn:
+        with transaction(conn):
+            for statement in _statements(V1_SCHEMA):
+                conn.execute(statement)
+            conn.execute("CREATE TABLE IF NOT EXISTS schema_version ("
+                         "version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL)")
+        for version, name, sql in MIGRATIONS:
+            with transaction(conn):
+                if version <= current_version(conn):
+                    continue
+                for statement in _statements(sql):
+                    conn.execute(statement)
+                conn.execute("INSERT INTO schema_version VALUES (?, ?, ?)",
+                             (version, name, datetime.now(timezone.utc).isoformat()))
+        return current_version(conn)

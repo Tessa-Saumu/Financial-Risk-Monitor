@@ -12,3 +12,9 @@
 - Added `models/portfolio/definition.py`: typed portfolio, holdings and policy with field-specific validation errors.
 - Added `scripts/validate_portfolio.py`, `portfolios/README.md` and three synthetic sample portfolios.
 - Personal portfolio files are ignored by Git.
+
+### #18 Additive SQLite migrations and auditable V2 storage
+
+- Added `database/`: connections with foreign keys, ordered migrations and all V2 queries.
+- Added `scripts/migrate_db.py`: backup, upgrade and all-or-nothing portfolio import.
+- Added V2 tables and the `latest_reviews` view. V1 tables are unchanged.
