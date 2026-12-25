@@ -31,7 +31,7 @@ $tables = Read-Rows $model "SELECT [ID], [Name] FROM `$SYSTEM.TMSCHEMA_TABLES" |
 foreach ($table in $tables) {
     $name = $table[1]
     # Type 1 is a data column. ExplicitDataType 6 is whole number and 8 is decimal.
-    $columns = Read-Rows $model "SELECT [ExplicitName], [ExplicitDataType] FROM `$SYSTEM.TMSCHEMA_COLUMNS WHERE [TableID] = $($table[0]) AND [Type] = 1"
+    $columns = @(Read-Rows $model "SELECT [ExplicitName], [ExplicitDataType] FROM `$SYSTEM.TMSCHEMA_COLUMNS WHERE [TableID] = $($table[0]) AND [Type] = 1")
     foreach ($column in $columns) {
         $c = $column[0]; $numeric = $column[1] -in 6, 8
         $dax = "EVALUATE ROW(""n"", COUNTROWS($name) + 0, ""m"", COUNTBLANK($name[$c]) + 0, ""s"", " + $(if ($numeric) { "SUM($name[$c]) + 0" } else { "0" }) + ")"

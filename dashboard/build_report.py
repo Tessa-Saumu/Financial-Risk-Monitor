@@ -108,7 +108,7 @@ def _drill_through(page: Page) -> dict:
     if not page.drill_field:
         return {}
     name, source = f"{page.key}_drill", field(page.drill_field)
-    return {"filterConfig": {"filters": [{"name": name, "field": source, "type": "Categorical", "howCreated": "User"}]},
+    return {"filterConfig": {"filters": [{"name": name, "field": source, "type": "Categorical", "howCreated": "Drillthrough"}]},
             "pageBinding": {"name": f"{page.key}_binding", "type": "Drillthrough", "referenceScope": "Default",
                             "acceptsFilterContext": "None",
                             "parameters": [{"name": f"Param_{name}", "boundFilter": name, "fieldExpr": source}]},
