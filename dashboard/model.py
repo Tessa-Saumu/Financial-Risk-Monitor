@@ -85,6 +85,45 @@ def _rolling(column: str) -> str:
                       "pbi_diversification[is_full_window] = 0)", BLANK)
 
 
+def _chosen(table: str, dax: str) -> str:
+    """Evaluate dax on the rows of the scenario selected in pbi_scenarios. No row matches without one selection."""
+    return one_review(f"VAR s = SELECTEDVALUE(pbi_scenarios[scenario_id]) RETURN "
+                      f"IF(NOT ISBLANK(s), CALCULATE({dax}, {table}[scenario_id] = s))", BLANK)
+
+
+def _chosen_text(table: str, column: str, pattern: str = "0.0%") -> str:
+    ref = f"SELECTEDVALUE({table}[{column}])"
+    return _chosen(table, f'IF(NOT ISEMPTY({table}), IF(ISBLANK({ref}), "Unavailable", FORMAT({ref}, "{pattern}")))')
+
+
+def _scenario(dax: str) -> str:
+    return one_review(f'IF(HASONEVALUE(pbi_scenarios[scenario_id]), {dax}, "Select one scenario")')
+
+
+def _compare(column: str, pattern: str) -> str:
+    """Current / scenario (change). The view leaves the change NULL when the two are not comparable."""
+    def value(name: str) -> str:
+        return f'IF(ISBLANK({name}), "Unavailable", FORMAT({name}, "{pattern}"))'
+    signed = f"+{pattern};-{pattern};{pattern}"
+    return _scenario(
+        f"VAR b = SELECTEDVALUE(pbi_scenarios[baseline_{column}]) VAR v = SELECTEDVALUE(pbi_scenarios[{column}]) "
+        f"VAR d = SELECTEDVALUE(pbi_scenarios[{column}_delta]) VAR t = SELECTEDVALUE(pbi_scenarios[type_label]) RETURN "
+        f'SWITCH(TRUE(), t = "Current baseline", {value("v")}, '
+        f't = "Historical replay", {value("v")} & " (replay only, not comparable)", '
+        f'{value("b")} & " / " & {value("v")} & IF(ISBLANK(d), "", " (" & FORMAT(d, "{signed}") & ")"))')
+
+
+def _probability(column: str) -> str:
+    return _scenario(f"VAR v = SELECTEDVALUE(pbi_scenarios[{column}]) VAR l = SELECTEDVALUE("
+                     'pbi_scenarios[loss_threshold]) RETURN IF(ISBLANK(v), "Not simulated", FORMAT(v, "0.0%") & '
+                     '" (threshold " & FORMAT(l, "0.0%") & ")")')
+
+
+_COMPARED = {"Volatility": ("volatility", "0.0%"), "VaR": ("var_95", "0.0%"), "CVaR": ("cvar_95", "0.0%"),
+             "Drawdown": ("max_drawdown", "0.0%"), "Score": ("risk_score", "0.00"),
+             "Effective Bets": ("effective_bets", "0.00")}
+
+
 VOLATILITY_LIMIT = ('CALCULATE(SELECTEDVALUE(pbi_policy_checks[policy_limit]), '
                     'pbi_policy_checks[limit_name] = "max_volatility")')
 
@@ -190,4 +229,52 @@ TABLES = [
             "pbi_correlations", 'VAR v = SELECTEDVALUE(pbi_correlations[correlation]) RETURN '
             'IF(ISBLANK(v), "Undefined", FORMAT(v, "0.00"))'),
     }),
+    Table("pbi_scenarios", _columns(
+        "scenario_id scenario_label type_label status reason parameters window_start window_end outcome_label "
+        "funding_rule change_mode evaluated_at metrics_reason", "horizon_days replay_returns",
+        " ".join(f"{c} baseline_{c} {c}_delta" for c, _ in _COMPARED.values()) +
+        " one_off_return turnover terminal_loss_probability path_drawdown_probability loss_threshold replay_return "
+        "replay_drawdown matched_return matched_drawdown"), {
+        "Scenario Outcome": _scenario("SELECTEDVALUE(pbi_scenarios[outcome_label])"),
+        **{f"Compare {name}": _compare(*spec) for name, spec in _COMPARED.items()},
+        "Terminal Loss": _probability("terminal_loss_probability"),
+        "Path Drawdown": _probability("path_drawdown_probability"),
+        "Turnover": _row_text("pbi_scenarios", 'VAR v = SELECTEDVALUE(pbi_scenarios[turnover]) RETURN '
+                              'IF(ISBLANK(v), "Not an allocation", FORMAT(v, "0.0%"))'),
+        "Replay or One-off": _scenario(
+            "VAR r = SELECTEDVALUE(pbi_scenarios[replay_return]) VAR m = SELECTEDVALUE(pbi_scenarios[matched_return]) "
+            "VAR o = SELECTEDVALUE(pbi_scenarios[one_off_return]) RETURN SWITCH(TRUE(), NOT ISBLANK(r), "
+            '"Return " & FORMAT(r, "0.0%") & ", drawdown " & FORMAT(SELECTEDVALUE(pbi_scenarios[replay_drawdown]), '
+            '"0.0%") & " over " & SELECTEDVALUE(pbi_scenarios[replay_returns]) & " returns. Recent: " & '
+            'IF(ISBLANK(m), "unavailable", FORMAT(m, "0.0%") & ", drawdown " & '
+            'FORMAT(SELECTEDVALUE(pbi_scenarios[matched_drawdown]), "0.0%")), '
+            'NOT ISBLANK(o), "One-off return " & FORMAT(o, "0.0%"), "Not applicable")'),
+    }),
+    Table("pbi_scenario_checks", _columns(
+        "scenario_id limit_name metric_label value_kind before_status after_status",
+        number="before_value after_value policy_limit distance_to_limit"), {
+        name: _chosen("pbi_scenario_checks", f"IF(NOT ISEMPTY(pbi_scenario_checks), {dax})") for name, dax in {
+            "Limit Before": _value_text("pbi_scenario_checks", "before_value"),
+            "Limit After": _value_text("pbi_scenario_checks", "after_value"),
+            "Limit Value": _value_text("pbi_scenario_checks", "policy_limit"),
+            "Limit Headroom": _change_text("pbi_scenario_checks", "distance_to_limit"),
+            "Limit Status": 'UPPER(SELECTEDVALUE(pbi_scenario_checks[before_status])) & " to " & '
+                            "UPPER(SELECTEDVALUE(pbi_scenario_checks[after_status]))"}.items()}),
+    Table("pbi_scenario_weights", _columns(
+        "scenario_id ticker", number="current_weight proposed_weight effective_weight"), {
+        "Weight Current": _chosen_text("pbi_scenario_weights", "current_weight"),
+        "Weight Submitted": _chosen_text("pbi_scenario_weights", "proposed_weight"),
+        "Weight Effective": _chosen_text("pbi_scenario_weights", "effective_weight")}),
+    Table("pbi_scenario_contributions", _columns(
+        "scenario_id ticker status", number="current_share scenario_share"), {
+        "Driver Current": _chosen_text("pbi_scenario_contributions", "current_share"),
+        "Driver Scenario": _chosen_text("pbi_scenario_contributions", "scenario_share")}),
+    Table("pbi_scenario_bands", _columns("scenario_id", "percentile step", "value", "date"), {
+        f"Band {p}": _chosen("pbi_scenario_bands", "CALCULATE(SELECTEDVALUE(pbi_scenario_bands[value]), "
+                             f"pbi_scenario_bands[percentile] = {p})") for p in (5, 25, 50, 75, 95)},
+        {f"Band {p}": "0.00" for p in (5, 25, 50, 75, 95)}),
+    Table("pbi_replay_path", _columns("scenario_id", "step", "value drawdown", "date"), {
+        "Replay Value": _chosen("pbi_replay_path", "SELECTEDVALUE(pbi_replay_path[value])")}, {"Replay Value": "0.00"}),
+    Table("pbi_allocation_searches", _columns(
+        "search_id status outcome_label reason scenario_id searched_at", "evaluations", "turnover")),
 ]

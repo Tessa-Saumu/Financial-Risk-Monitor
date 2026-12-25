@@ -8,7 +8,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["DatabasePath", "pbi_reviews", "pbi_portfolio_risk", "pbi_asset_risk", "pbi_holdings", "pbi_policy_checks", "pbi_risk_changes", "pbi_events", "pbi_contributions", "pbi_diversification", "pbi_correlations", "ProjectPath", "AllocationPortfolio", "AllocationRunId", "AllocationName", "AllocationMode", "AllocationFundingRule", "allocation_input", "allocation_result"]
+annotation PBI_QueryOrder = ["DatabasePath", "pbi_reviews", "pbi_portfolio_risk", "pbi_asset_risk", "pbi_holdings", "pbi_policy_checks", "pbi_risk_changes", "pbi_events", "pbi_contributions", "pbi_diversification", "pbi_correlations", "pbi_scenarios", "pbi_scenario_checks", "pbi_scenario_weights", "pbi_scenario_contributions", "pbi_scenario_bands", "pbi_replay_path", "pbi_allocation_searches", "ProjectPath", "AllocationPortfolio", "AllocationRunId", "AllocationName", "AllocationMode", "AllocationFundingRule", "allocation_input", "allocation_result"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
@@ -22,4 +22,11 @@ ref table pbi_events
 ref table pbi_contributions
 ref table pbi_diversification
 ref table pbi_correlations
+ref table pbi_scenarios
+ref table pbi_scenario_checks
+ref table pbi_scenario_weights
+ref table pbi_scenario_contributions
+ref table pbi_scenario_bands
+ref table pbi_replay_path
+ref table pbi_allocation_searches
 ref table allocation_result

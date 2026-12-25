@@ -33,3 +33,31 @@ relationship 9d9888c6-79a2-5e86-81e6-609eca9fd280
 relationship 2738271e-8e6a-5e4a-94cb-05e38b9b0578
 	fromColumn: pbi_correlations.calculation_run_id
 	toColumn: pbi_reviews.calculation_run_id
+
+relationship 008b0ba7-5d53-5157-a9d1-a86bfeff9173
+	fromColumn: pbi_scenarios.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship 52646f23-b744-5ffa-9dba-93ed229bd50e
+	fromColumn: pbi_scenario_checks.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship 9484f978-e9ad-5d45-a613-2896e98080a2
+	fromColumn: pbi_scenario_weights.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship 711834d8-041d-5465-888f-efedf94b4ebc
+	fromColumn: pbi_scenario_contributions.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship a4ecfb16-9aeb-525e-ac1f-0dc724f62eaa
+	fromColumn: pbi_scenario_bands.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship 71e10edc-7951-5773-8192-9594a7965229
+	fromColumn: pbi_replay_path.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship 61ed3346-fe1c-5d9a-9322-a9e9782890d0
+	fromColumn: pbi_allocation_searches.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
