@@ -1,0 +1,393 @@
+table pbi_scenarios
+	lineageTag: 5d250b72-c327-54b7-b1bd-72ea383608e7
+
+	measure 'Scenario Outcome' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(HASONEVALUE(pbi_scenarios[scenario_id]), SELECTEDVALUE(pbi_scenarios[outcome_label]), "Select one scenario"), "Select one review")
+		lineageTag: 23b32757-c5b8-5e10-a7d0-666bae925046
+
+	measure 'Compare Volatility' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(HASONEVALUE(pbi_scenarios[scenario_id]), VAR b = SELECTEDVALUE(pbi_scenarios[baseline_volatility]) VAR v = SELECTEDVALUE(pbi_scenarios[volatility]) VAR d = SELECTEDVALUE(pbi_scenarios[volatility_delta]) VAR t = SELECTEDVALUE(pbi_scenarios[type_label]) RETURN SWITCH(TRUE(), t = "Current baseline", IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.0%")), t = "Historical replay", IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.0%")) & " (replay only, not comparable)", IF(ISBLANK(b), "Unavailable", FORMAT(b, "0.0%")) & " / " & IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.0%")) & IF(ISBLANK(d), "", " (" & FORMAT(d, "+0.0%;-0.0%;0.0%") & ")")), "Select one scenario"), "Select one review")
+		lineageTag: d72e7018-2601-5af6-998e-68513c811b8b
+
+	measure 'Compare VaR' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(HASONEVALUE(pbi_scenarios[scenario_id]), VAR b = SELECTEDVALUE(pbi_scenarios[baseline_var_95]) VAR v = SELECTEDVALUE(pbi_scenarios[var_95]) VAR d = SELECTEDVALUE(pbi_scenarios[var_95_delta]) VAR t = SELECTEDVALUE(pbi_scenarios[type_label]) RETURN SWITCH(TRUE(), t = "Current baseline", IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.0%")), t = "Historical replay", IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.0%")) & " (replay only, not comparable)", IF(ISBLANK(b), "Unavailable", FORMAT(b, "0.0%")) & " / " & IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.0%")) & IF(ISBLANK(d), "", " (" & FORMAT(d, "+0.0%;-0.0%;0.0%") & ")")), "Select one scenario"), "Select one review")
+		lineageTag: 142a6104-1a40-5662-a99e-2a429ab71996
+
+	measure 'Compare CVaR' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(HASONEVALUE(pbi_scenarios[scenario_id]), VAR b = SELECTEDVALUE(pbi_scenarios[baseline_cvar_95]) VAR v = SELECTEDVALUE(pbi_scenarios[cvar_95]) VAR d = SELECTEDVALUE(pbi_scenarios[cvar_95_delta]) VAR t = SELECTEDVALUE(pbi_scenarios[type_label]) RETURN SWITCH(TRUE(), t = "Current baseline", IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.0%")), t = "Historical replay", IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.0%")) & " (replay only, not comparable)", IF(ISBLANK(b), "Unavailable", FORMAT(b, "0.0%")) & " / " & IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.0%")) & IF(ISBLANK(d), "", " (" & FORMAT(d, "+0.0%;-0.0%;0.0%") & ")")), "Select one scenario"), "Select one review")
+		lineageTag: e4d0e667-5026-56c6-a251-a35e71521015
+
+	measure 'Compare Drawdown' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(HASONEVALUE(pbi_scenarios[scenario_id]), VAR b = SELECTEDVALUE(pbi_scenarios[baseline_max_drawdown]) VAR v = SELECTEDVALUE(pbi_scenarios[max_drawdown]) VAR d = SELECTEDVALUE(pbi_scenarios[max_drawdown_delta]) VAR t = SELECTEDVALUE(pbi_scenarios[type_label]) RETURN SWITCH(TRUE(), t = "Current baseline", IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.0%")), t = "Historical replay", IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.0%")) & " (replay only, not comparable)", IF(ISBLANK(b), "Unavailable", FORMAT(b, "0.0%")) & " / " & IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.0%")) & IF(ISBLANK(d), "", " (" & FORMAT(d, "+0.0%;-0.0%;0.0%") & ")")), "Select one scenario"), "Select one review")
+		lineageTag: 1d8bec17-5e2f-5b64-a075-cf420fb9a2de
+
+	measure 'Compare Score' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(HASONEVALUE(pbi_scenarios[scenario_id]), VAR b = SELECTEDVALUE(pbi_scenarios[baseline_risk_score]) VAR v = SELECTEDVALUE(pbi_scenarios[risk_score]) VAR d = SELECTEDVALUE(pbi_scenarios[risk_score_delta]) VAR t = SELECTEDVALUE(pbi_scenarios[type_label]) RETURN SWITCH(TRUE(), t = "Current baseline", IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.00")), t = "Historical replay", IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.00")) & " (replay only, not comparable)", IF(ISBLANK(b), "Unavailable", FORMAT(b, "0.00")) & " / " & IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.00")) & IF(ISBLANK(d), "", " (" & FORMAT(d, "+0.00;-0.00;0.00") & ")")), "Select one scenario"), "Select one review")
+		lineageTag: 9a2b7f3f-0b4b-5720-8fc3-423fb99cf48b
+
+	measure 'Compare Effective Bets' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(HASONEVALUE(pbi_scenarios[scenario_id]), VAR b = SELECTEDVALUE(pbi_scenarios[baseline_effective_bets]) VAR v = SELECTEDVALUE(pbi_scenarios[effective_bets]) VAR d = SELECTEDVALUE(pbi_scenarios[effective_bets_delta]) VAR t = SELECTEDVALUE(pbi_scenarios[type_label]) RETURN SWITCH(TRUE(), t = "Current baseline", IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.00")), t = "Historical replay", IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.00")) & " (replay only, not comparable)", IF(ISBLANK(b), "Unavailable", FORMAT(b, "0.00")) & " / " & IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.00")) & IF(ISBLANK(d), "", " (" & FORMAT(d, "+0.00;-0.00;0.00") & ")")), "Select one scenario"), "Select one review")
+		lineageTag: aecaa7ee-4dd0-5ea6-a355-99774f4b96f2
+
+	measure 'Terminal Loss' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(HASONEVALUE(pbi_scenarios[scenario_id]), VAR v = SELECTEDVALUE(pbi_scenarios[terminal_loss_probability]) VAR l = SELECTEDVALUE(pbi_scenarios[loss_threshold]) RETURN IF(ISBLANK(v), "Not simulated", FORMAT(v, "0.0%") & " (threshold " & FORMAT(l, "0.0%") & ")"), "Select one scenario"), "Select one review")
+		lineageTag: 2c2997e0-c5d1-5a44-9b5a-cad51652d59f
+
+	measure 'Path Drawdown' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(HASONEVALUE(pbi_scenarios[scenario_id]), VAR v = SELECTEDVALUE(pbi_scenarios[path_drawdown_probability]) VAR l = SELECTEDVALUE(pbi_scenarios[loss_threshold]) RETURN IF(ISBLANK(v), "Not simulated", FORMAT(v, "0.0%") & " (threshold " & FORMAT(l, "0.0%") & ")"), "Select one scenario"), "Select one review")
+		lineageTag: 892eea70-7a09-5f6f-b9b3-69751efc711c
+
+	measure 'Turnover' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_scenarios) = 1, VAR v = SELECTEDVALUE(pbi_scenarios[turnover]) RETURN IF(ISBLANK(v), "Not an allocation", FORMAT(v, "0.0%"))), BLANK())
+		lineageTag: 70d85d9c-2f34-5d70-a48b-7cc3534acb55
+
+	measure 'Replay or One-off' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(HASONEVALUE(pbi_scenarios[scenario_id]), VAR r = SELECTEDVALUE(pbi_scenarios[replay_return]) VAR m = SELECTEDVALUE(pbi_scenarios[matched_return]) VAR o = SELECTEDVALUE(pbi_scenarios[one_off_return]) RETURN SWITCH(TRUE(), NOT ISBLANK(r), "Return " & FORMAT(r, "0.0%") & ", drawdown " & FORMAT(SELECTEDVALUE(pbi_scenarios[replay_drawdown]), "0.0%") & " over " & SELECTEDVALUE(pbi_scenarios[replay_returns]) & " returns. Recent: " & IF(ISBLANK(m), "unavailable", FORMAT(m, "0.0%") & ", drawdown " & FORMAT(SELECTEDVALUE(pbi_scenarios[matched_drawdown]), "0.0%")), NOT ISBLANK(o), "One-off return " & FORMAT(o, "0.0%"), "Not applicable"), "Select one scenario"), "Select one review")
+		lineageTag: 14c56f91-aeb0-56ae-a975-9756c55d5c2f
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: 436de913-7327-5cee-be54-d62df727083b
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column scenario_id
+		dataType: string
+		lineageTag: d2b6e77f-f1b7-5186-a7a4-8cbe6384e361
+		summarizeBy: none
+		sourceColumn: scenario_id
+
+		annotation SummarizationSetBy = User
+
+	column scenario_label
+		dataType: string
+		lineageTag: 3e48f7e5-867f-58d8-affd-5745909b1a6d
+		summarizeBy: none
+		sourceColumn: scenario_label
+
+		annotation SummarizationSetBy = User
+
+	column type_label
+		dataType: string
+		lineageTag: 411952f6-d604-5b9c-a512-79b0ad87726a
+		summarizeBy: none
+		sourceColumn: type_label
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: 75630b8a-08fb-5ac2-a06a-de4f3bcc2d14
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column reason
+		dataType: string
+		lineageTag: 44ca0c56-db64-5768-9c68-b5bfc65cfa81
+		summarizeBy: none
+		sourceColumn: reason
+
+		annotation SummarizationSetBy = User
+
+	column parameters
+		dataType: string
+		lineageTag: 412b9e6c-4bbe-533d-8ebd-3340c296eeae
+		summarizeBy: none
+		sourceColumn: parameters
+
+		annotation SummarizationSetBy = User
+
+	column window_start
+		dataType: string
+		lineageTag: 7d6caf84-a7e8-5f93-a397-db755ee9154d
+		summarizeBy: none
+		sourceColumn: window_start
+
+		annotation SummarizationSetBy = User
+
+	column window_end
+		dataType: string
+		lineageTag: a7a47bb1-27d4-5f5c-8d15-842483058cc4
+		summarizeBy: none
+		sourceColumn: window_end
+
+		annotation SummarizationSetBy = User
+
+	column outcome_label
+		dataType: string
+		lineageTag: e25ba1f0-4af7-591e-99ed-111e70e676d3
+		summarizeBy: none
+		sourceColumn: outcome_label
+
+		annotation SummarizationSetBy = User
+
+	column funding_rule
+		dataType: string
+		lineageTag: d81259f9-9ab0-5265-8008-e193213a4795
+		summarizeBy: none
+		sourceColumn: funding_rule
+
+		annotation SummarizationSetBy = User
+
+	column change_mode
+		dataType: string
+		lineageTag: 593d85c8-5ff9-568c-b120-e0be9f45adc1
+		summarizeBy: none
+		sourceColumn: change_mode
+
+		annotation SummarizationSetBy = User
+
+	column evaluated_at
+		dataType: string
+		lineageTag: 9e558342-d453-5529-8675-f5a0901ac86d
+		summarizeBy: none
+		sourceColumn: evaluated_at
+
+		annotation SummarizationSetBy = User
+
+	column metrics_reason
+		dataType: string
+		lineageTag: eac7b6e4-7433-5b58-b731-775f81e2c52d
+		summarizeBy: none
+		sourceColumn: metrics_reason
+
+		annotation SummarizationSetBy = User
+
+	column horizon_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 88824d23-c531-5e20-9f6c-a2cdb435ec5e
+		summarizeBy: none
+		sourceColumn: horizon_days
+
+		annotation SummarizationSetBy = User
+
+	column replay_returns
+		dataType: int64
+		formatString: 0
+		lineageTag: cc99a7fd-7178-57f1-9bf8-17def2b67fc8
+		summarizeBy: none
+		sourceColumn: replay_returns
+
+		annotation SummarizationSetBy = User
+
+	column volatility
+		dataType: double
+		lineageTag: ce944397-f5ae-5b32-a714-5683e3f3a0b1
+		summarizeBy: none
+		sourceColumn: volatility
+
+		annotation SummarizationSetBy = User
+
+	column baseline_volatility
+		dataType: double
+		lineageTag: eb1714c4-2892-50ab-a276-290019cb0a3e
+		summarizeBy: none
+		sourceColumn: baseline_volatility
+
+		annotation SummarizationSetBy = User
+
+	column volatility_delta
+		dataType: double
+		lineageTag: 766a6b0b-52da-56b4-9ea3-f1d6fda3c430
+		summarizeBy: none
+		sourceColumn: volatility_delta
+
+		annotation SummarizationSetBy = User
+
+	column var_95
+		dataType: double
+		lineageTag: 3e5c812a-4080-5179-9a60-8bf1e912de3d
+		summarizeBy: none
+		sourceColumn: var_95
+
+		annotation SummarizationSetBy = User
+
+	column baseline_var_95
+		dataType: double
+		lineageTag: e434cbd3-53c4-5488-8715-c0634f78eba4
+		summarizeBy: none
+		sourceColumn: baseline_var_95
+
+		annotation SummarizationSetBy = User
+
+	column var_95_delta
+		dataType: double
+		lineageTag: 88270e5b-5b86-574a-8088-f133e0dd48dc
+		summarizeBy: none
+		sourceColumn: var_95_delta
+
+		annotation SummarizationSetBy = User
+
+	column cvar_95
+		dataType: double
+		lineageTag: a141ee06-8398-5714-9042-238d70fec598
+		summarizeBy: none
+		sourceColumn: cvar_95
+
+		annotation SummarizationSetBy = User
+
+	column baseline_cvar_95
+		dataType: double
+		lineageTag: b08f7303-cf93-5d95-bd9b-1e984d58a2b2
+		summarizeBy: none
+		sourceColumn: baseline_cvar_95
+
+		annotation SummarizationSetBy = User
+
+	column cvar_95_delta
+		dataType: double
+		lineageTag: 20726a59-30fe-572d-9afc-ab95fe7b38ca
+		summarizeBy: none
+		sourceColumn: cvar_95_delta
+
+		annotation SummarizationSetBy = User
+
+	column max_drawdown
+		dataType: double
+		lineageTag: 46a681b3-c384-5625-a990-06f7b00578c7
+		summarizeBy: none
+		sourceColumn: max_drawdown
+
+		annotation SummarizationSetBy = User
+
+	column baseline_max_drawdown
+		dataType: double
+		lineageTag: d3c1cc39-4f72-5e02-865f-0de3c9179b87
+		summarizeBy: none
+		sourceColumn: baseline_max_drawdown
+
+		annotation SummarizationSetBy = User
+
+	column max_drawdown_delta
+		dataType: double
+		lineageTag: 47755fba-098b-5147-9524-1fec40845e17
+		summarizeBy: none
+		sourceColumn: max_drawdown_delta
+
+		annotation SummarizationSetBy = User
+
+	column risk_score
+		dataType: double
+		lineageTag: 37cf6189-e2bd-55b8-8a48-9b8c54dcf1d5
+		summarizeBy: none
+		sourceColumn: risk_score
+
+		annotation SummarizationSetBy = User
+
+	column baseline_risk_score
+		dataType: double
+		lineageTag: f8e0903f-9b6c-5fd7-aa6c-7b915622b178
+		summarizeBy: none
+		sourceColumn: baseline_risk_score
+
+		annotation SummarizationSetBy = User
+
+	column risk_score_delta
+		dataType: double
+		lineageTag: 63372b9f-2782-5c23-b957-296e40e363dc
+		summarizeBy: none
+		sourceColumn: risk_score_delta
+
+		annotation SummarizationSetBy = User
+
+	column effective_bets
+		dataType: double
+		lineageTag: 9a039bfe-4fff-5f28-a0f9-b585514ed809
+		summarizeBy: none
+		sourceColumn: effective_bets
+
+		annotation SummarizationSetBy = User
+
+	column baseline_effective_bets
+		dataType: double
+		lineageTag: a301a800-cba7-5299-b759-08c7e48a3113
+		summarizeBy: none
+		sourceColumn: baseline_effective_bets
+
+		annotation SummarizationSetBy = User
+
+	column effective_bets_delta
+		dataType: double
+		lineageTag: 2f074d82-ead7-5810-8fdd-2bf674fc0057
+		summarizeBy: none
+		sourceColumn: effective_bets_delta
+
+		annotation SummarizationSetBy = User
+
+	column one_off_return
+		dataType: double
+		lineageTag: cb512f9d-7efa-520b-a550-d9f81be63cfc
+		summarizeBy: none
+		sourceColumn: one_off_return
+
+		annotation SummarizationSetBy = User
+
+	column turnover
+		dataType: double
+		lineageTag: 23dfca67-072d-5318-a374-b1d78b7b9d31
+		summarizeBy: none
+		sourceColumn: turnover
+
+		annotation SummarizationSetBy = User
+
+	column terminal_loss_probability
+		dataType: double
+		lineageTag: 0aa6f571-2ab9-5fb6-acdd-b5ebbbd6e054
+		summarizeBy: none
+		sourceColumn: terminal_loss_probability
+
+		annotation SummarizationSetBy = User
+
+	column path_drawdown_probability
+		dataType: double
+		lineageTag: 2552ac70-3b1d-5be7-baa6-d0f1543c3f72
+		summarizeBy: none
+		sourceColumn: path_drawdown_probability
+
+		annotation SummarizationSetBy = User
+
+	column loss_threshold
+		dataType: double
+		lineageTag: d54d52e7-69f4-5b7c-88b3-f3185814b4f3
+		summarizeBy: none
+		sourceColumn: loss_threshold
+
+		annotation SummarizationSetBy = User
+
+	column replay_return
+		dataType: double
+		lineageTag: f5b96c36-44a0-50bc-82c3-0fb738992fae
+		summarizeBy: none
+		sourceColumn: replay_return
+
+		annotation SummarizationSetBy = User
+
+	column replay_drawdown
+		dataType: double
+		lineageTag: c759a336-c574-5119-a2f7-db61ceec2a90
+		summarizeBy: none
+		sourceColumn: replay_drawdown
+
+		annotation SummarizationSetBy = User
+
+	column matched_return
+		dataType: double
+		lineageTag: 423571fb-2e1d-5821-90d6-e73db16d92d5
+		summarizeBy: none
+		sourceColumn: matched_return
+
+		annotation SummarizationSetBy = User
+
+	column matched_drawdown
+		dataType: double
+		lineageTag: 81f49cd9-913f-53cc-b7d3-c50c664a401b
+		summarizeBy: none
+		sourceColumn: matched_drawdown
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_scenarios = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, scenario_id, scenario_label, type_label, status, reason, parameters, window_start, window_end, outcome_label, funding_rule, change_mode, evaluated_at, metrics_reason, horizon_days, replay_returns, volatility, baseline_volatility, volatility_delta, var_95, baseline_var_95, var_95_delta, cvar_95, baseline_cvar_95, cvar_95_delta, max_drawdown, baseline_max_drawdown, max_drawdown_delta, risk_score, baseline_risk_score, risk_score_delta, effective_bets, baseline_effective_bets, effective_bets_delta, one_off_return, turnover, terminal_loss_probability, path_drawdown_probability, loss_threshold, replay_return, replay_drawdown, matched_return, matched_drawdown FROM pbi_scenarios"),
+				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"scenario_id", type text}, {"scenario_label", type text}, {"type_label", type text}, {"status", type text}, {"reason", type text}, {"parameters", type text}, {"window_start", type text}, {"window_end", type text}, {"outcome_label", type text}, {"funding_rule", type text}, {"change_mode", type text}, {"evaluated_at", type text}, {"metrics_reason", type text}, {"horizon_days", Int64.Type}, {"replay_returns", Int64.Type}, {"volatility", type number}, {"baseline_volatility", type number}, {"volatility_delta", type number}, {"var_95", type number}, {"baseline_var_95", type number}, {"var_95_delta", type number}, {"cvar_95", type number}, {"baseline_cvar_95", type number}, {"cvar_95_delta", type number}, {"max_drawdown", type number}, {"baseline_max_drawdown", type number}, {"max_drawdown_delta", type number}, {"risk_score", type number}, {"baseline_risk_score", type number}, {"risk_score_delta", type number}, {"effective_bets", type number}, {"baseline_effective_bets", type number}, {"effective_bets_delta", type number}, {"one_off_return", type number}, {"turnover", type number}, {"terminal_loss_probability", type number}, {"path_drawdown_probability", type number}, {"loss_threshold", type number}, {"replay_return", type number}, {"replay_drawdown", type number}, {"matched_return", type number}, {"matched_drawdown", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,201 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "0482ca26b4f0b27db8df",
+  "position": {
+    "x": 16,
+    "y": 154,
+    "z": 7000,
+    "height": 150,
+    "width": 850,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_macro_context"
+                    }
+                  },
+                  "Property": "component_label"
+                }
+              },
+              "queryRef": "pbi_macro_context.component_label",
+              "nativeQueryRef": "component_label",
+              "displayName": "Component"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_macro_context"
+                    }
+                  },
+                  "Property": "state_label"
+                }
+              },
+              "queryRef": "pbi_macro_context.state_label",
+              "nativeQueryRef": "state_label",
+              "displayName": "State"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_macro_context"
+                    }
+                  },
+                  "Property": "Regime Value"
+                }
+              },
+              "queryRef": "pbi_macro_context.Regime Value",
+              "nativeQueryRef": "Regime Value",
+              "displayName": "Value"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_macro_context"
+                    }
+                  },
+                  "Property": "observation_date"
+                }
+              },
+              "queryRef": "pbi_macro_context.observation_date",
+              "nativeQueryRef": "observation_date",
+              "displayName": "Observed"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_macro_context"
+                    }
+                  },
+                  "Property": "available_date"
+                }
+              },
+              "queryRef": "pbi_macro_context.available_date",
+              "nativeQueryRef": "available_date",
+              "displayName": "Available"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_macro_context"
+                    }
+                  },
+                  "Property": "freshness"
+                }
+              },
+              "queryRef": "pbi_macro_context.freshness",
+              "nativeQueryRef": "freshness",
+              "displayName": "Freshness"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_macro_context"
+                    }
+                  },
+                  "Property": "change_label"
+                }
+              },
+              "queryRef": "pbi_macro_context.change_label",
+              "nativeQueryRef": "change_label",
+              "displayName": "Since last review"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_macro_context"
+                    }
+                  },
+                  "Property": "reason"
+                }
+              },
+              "queryRef": "pbi_macro_context.reason",
+              "nativeQueryRef": "reason",
+              "displayName": "Reason if unknown"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Current regime (revised data, assumed release dates)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
