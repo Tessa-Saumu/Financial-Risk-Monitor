@@ -1,0 +1,25 @@
+table pbi_assets
+	lineageTag: f41b77ec-8c24-543b-8ae7-0ebc5fffb194
+
+	measure 'Selected Asset' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(HASONEVALUE(pbi_assets[ticker]), SELECTEDVALUE(pbi_assets[ticker]), "All holdings"), "Select one review")
+		lineageTag: 1c1967a1-a0f3-5e1a-8031-5f59221cd188
+
+	column ticker
+		dataType: string
+		lineageTag: 8e075cf4-fe57-51c3-b7d3-30f6eba70fd4
+		summarizeBy: none
+		sourceColumn: ticker
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_assets = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(ticker AS TEXT), '') AS ticker FROM pbi_assets"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"ticker", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
