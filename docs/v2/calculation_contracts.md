@@ -1,0 +1,63 @@
+# V2 calculation contracts
+
+Python, SQLite and Power BI all use these definitions. Calculation version: `2.0.0`.
+
+## Scope
+
+- USD only, long-only, fully invested, using the assets in `config.TICKERS`. Other currencies and negative weights are rejected. FX and borrowing are not modelled.
+- Current weights applied to past returns show **hypothetical exposure**, not what the investor earned. Monitored history starts at the first stored review. Each review keeps the holdings and policy versions it used.
+
+## Inputs
+
+| Item | Definition |
+|---|---|
+| Price | `raw_prices.close`, from Yahoo with `auto_adjust=True` (split and dividend adjusted) |
+| Return | Simple return between consecutive common valuation dates |
+| Calendar | Dates with a price for any non-crypto asset in the database. Crypto-only portfolios use every calendar day. |
+| Crypto weekends | Compounded into the next common interval |
+| Missing price | The date is excluded for every holding and the reason is stored. Never filled with zero. |
+| Estimation window | Latest 252 common intervals, minimum 126 |
+| Rebalancing | Constant target weights, rebalanced every interval |
+| Annualization | 252 intervals; 365 for crypto-only portfolios |
+
+## Metrics
+
+| Metric | Unit and sign | Horizon | Definition |
+|---|---|---|---|
+| Volatility | Annualized fraction, >= 0 | 1 year | sqrt(w'Σw) x sqrt(periods), sample covariance (ddof = 1) |
+| VaR 95% | Signed return | 1 interval | 5% quantile of portfolio returns |
+| CVaR 95% | Signed return, <= VaR | 1 interval | Mean of returns at or below VaR |
+| Current drawdown | Signed fraction, <= 0 | Window | Last wealth value against its running peak |
+| Maximum drawdown | Signed fraction, <= 0 | Window | Lowest running drawdown. Wealth starts at 1.0. |
+| Policy loss | Positive magnitude | As source | max(0, -signed value) |
+| Risk score | 0 to 1 | Window | Equal-weight mean of the four components below |
+
+VaR keeps the V1 convention from PR #10: constant +1% returns give **+0.01**, not -0.01. The issue #3 text implied a loss magnitude; the implementation is signed. Policy limits use the positive loss magnitude.
+
+## Risk score, calibration `fixed-1`
+
+Each component is `min(magnitude / reference, 1)`.
+
+| Component | Reference |
+|---|---|
+| Annualized volatility | 0.40 |
+| Maximum drawdown loss | 0.50 |
+| VaR loss | 0.04 |
+| CVaR loss | 0.06 |
+
+The references are fixed design choices, not estimates. New data therefore never changes an old score, and scenarios share the baseline's scale. V2 scores are not comparable with V1 `combined_risk_score`.
+
+## Insufficient data
+
+A metric without enough data is stored as NULL with a status. It is never shown as zero risk.
+
+## V1 behaviours V2 must not copy
+
+| V1 behaviour | V2 rule |
+|---|---|
+| Scores are min-max scaled over full history, so old scores change | Fixed calibration |
+| `run_monte_carlo` drops missing holdings and reweights the rest | Fail and name the missing holding |
+| `monte_carlo.run_id` is a path number | Separate `calculation_run_id`, `scenario_id` and `path_id` |
+| Simulation dates start from today's clock | Explicit origin date |
+| Dashboard sliders multiply scores in DAX | Python computes every scenario |
+| Crypto and equity returns cover different intervals | Common valuation dates |
