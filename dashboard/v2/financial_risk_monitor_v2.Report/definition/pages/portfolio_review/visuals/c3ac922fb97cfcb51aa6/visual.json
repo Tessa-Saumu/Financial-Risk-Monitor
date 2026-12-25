@@ -30,7 +30,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "All values come from the one selected review.",
+                    "value": "Right-click a ticker and choose Drill through for its details.",
                     "textStyle": {
                       "fontSize": "10pt"
                     }

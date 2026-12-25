@@ -7,6 +7,9 @@ table pbi_events
 	measure 'Event Change 30 Days' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_events) = 1, VAR v = SELECTEDVALUE(pbi_events[change_30d]) RETURN IF(ISBLANK(v), "Unavailable", IF(SELECTEDVALUE(pbi_events[value_kind]) = "number", FORMAT(v, "+0.000;-0.000;0.000"), FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp"))), BLANK())
 		lineageTag: de6a9f1e-9b3b-5397-b479-a8435448a40b
 
+	measure 'Event Lookback Change' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_events) = 1, VAR v = SELECTEDVALUE(pbi_events[lookback_change]) RETURN IF(ISBLANK(v), "Unavailable", IF(SELECTEDVALUE(pbi_events[value_kind]) = "number", FORMAT(v, "+0.000;-0.000;0.000"), FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp"))), BLANK())
+		lineageTag: 7aea7ecc-f65a-582f-9b20-15de6af0662c
+
 	column calculation_run_id
 		dataType: string
 		isHidden
@@ -162,6 +165,14 @@ table pbi_events
 
 		annotation SummarizationSetBy = User
 
+	column lookback_change
+		dataType: double
+		lineageTag: cba82425-3af1-528b-872f-c96e9cd5d473
+		summarizeBy: none
+		sourceColumn: lookback_change
+
+		annotation SummarizationSetBy = User
+
 	column event_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
@@ -193,9 +204,9 @@ table pbi_events
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(event_id AS TEXT), '') AS event_id, COALESCE(CAST(event_type AS TEXT), '') AS event_type, COALESCE(CAST(event_label AS TEXT), '') AS event_label, COALESCE(CAST(subject_label AS TEXT), '') AS subject_label, COALESCE(CAST(metric AS TEXT), '') AS metric, COALESCE(CAST(metric_label AS TEXT), '') AS metric_label, COALESCE(CAST(value_kind AS TEXT), '') AS value_kind, COALESCE(CAST(severity AS TEXT), '') AS severity, COALESCE(CAST(breach_status AS TEXT), '') AS breach_status, COALESCE(CAST(onset_label AS TEXT), '') AS onset_label, COALESCE(CAST(rule_version AS TEXT), '') AS rule_version, COALESCE(CAST(needs_attention AS TEXT), '') AS needs_attention, COALESCE(CAST(onset_known AS TEXT), '') AS onset_known, COALESCE(CAST(current_value AS TEXT), '') AS current_value, COALESCE(CAST(policy_limit AS TEXT), '') AS policy_limit, COALESCE(CAST(distance_to_limit AS TEXT), '') AS distance_to_limit, COALESCE(CAST(change_7d AS TEXT), '') AS change_7d, COALESCE(CAST(change_30d AS TEXT), '') AS change_30d, COALESCE(CAST(event_date AS TEXT), '') AS event_date, COALESCE(CAST(first_breached_date AS TEXT), '') AS first_breached_date, COALESCE(CAST(status_since AS TEXT), '') AS status_since FROM pbi_events"),
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(event_id AS TEXT), '') AS event_id, COALESCE(CAST(event_type AS TEXT), '') AS event_type, COALESCE(CAST(event_label AS TEXT), '') AS event_label, COALESCE(CAST(subject_label AS TEXT), '') AS subject_label, COALESCE(CAST(metric AS TEXT), '') AS metric, COALESCE(CAST(metric_label AS TEXT), '') AS metric_label, COALESCE(CAST(value_kind AS TEXT), '') AS value_kind, COALESCE(CAST(severity AS TEXT), '') AS severity, COALESCE(CAST(breach_status AS TEXT), '') AS breach_status, COALESCE(CAST(onset_label AS TEXT), '') AS onset_label, COALESCE(CAST(rule_version AS TEXT), '') AS rule_version, COALESCE(CAST(needs_attention AS TEXT), '') AS needs_attention, COALESCE(CAST(onset_known AS TEXT), '') AS onset_known, COALESCE(CAST(current_value AS TEXT), '') AS current_value, COALESCE(CAST(policy_limit AS TEXT), '') AS policy_limit, COALESCE(CAST(distance_to_limit AS TEXT), '') AS distance_to_limit, COALESCE(CAST(change_7d AS TEXT), '') AS change_7d, COALESCE(CAST(change_30d AS TEXT), '') AS change_30d, COALESCE(CAST(lookback_change AS TEXT), '') AS lookback_change, COALESCE(CAST(event_date AS TEXT), '') AS event_date, COALESCE(CAST(first_breached_date AS TEXT), '') AS first_breached_date, COALESCE(CAST(status_since AS TEXT), '') AS status_since FROM pbi_events"),
 				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
-				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"event_id", type text}, {"event_type", type text}, {"event_label", type text}, {"subject_label", type text}, {"metric", type text}, {"metric_label", type text}, {"value_kind", type text}, {"severity", type text}, {"breach_status", type text}, {"onset_label", type text}, {"rule_version", type text}, {"needs_attention", Int64.Type}, {"onset_known", Int64.Type}, {"current_value", type number}, {"policy_limit", type number}, {"distance_to_limit", type number}, {"change_7d", type number}, {"change_30d", type number}, {"event_date", type date}, {"first_breached_date", type date}, {"status_since", type date}}, "en-US")
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"event_id", type text}, {"event_type", type text}, {"event_label", type text}, {"subject_label", type text}, {"metric", type text}, {"metric_label", type text}, {"value_kind", type text}, {"severity", type text}, {"breach_status", type text}, {"onset_label", type text}, {"rule_version", type text}, {"needs_attention", Int64.Type}, {"onset_known", Int64.Type}, {"current_value", type number}, {"policy_limit", type number}, {"distance_to_limit", type number}, {"change_7d", type number}, {"change_30d", type number}, {"lookback_change", type number}, {"event_date", type date}, {"first_breached_date", type date}, {"status_since", type date}}, "en-US")
 				in
 				    Typed
 

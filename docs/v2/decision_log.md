@@ -42,6 +42,10 @@
 | 2026-12-25 | #25 | Effective bets is the squared diversification ratio | Simple, documented proxy that equals the asset count for equal-risk uncorrelated assets |
 | 2026-12-25 | #25 | Correlation concentration is the weight-product average of pairwise correlations | One explicit formula and denominator |
 | 2026-12-25 | #25 | Events compare two separate 63-interval windows; thresholds are +0.30 correlation and -0.10 benefit | Sampling noise on one pair is about 0.18, so smaller thresholds would raise false events |
+| 2026-12-25 | #26 | Contribution totals are stored per review in `pbi_diversification` | A ticker filter on the contribution table cannot change them |
+| 2026-12-25 | #26 | The matrix uses the full estimation window only | It matches the covariance behind the contributions, and the 63-interval history is a separate, labelled chart |
+| 2026-12-25 | #26 | "Undefined" and "Unavailable" are different texts | Undefined has no mathematical meaning, unavailable was not stored |
+| 2026-12-25 | #26 | Page buttons are used instead of row drill-through | Drill-through needs page filter bindings that cannot be checked without Desktop |
 | 2026-12-25 | #27 | Assume late-leaning publication lags and label them `assumed_lag_revised_data` | The database has observation dates only and exact ALFRED vintages are not loaded |
 | 2026-12-25 | #27 | Do not use FRED `realtime_start` as a release date | A default request returns the request date |
 | 2026-12-25 | #27 | Keep 35 days as the monthly gap limit, add 7 days for daily series, and list October 2025 as a known gap | A missing month must still be flagged; staleness limits are separate (85 and 100 days) |
@@ -80,3 +84,5 @@
 | 2026-12-25 | #35 | Keep the V1 Prophet price forecast unchanged | It is a separate capability and not a risk measure |
 | 2026-12-25 | #23 | Report queries read every column as text and convert it in Power Query | Power BI's ODBC import loaded missing numbers as 0 when a column started with NULL, which would show missing data as zero risk |
 | 2026-12-25 | #23 | Compare the loaded Desktop model with SQLite by script, not by eye | Checks every column and can be repeated after each refresh |
+| 2026-12-25 | #26 | Add a shared asset table (`pbi_assets`) for drill-through | Drill-through needs the same field on the source and target; portfolio totals ignore it |
+| 2026-12-25 | #26 | Drill-through passes only the asset, not the other filters | Synced selectors already carry the review; hidden filters would leave the page blank after a portfolio change |

@@ -62,6 +62,14 @@
 - `min_effective_bets` is now checked with the same policy rules as the other limits.
 - Migrations are applied by missing version number, so branches can add them in any order.
 
+### #26 Risk Decomposition page and risk-driver navigation
+
+- Add the Risk Decomposition page: weight versus share of risk, contributions, diversification, correlations, history, events and a reconciliation line.
+- Show the real top three risk drivers on Portfolio Review and add buttons between all pages.
+- Add migration 13 with `pbi_contributions`, `pbi_diversification` and `pbi_correlations`, and replace `pbi_events` so diversification events have readable labels and their triggering change.
+- Extend `scripts/reconcile_dashboard.py` with the top driver, contribution totals and diversification values.
+- Right-clicking an asset on a risk page drills through to its own page. Risk Decomposition visuals explain their values in a help tooltip.
+
 ### #27 Release-aware macro features and regime classification
 
 - Added descriptive macro regimes (rate direction, yield curve, inflation trend, volatility) with assumed publication lags, stored per review in `macro_context`.

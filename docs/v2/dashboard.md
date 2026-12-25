@@ -29,14 +29,29 @@ Refresh reads the latest complete run for each portfolio and review date. Failed
 | `pbi_holdings` | review and asset | weights |
 | `pbi_policy_checks` | review and limit | policy table |
 | `pbi_risk_changes` | review, subject and metric | 7 and 30-day changes |
-| `pbi_events` | review and event | attention list (`needs_attention = 1`) |
+| `pbi_events` | review and event | attention list (`needs_attention = 1`) and diversification events |
+| `pbi_assets` | asset | drill-through and asset filter |
+| `pbi_contributions` | review and asset | risk contribution, rank and driver or reducer label |
+| `pbi_diversification` | review, date and window | diversification values, history and reconciliation totals |
+| `pbi_correlations` | review, date, window and asset pair | correlation matrix |
 
-- Every fact view joins `pbi_reviews` on `calculation_run_id` only: many to one, single direction. Tables cannot filter each other, so choosing a ticker never changes a portfolio value.
+- Every fact view joins `pbi_reviews` on `calculation_run_id`. Facts about one asset also join `pbi_assets` on the ticker. All joins are many to one and single direction. Tables cannot filter each other, so choosing a ticker never changes a portfolio value.
 - Measures return the stored value of the one selected review. Without exactly one review, cards show "Select one review" and tables are empty. No measure sums or averages.
+- Contribution totals are stored per review in `pbi_diversification`, over all holdings. A ticker filter cannot reach them.
+- `is_full_window = 1` marks the estimation window used for contributions, the cards and the correlation matrix. `0` marks the rolling window (63 intervals) used for the diversification history and events.
+- "Undefined" means the value has no mathematical meaning, for example the correlation of a single holding or the risk share of a portfolio with zero volatility. It is never shown as 0.
+- Effective bets is a proxy (the squared diversification ratio), not a count of holdings.
 - Missing values show as "Unavailable". A limit that cannot be checked shows as UNKNOWN, never as within policy.
 - Freshness shows the days between the last common price and the review, and marks a review older than 7 days as STALE.
 - Volatility is annualized. VaR and CVaR are 1-day values at 95% confidence. Changes are in percentage points (pp), or score points for the risk score.
 - Trends and changes use the current weights over past dates, so they show market changes, not past holdings.
+
+## Drill-through and help
+
+- Right-click an asset in Primary risk drivers, the attention list, the weight chart or the contribution table, then choose Drill through > Asset Changes. The page shows that asset's weight, share of risk, changes, volatility and drawdown for the selected review.
+- "Showing" names the asset. The page keeps it until you drill through on another one. To see all holdings again, clear `ticker` under Drill through in the Visualizations pane.
+- On Risk Decomposition, point at a visual and then at its question mark to see how the value is defined.
+- `pbi_assets` lists every holding once and relates to the facts about single assets. It never filters portfolio totals: the portfolio change cards ignore it.
 
 ## Change the report
 
@@ -58,6 +73,9 @@ The export reads the base tables, not the `pbi_` views. Select each review in De
 | `score_change_7d`, `score_change_30d` | Score change |
 | `volatility_change_7d`, `volatility_change_30d` | Volatility change, times 100 for pp |
 | `open_events` | Rows in the attention list |
+| `top_driver`, `top_driver_share` | First row of Primary risk drivers, and rank 1 on Risk Decomposition |
+| `component_total`, `percentage_total` | Reconciliation: equal to `volatility` and to 1 |
+| `sum_of_parts_volatility`, `diversification_benefit`, `effective_bets`, `weighted_correlation` | Cards on Risk Decomposition (`unavailable` in the CSV can read Undefined in the report) |
 | `window_end`, `holdings_version`, `policy_version` | Freshness and versions |
 
 To compare the whole loaded model at once, open and refresh the report in Desktop, then run:
@@ -71,11 +89,18 @@ It compares row counts, missing values and totals of every column with SQLite, a
 ## Desktop checklist (not done yet)
 
 - [ ] The project opens without a repair or schema message.
-- [ ] Refresh completes for all seven tables.
-- [ ] The model view shows six single-direction relationships to `pbi_reviews`.
+- [ ] Refresh completes for all ten tables.
+- [ ] The model view shows nine single-direction relationships to `pbi_reviews`.
 - [ ] Selecting each portfolio changes every card, table and chart on the page.
-- [ ] Both selectors keep their choice on the Asset Changes page, and the page buttons work.
+- [ ] Both selectors keep their choice on the Asset Changes and Risk Decomposition pages, and all page buttons work.
 - [ ] Selecting a ticker leaves the portfolio values unchanged.
 - [ ] Values match `reconciliation.csv` for two portfolios.
+- [ ] Primary risk drivers on Portfolio Review matches `top_driver` and `top_driver_share`.
+- [ ] Risk Decomposition: selecting a ticker in the bar chart leaves the cards and the reconciliation unchanged.
+- [ ] Risk Decomposition: the reconciliation card starts with "Reconciled" for every review.
+- [ ] Risk Decomposition: a hedge shows a negative bar and the role Reducer.
+- [ ] Risk Decomposition: a single-holding portfolio shows "Undefined" for weighted correlation, not 0.
+- [ ] Risk Decomposition: the matrix has no totals, and its diagonal is 1.00.
+- [ ] Screenshots are saved of Risk Decomposition for a hedged and a concentrated portfolio.
 - [ ] Screenshots are saved for a normal, a breach and an unknown review.
 - [ ] Text is readable and nothing is cut off at 100% zoom.

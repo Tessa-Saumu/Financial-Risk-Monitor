@@ -1,0 +1,117 @@
+table pbi_contributions
+	lineageTag: ecdb68d7-4907-5e43-b8d3-047ca82e1bc5
+
+	measure 'Capital Weight' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), SELECTEDVALUE(pbi_contributions[weight]), BLANK())
+		formatString: 0.0%
+		lineageTag: c94d355c-93c7-55ea-98ac-8381f163e20e
+
+	measure 'Share of Risk' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), SELECTEDVALUE(pbi_contributions[percentage]), BLANK())
+		formatString: 0.0%
+		lineageTag: a35dd54d-d744-544d-99de-9efeebd24c05
+
+	measure 'Contribution Weight' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_contributions) = 1, VAR v = SELECTEDVALUE(pbi_contributions[weight]) RETURN IF(ISBLANK(v), "Undefined", FORMAT(v, "0.0%"))), BLANK())
+		lineageTag: f5bb4647-9750-5868-a0cf-f4bfa16d9275
+
+	measure 'Contribution Marginal' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_contributions) = 1, VAR v = SELECTEDVALUE(pbi_contributions[marginal]) RETURN IF(ISBLANK(v), "Undefined", FORMAT(v, "0.0000"))), BLANK())
+		lineageTag: 0e0ebddd-cb29-5f61-b681-82340ec5ff37
+
+	measure 'Contribution Component' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_contributions) = 1, VAR v = SELECTEDVALUE(pbi_contributions[component]) RETURN IF(ISBLANK(v), "Undefined", FORMAT(v, "0.00%"))), BLANK())
+		lineageTag: d0697212-183f-5463-a029-8584965e690f
+
+	measure 'Contribution Percentage' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_contributions) = 1, VAR v = SELECTEDVALUE(pbi_contributions[percentage]) RETURN IF(ISBLANK(v), "Undefined", FORMAT(v, "0.0%"))), BLANK())
+		lineageTag: 6faf6be7-cb4d-56d2-a1e5-28f29f25bb9b
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: ff62bb33-0bf1-5edb-a669-c9073a66c4b6
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column ticker
+		dataType: string
+		lineageTag: d41eda7d-2389-51d4-a734-bb2ea4a74198
+		summarizeBy: none
+		sourceColumn: ticker
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: 57de101e-f14d-5911-a944-4f5e25c6830a
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column role_label
+		dataType: string
+		lineageTag: f585d9ba-ae4b-5f78-9d4b-23f90ffb1357
+		summarizeBy: none
+		sourceColumn: role_label
+
+		annotation SummarizationSetBy = User
+
+	column driver_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 2e7ef133-1c65-5bf1-a613-862afea421e7
+		summarizeBy: none
+		sourceColumn: driver_rank
+
+		annotation SummarizationSetBy = User
+
+	column is_top_driver
+		dataType: int64
+		formatString: 0
+		lineageTag: 0a38ef73-1b47-5ce3-a6eb-b7884a60e8aa
+		summarizeBy: none
+		sourceColumn: is_top_driver
+
+		annotation SummarizationSetBy = User
+
+	column weight
+		dataType: double
+		lineageTag: ef2eb60c-6d53-5c3f-826d-8713c1474243
+		summarizeBy: none
+		sourceColumn: weight
+
+		annotation SummarizationSetBy = User
+
+	column marginal
+		dataType: double
+		lineageTag: 73ddc0f0-8a4d-588e-97dd-408a95e8ffee
+		summarizeBy: none
+		sourceColumn: marginal
+
+		annotation SummarizationSetBy = User
+
+	column component
+		dataType: double
+		lineageTag: 37af8549-8e6a-5586-b26b-d8b3c920e392
+		summarizeBy: none
+		sourceColumn: component
+
+		annotation SummarizationSetBy = User
+
+	column percentage
+		dataType: double
+		lineageTag: 15b66e1d-5493-51dc-aa49-9fd250292be1
+		summarizeBy: none
+		sourceColumn: percentage
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_contributions = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(ticker AS TEXT), '') AS ticker, COALESCE(CAST(status AS TEXT), '') AS status, COALESCE(CAST(role_label AS TEXT), '') AS role_label, COALESCE(CAST(driver_rank AS TEXT), '') AS driver_rank, COALESCE(CAST(is_top_driver AS TEXT), '') AS is_top_driver, COALESCE(CAST(weight AS TEXT), '') AS weight, COALESCE(CAST(marginal AS TEXT), '') AS marginal, COALESCE(CAST(component AS TEXT), '') AS component, COALESCE(CAST(percentage AS TEXT), '') AS percentage FROM pbi_contributions"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"ticker", type text}, {"status", type text}, {"role_label", type text}, {"driver_rank", Int64.Type}, {"is_top_driver", Int64.Type}, {"weight", type number}, {"marginal", type number}, {"component", type number}, {"percentage", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

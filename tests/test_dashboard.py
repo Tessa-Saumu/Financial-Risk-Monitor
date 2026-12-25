@@ -5,7 +5,7 @@ import re
 import pytest
 
 from dashboard.build_report import OUTPUT, owned_files, render
-from dashboard.model import DIMENSION, KEY, TABLES
+from dashboard.model import ASSETS, DIMENSION, KEY, TABLES
 from dashboard.pages import PAGES
 from dashboard.visuals import field
 from database.connection import connect
@@ -16,7 +16,7 @@ from scripts.reconcile_dashboard import main as reconcile
 from tests.portfolio_helpers import build_database, fetch, make_portfolio
 
 FAST = ReviewSettings(history_days=60, asset_history_days=60, n_paths=100, horizon_days=5)
-FACTS = [t for t in TABLES if t.name != DIMENSION]
+FACTS = [t for t in TABLES if t.name not in (DIMENSION, ASSETS)]
 COLUMNS = {t.name: set(t.columns) for t in TABLES}
 
 
@@ -122,10 +122,12 @@ def test_visuals_do_not_overlap_and_fit_the_page():
                         or a.y + a.height <= b.y or b.y + b.height <= a.y), (page.key, a, b)
 
 
-def test_relationships_are_single_direction_to_reviews():
+def test_facts_relate_only_to_reviews_and_assets_in_one_direction():
     text = next(t for p, t in render().items() if p.endswith("relationships.tmdl"))
-    assert re.findall(r"fromColumn: (.+)", text) == [f"{t.name}.{KEY}" for t in FACTS]
-    assert set(re.findall(r"toColumn: (.+)", text)) == {f"{DIMENSION}.{KEY}"}
+    links = re.findall(r"fromColumn: (.+)\n\ttoColumn: (.+)", text)
+    assert links == ([(f"{t.name}.{KEY}", f"{DIMENSION}.{KEY}") for t in FACTS]
+                     + [(f"{t.name}.{t.asset}", f"{ASSETS}.ticker") for t in FACTS if t.asset])
+    assert len(set(re.findall(r"relationship (.+)", text))) == len(links)
     assert "crossFilteringBehavior" not in text and "Cardinality" not in text
 
 
@@ -193,3 +195,31 @@ def test_reconciliation_export(db, tmp_path, capsys):
     empty = build_database(str(tmp_path / "empty.db"))
     assert reconcile(["--db", empty, "--out", str(out)]) == 1
     assert "No complete reviews" in capsys.readouterr().out
+
+
+def test_every_related_asset_is_listed_once(conn):
+    """Relationships ignore case, so 'portfolio' and 'Portfolio' are the same asset."""
+    assets = [r["ticker"].lower() for r in fetch(conn, f"SELECT ticker FROM {ASSETS}")]
+    assert len(assets) == len(set(assets))
+    for table in (t for t in FACTS if t.asset):
+        used = {r[table.asset].lower() for r in fetch(conn, f"SELECT DISTINCT {table.asset} FROM {table.name}")}
+        assert used <= set(assets), table.name
+
+
+def test_risk_pages_drill_through_to_one_asset():
+    files = render()
+    page = json.loads(next(t for p, t in files.items() if p.endswith("asset_changes/page.json")))
+    [filtered], [parameter] = page["filterConfig"]["filters"], page["pageBinding"]["parameters"]
+    assert page["type"] == page["pageBinding"]["type"] == filtered["howCreated"] == "Drillthrough"
+    assert parameter["boundFilter"] == filtered["name"] and parameter["fieldExpr"] == filtered["field"]
+    assert page["pageBinding"]["acceptsFilterContext"] == "None"  # otherwise hidden filters of the source page stay
+    asset = ("Column", ASSETS, "ticker")
+    for source, count in (("portfolio_review", 2), ("risk_decomposition", 2)):  # visuals that offer the drill-through
+        visuals = [json.loads(t) for p, t in files.items() if f"/{source}/visuals/" in p]
+        assert sum(asset in set(bound_fields(v)) for v in visuals) == count, source
+
+
+def test_portfolio_changes_ignore_a_selected_asset():
+    measures = next(t for t in TABLES if t.name == "pbi_risk_changes").measures
+    for name in ("Risk Score Change 7d / 30d", "Volatility Change 7d / 30d"):
+        assert measures[name].count("REMOVEFILTERS(pbi_assets)") == 2

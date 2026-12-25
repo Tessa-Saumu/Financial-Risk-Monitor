@@ -1,5 +1,5 @@
 """Builders for PBIR visual.json content (visualContainer schema 2.10.0)."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import NamedTuple
 
 from dashboard.model import TABLES
@@ -28,6 +28,7 @@ class Page:
     key: str
     title: str
     visuals: tuple[Visual, ...]
+    drill_field: str = ""  # drilling through on this 'table.column' opens the page filtered to one value
 
 
 def literal(value: str | bool | int) -> dict:
@@ -91,6 +92,27 @@ def line(key: str, box: Box, title: str, x: str, y: dict[str, str]) -> Visual:
                                           {"categoryAxis": no_title, "valueAxis": no_title}, (x, "Ascending")))
 
 
+def bar(key: str, box: Box, title: str, category: str, y: dict[str, str], sort: tuple[str, str]) -> Visual:
+    return Visual(key, box, _query_visual("clusteredBarChart", title, {"Category": {category: "Ticker"}, "Y": y},
+                                          sort=sort))
+
+
+def matrix(key: str, box: Box, title: str, rows: str, columns: str, value: str,
+           filters: tuple[dict, ...] = ()) -> Visual:
+    """Rows by columns without subtotals."""
+    objects = {"subTotals": [{"properties": {"rowSubtotals": literal(False), "columnSubtotals": literal(False)}}]}
+    roles = {"Rows": {rows: "Ticker"}, "Columns": {columns: "Ticker"}, "Values": {value: title}}
+    return Visual(key, box, _query_visual("pivotTable", title, roles, objects), filters)
+
+
+def explain(visual: Visual, text: str) -> Visual:
+    """Add a help icon whose tooltip explains the visual."""
+    objects = {**visual.body["visualContainerObjects"],
+               "visualHeader": [{"properties": {"show": literal(True), "showTooltipButton": literal(True)}}],
+               "visualHeaderTooltip": [{"properties": {"text": literal(text)}}]}
+    return replace(visual, body={**visual.body, "visualContainerObjects": objects})
+
+
 def slicer(key: str, box: Box, title: str, column: str, direction: str = "Ascending") -> Visual:
     """A single-choice dropdown that keeps its selection across pages."""
     objects = {"data": [{"properties": {"mode": literal("Dropdown")}}],
@@ -116,11 +138,12 @@ def page_button(key: str, box: Box, label: str, page_name: str) -> Visual:
                              "visualContainerObjects": {"visualLink": [{"properties": link}]}})
 
 
-def equals(ref: str, value: int) -> dict:
-    """A visual-level filter keeping rows where a whole-number column equals value."""
+def equals(ref: str, value: int | str) -> dict:
+    """A visual-level filter keeping rows where a whole-number or text column equals value."""
     table_name, column = ref.split(".", 1)
     source = {"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": column}}
-    condition = {"In": {"Expressions": [source], "Values": [[{"Literal": {"Value": f"{value}L"}}]]}}
+    constant = f"'{value}'" if isinstance(value, str) else f"{value}L"
+    condition = {"In": {"Expressions": [source], "Values": [[{"Literal": {"Value": constant}}]]}}
     return {"name": f"{column}_equals_{value}", "field": field(ref), "type": "Categorical",
             "filter": {"Version": 2, "From": [{"Name": "t", "Entity": table_name, "Type": 0}],
                        "Where": [{"Condition": condition}]}}

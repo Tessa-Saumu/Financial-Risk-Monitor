@@ -22,6 +22,10 @@ table pbi_portfolio_risk
 		formatString: 0.00
 		lineageTag: 9a0b7384-b871-5db0-a2d7-ad3bfe7794f1
 
+	measure 'Drawdown Trend' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), SELECTEDVALUE(pbi_portfolio_risk[current_drawdown]), BLANK())
+		formatString: 0.0%
+		lineageTag: 31372c62-1741-5206-963b-d79bb991daa1
+
 	column calculation_run_id
 		dataType: string
 		isHidden
