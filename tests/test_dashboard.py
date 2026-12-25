@@ -15,6 +15,7 @@ from pipeline.context import ReviewSettings
 from pipeline.review import run_review
 from scripts.reconcile_dashboard import main as reconcile
 from tests.portfolio_helpers import build_database, fetch, make_portfolio
+from tests.test_similar_regimes import macro_rows
 
 FAST = ReviewSettings(history_days=60, asset_history_days=60, n_paths=100, horizon_days=5)
 FACTS = [t for t in TABLES if t.name != DIMENSION]
@@ -30,6 +31,9 @@ def db(tmp_path_factory):
         make_portfolio("risky", weights={"BTC-USD": 1.0}, limits={"max_volatility": 0.05, "min_effective_bets": 2}),
     ])
     with connect(path) as conn:
+        conn.executemany("INSERT INTO raw_macro (indicator_name, date, indicator_value) VALUES (?, ?, ?)",
+                         macro_rows())
+        conn.commit()
         for seed in (1, 2):  # the second run replaces the first as the latest for the same date
             for pid in ("calm", "risky"):
                 assert run_review(conn, pid, "2024-12-31", seed=seed, settings=FAST).status == "complete"
