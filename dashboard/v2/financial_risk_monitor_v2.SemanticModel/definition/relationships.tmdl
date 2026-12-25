@@ -21,3 +21,15 @@ relationship 0978f68a-f1c4-5f14-a855-82a78f0490c7
 relationship 8d9f838f-7f76-5ad9-a567-1949a42097b4
 	fromColumn: pbi_events.calculation_run_id
 	toColumn: pbi_reviews.calculation_run_id
+
+relationship 4e07b2f1-6789-5a3b-8b62-adf9ecd9aa72
+	fromColumn: pbi_contributions.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship 9d9888c6-79a2-5e86-81e6-609eca9fd280
+	fromColumn: pbi_diversification.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship 2738271e-8e6a-5e4a-94cb-05e38b9b0578
+	fromColumn: pbi_correlations.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id

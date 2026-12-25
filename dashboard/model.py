@@ -59,6 +59,31 @@ def _portfolio_change(metric: str) -> str:
     return one_review(f'{parts[0]} & " / " & {parts[1]}')
 
 
+def _contribution_text(column: str, pattern: str) -> str:
+    """A stored value for one holding. NULL means mathematically undefined, not zero."""
+    return _row_text("pbi_contributions", f'VAR v = SELECTEDVALUE(pbi_contributions[{column}]) RETURN '
+                                          f'IF(ISBLANK(v), "Undefined", FORMAT(v, "{pattern}"))')
+
+
+def _full_window(column: str) -> str:
+    return (f"CALCULATE(SELECTEDVALUE(pbi_diversification[{column}]), "
+            "pbi_diversification[is_full_window] = 1)")
+
+
+def _full_window_text(dax: str) -> str:
+    """Unavailable when the review stored no diversification, so it is not confused with an undefined value."""
+    return one_review(f'IF(ISBLANK({_full_window("status")}), "Unavailable", {dax})')
+
+
+def _defined(column: str, pattern: str) -> str:
+    return f'IF(ISBLANK({_full_window(column)}), "Undefined", FORMAT({_full_window(column)}, "{pattern}"))'
+
+
+def _rolling(column: str) -> str:
+    return one_review(f"CALCULATE(SELECTEDVALUE(pbi_diversification[{column}]), "
+                      "pbi_diversification[is_full_window] = 0)", BLANK)
+
+
 VOLATILITY_LIMIT = ('CALCULATE(SELECTEDVALUE(pbi_policy_checks[policy_limit]), '
                     'pbi_policy_checks[limit_name] = "max_volatility")')
 
@@ -99,7 +124,8 @@ TABLES = [
         "Volatility Trend": one_review("SELECTEDVALUE(pbi_portfolio_risk[volatility])", BLANK),
         "Volatility Limit": one_review(f"IF(NOT ISEMPTY(pbi_portfolio_risk), {VOLATILITY_LIMIT})", BLANK),
         "Risk Score Trend": one_review("SELECTEDVALUE(pbi_portfolio_risk[risk_score])", BLANK),
-    }, {"Volatility Trend": "0.0%", "Volatility Limit": "0.0%", "Risk Score Trend": "0.00"}),
+        "Drawdown Trend": one_review("SELECTEDVALUE(pbi_portfolio_risk[current_drawdown])", BLANK),
+    }, {"Drawdown Trend": "0.0%", "Volatility Trend": "0.0%", "Volatility Limit": "0.0%", "Risk Score Trend": "0.00"}),
     Table("pbi_asset_risk", _columns(
         "ticker status", "is_current sample_count",
         "volatility var_95 cvar_95 current_drawdown max_drawdown risk_score", "date")),
@@ -126,9 +152,41 @@ TABLES = [
     Table("pbi_events", _columns(
         "event_id event_type event_label subject_label metric metric_label value_kind severity breach_status "
         "onset_label rule_version", "needs_attention onset_known",
-        "current_value policy_limit distance_to_limit change_7d change_30d",
+        "current_value policy_limit distance_to_limit change_7d change_30d lookback_change",
         "event_date first_breached_date status_since"), {
         "Event Value": _row_text("pbi_events", _value_text("pbi_events", "current_value")),
         "Event Change 30 Days": _row_text("pbi_events", _change_text("pbi_events", "change_30d")),
+        "Event Lookback Change": _row_text("pbi_events", _change_text("pbi_events", "lookback_change")),
+    }),
+    Table("pbi_contributions", _columns(
+        "ticker status role_label", "driver_rank is_top_driver", "weight marginal component percentage"), {
+        "Capital Weight": one_review("SELECTEDVALUE(pbi_contributions[weight])", BLANK),
+        "Share of Risk": one_review("SELECTEDVALUE(pbi_contributions[percentage])", BLANK),
+        "Contribution Weight": _contribution_text("weight", "0.0%"),
+        "Contribution Marginal": _contribution_text("marginal", "0.0000"),
+        "Contribution Component": _contribution_text("component", "0.00%"),
+        "Contribution Percentage": _contribution_text("percentage", "0.0%"),
+    }, {"Capital Weight": "0.0%", "Share of Risk": "0.0%"}),
+    Table("pbi_diversification", _columns(
+        "status method_version", "window is_full_window reconciles",
+        "portfolio_volatility sum_of_parts_volatility diversification_benefit effective_bets weighted_correlation "
+        "component_total percentage_total", "date"), {
+        "Volatility versus Parts": _full_window_text(
+            f'{_defined("portfolio_volatility", "0.0%")} & " / " & {_defined("sum_of_parts_volatility", "0.0%")}'),
+        "Diversification Benefit": _full_window_text(_defined("diversification_benefit", "0.0%")),
+        "Effective Bets": _full_window_text(_defined("effective_bets", "0.00")),
+        "Weighted Correlation": _full_window_text(_defined("weighted_correlation", "0.00")),
+        "Reconciliation": _full_window_text(
+            f'"Components " & {_defined("component_total", "0.00%")} & " versus volatility " & '
+            f'{_defined("portfolio_volatility", "0.00%")} & ". Shares " & {_defined("percentage_total", "0.00%")} & '
+            f'IF({_full_window("reconciles")} = 1, ". Reconciled", ". NOT RECONCILED")'),
+        "Rolling Correlation": _rolling("weighted_correlation"),
+        "Rolling Benefit": _rolling("diversification_benefit"),
+    }, {"Rolling Correlation": "0.00", "Rolling Benefit": "0.00"}),
+    Table("pbi_correlations", _columns(
+        "ticker_a ticker_b status", "window is_full_window sample_count", "correlation", "date"), {
+        "Pair Correlation": _row_text(
+            "pbi_correlations", 'VAR v = SELECTEDVALUE(pbi_correlations[correlation]) RETURN '
+            'IF(ISBLANK(v), "Undefined", FORMAT(v, "0.00"))'),
     }),
 ]

@@ -1,0 +1,188 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "53b46c5fac196ae48fbf",
+  "position": {
+    "x": 426,
+    "y": 170,
+    "z": 8000,
+    "height": 220,
+    "width": 470,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_contributions"
+                    }
+                  },
+                  "Property": "driver_rank"
+                }
+              },
+              "queryRef": "pbi_contributions.driver_rank",
+              "nativeQueryRef": "driver_rank",
+              "displayName": "Rank"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_contributions"
+                    }
+                  },
+                  "Property": "ticker"
+                }
+              },
+              "queryRef": "pbi_contributions.ticker",
+              "nativeQueryRef": "ticker",
+              "displayName": "Ticker"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_contributions"
+                    }
+                  },
+                  "Property": "Contribution Marginal"
+                }
+              },
+              "queryRef": "pbi_contributions.Contribution Marginal",
+              "nativeQueryRef": "Contribution Marginal",
+              "displayName": "Marginal"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_contributions"
+                    }
+                  },
+                  "Property": "Contribution Component"
+                }
+              },
+              "queryRef": "pbi_contributions.Contribution Component",
+              "nativeQueryRef": "Contribution Component",
+              "displayName": "Component"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_contributions"
+                    }
+                  },
+                  "Property": "Contribution Percentage"
+                }
+              },
+              "queryRef": "pbi_contributions.Contribution Percentage",
+              "nativeQueryRef": "Contribution Percentage",
+              "displayName": "Share of risk"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_contributions"
+                    }
+                  },
+                  "Property": "role_label"
+                }
+              },
+              "queryRef": "pbi_contributions.role_label",
+              "nativeQueryRef": "role_label",
+              "displayName": "Role"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "pbi_contributions"
+                  }
+                },
+                "Property": "driver_rank"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Risk contributions (annualized volatility)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
