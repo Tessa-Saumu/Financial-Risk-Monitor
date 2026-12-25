@@ -28,3 +28,10 @@
 ### #20 Portfolio risk metrics and stable comparable risk scores
 
 - Added `models/portfolio/risk.py`: portfolio returns, covariance volatility, VaR, CVaR, drawdown, fixed-calibration score and rolling history.
+
+### #21 Reproducible batch portfolio reviews
+
+- Added `python -m scripts.run_portfolio_review`, which runs one or all active portfolios over stored data, with optional ingestion.
+- Added `pipeline/`: frozen review inputs, calculation stages and all-or-nothing publication.
+- `simulate` and `run_monte_carlo` accept an explicit start date; `run_monte_carlo` also accepts a seed.
+- Added simulation summaries that keep terminal loss and path drawdown probabilities apart.
