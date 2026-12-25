@@ -89,3 +89,4 @@
 | 2026-12-25 | #35 | Keep the V1 Prophet price forecast unchanged | It is a separate capability and not a risk measure |
 | 2026-12-25 | #38 | A failed what-if gives exit code 1 but does not affect the review | The review is already complete and valid |
 | 2026-12-25 | #38 | Full-run target: under 30 seconds per portfolio on the documented laptop | Measured at about 8 seconds; leaves room for slower machines |
+| 2026-12-25 | #39 | Keep offline, stored-data, live and Desktop evidence in separate rows | One passing tier must not suggest the others passed |
