@@ -30,6 +30,15 @@ ASSET_CLASS = {
     "BTC-USD": "crypto", "ETH-USD": "crypto",
 }
 
+# Published fund characteristics for the parallel rate shock. iShares shows
+# convexity divided by 100 (3.10), so it is stored here as 310. The factor of
+# 100 is our reading of the usual convention, not stated on the page.
+# Assets not listed here have no modelled rate sensitivity.
+BOND_SENSITIVITIES = {
+    "TLT": {"duration": 14.81, "convexity": 310.0, "as_of": "2026-12-23",
+            "source": "https://www.ishares.com/us/products/239454/ishares-20-year-treasury-bond-etf"},
+}
+
 # ── FRED macro series ─────────────────────────────────────────
 FRED_SERIES = [
     "FEDFUNDS",   # Federal Funds Rate
