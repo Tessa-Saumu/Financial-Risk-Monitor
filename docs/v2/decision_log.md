@@ -12,3 +12,6 @@
 | 2026-12-25 | #17 | Holdings are a list, not a JSON object | JSON objects silently drop duplicate tickers |
 | 2026-12-25 | #17 | Weight sum tolerance is 0.0001 with no rescaling | The analysed portfolio is exactly the submitted one |
 | 2026-12-25 | #17 | Only 95% confidence and a 1-day horizon are accepted | Limits must match the metrics that are calculated |
+| 2026-12-25 | #18 | Results are calculated in memory and written with their run in one transaction | A half-finished review can never be seen |
+| 2026-12-25 | #18 | Events are stored per run with a stable `event_id` | Each row stays traceable to one run and reruns cannot duplicate it |
+| 2026-12-25 | #18 | A review dated before the first holdings version uses the earliest version | Allows a hypothetical backfill; the review labels it as such |
