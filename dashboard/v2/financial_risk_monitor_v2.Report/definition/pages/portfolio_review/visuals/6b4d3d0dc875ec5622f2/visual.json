@@ -35,14 +35,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "pbi_events"
+                      "Entity": "pbi_assets"
                     }
                   },
-                  "Property": "subject_label"
+                  "Property": "ticker"
                 }
               },
-              "queryRef": "pbi_events.subject_label",
-              "nativeQueryRef": "subject_label",
+              "queryRef": "pbi_assets.ticker",
+              "nativeQueryRef": "ticker",
               "displayName": "Subject"
             },
             {

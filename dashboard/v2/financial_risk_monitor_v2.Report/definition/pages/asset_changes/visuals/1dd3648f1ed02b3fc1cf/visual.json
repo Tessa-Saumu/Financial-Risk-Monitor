@@ -3,11 +3,11 @@
   "name": "1dd3648f1ed02b3fc1cf",
   "position": {
     "x": 16,
-    "y": 80,
-    "z": 3000,
-    "height": 560,
-    "width": 300,
-    "tabOrder": 3000
+    "y": 160,
+    "z": 4000,
+    "height": 270,
+    "width": 420,
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "tableEx",
@@ -20,13 +20,28 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "pbi_holdings"
+                      "Entity": "pbi_contributions"
+                    }
+                  },
+                  "Property": "driver_rank"
+                }
+              },
+              "queryRef": "pbi_contributions.driver_rank",
+              "nativeQueryRef": "driver_rank",
+              "displayName": "Rank"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_assets"
                     }
                   },
                   "Property": "ticker"
                 }
               },
-              "queryRef": "pbi_holdings.ticker",
+              "queryRef": "pbi_assets.ticker",
               "nativeQueryRef": "ticker",
               "displayName": "Ticker"
             },
@@ -35,15 +50,45 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "pbi_holdings"
+                      "Entity": "pbi_contributions"
                     }
                   },
-                  "Property": "Holding Weight"
+                  "Property": "Contribution Weight"
                 }
               },
-              "queryRef": "pbi_holdings.Holding Weight",
-              "nativeQueryRef": "Holding Weight",
+              "queryRef": "pbi_contributions.Contribution Weight",
+              "nativeQueryRef": "Contribution Weight",
               "displayName": "Weight"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_contributions"
+                    }
+                  },
+                  "Property": "Contribution Percentage"
+                }
+              },
+              "queryRef": "pbi_contributions.Contribution Percentage",
+              "nativeQueryRef": "Contribution Percentage",
+              "displayName": "Share of risk"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_contributions"
+                    }
+                  },
+                  "Property": "role_label"
+                }
+              },
+              "queryRef": "pbi_contributions.role_label",
+              "nativeQueryRef": "role_label",
+              "displayName": "Role"
             }
           ]
         }
@@ -52,16 +97,16 @@
         "sort": [
           {
             "field": {
-              "Measure": {
+              "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "pbi_holdings"
+                    "Entity": "pbi_contributions"
                   }
                 },
-                "Property": "Holding Weight"
+                "Property": "driver_rank"
               }
             },
-            "direction": "Descending"
+            "direction": "Ascending"
           }
         ]
       }
@@ -121,7 +166,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Holdings'"
+                  "Value": "'Weight and share of portfolio risk'"
                 }
               }
             },

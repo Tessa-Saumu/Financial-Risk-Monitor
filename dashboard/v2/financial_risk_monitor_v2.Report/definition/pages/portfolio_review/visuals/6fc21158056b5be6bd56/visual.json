@@ -35,13 +35,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "pbi_contributions"
+                      "Entity": "pbi_assets"
                     }
                   },
                   "Property": "ticker"
                 }
               },
-              "queryRef": "pbi_contributions.ticker",
+              "queryRef": "pbi_assets.ticker",
               "nativeQueryRef": "ticker",
               "displayName": "Ticker"
             },
