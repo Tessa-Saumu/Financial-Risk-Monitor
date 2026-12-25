@@ -12,6 +12,7 @@ from models.portfolio.diversification import (Diversification, DiversificationRu
 from models.portfolio.events import PreviousReview
 from models.portfolio.macro import MacroHistory
 from models.portfolio.panel import ReturnPanel, covariance
+from models.portfolio.regimes import RegimeRules, RegimeSummary, similar_regimes
 from models.portfolio.risk import RiskMetrics, compute_metrics, portfolio_returns, rolling_metrics
 
 
@@ -24,6 +25,7 @@ class ReviewSettings:
     horizon_days: int = FORECAST_HORIZON_DAYS
     loss_threshold: float = MONTE_CARLO_DRAWDOWN_THRESHOLD
     diversification: DiversificationRules = DiversificationRules()
+    regimes: RegimeRules = RegimeRules()
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,13 @@ class ReviewContext:
     def macro(self) -> MacroHistory:
         """Classifies macro regimes as of any date up to the review date."""
         return MacroHistory(self.macro_rows)
+
+    @cached_property
+    def similar_regimes(self) -> RegimeSummary:
+        """The current weights replayed through past regimes like the one on the review date."""
+        history = [self.macro.classify(day.strftime("%Y-%m-%d")) for day in self.returns.index]
+        return similar_regimes(self.returns, self.macro.classify(self.as_of), history,
+                               self.panel.periods_per_year, self.settings.regimes)
 
     @cached_property
     def returns(self) -> pd.Series:
