@@ -68,7 +68,8 @@ def update_events(portfolio_id: str, event_date: str, signals: Iterable[Signal],
             continue
         first_date = old["first_breached_date"] if old else event_date
         details = {name: signal.details.get(name) for name in
-                   ("current_value", "policy_limit", "distance_to_limit", "change_7d", "change_30d")}
+                   ("current_value", "policy_limit", "distance_to_limit", "change_7d", "change_30d",
+                    "lookback_change")}
         events.append({
             "event_id": old["event_id"] if old else _event_id(portfolio_id, key, first_date),
             "portfolio_id": portfolio_id, "event_date": event_date,

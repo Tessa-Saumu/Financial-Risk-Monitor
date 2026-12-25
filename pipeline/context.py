@@ -7,6 +7,8 @@ import pandas as pd
 from config import FORECAST_HORIZON_DAYS, MONTE_CARLO_DRAWDOWN_THRESHOLD, MONTE_CARLO_PATHS
 from models.portfolio.attribution import Contribution, attribute
 from models.portfolio.definition import Portfolio
+from models.portfolio.diversification import (Diversification, DiversificationRules, diversification,
+                                              rolling_diversification)
 from models.portfolio.events import PreviousReview
 from models.portfolio.panel import ReturnPanel, covariance
 from models.portfolio.risk import RiskMetrics, compute_metrics, portfolio_returns, rolling_metrics
@@ -20,6 +22,7 @@ class ReviewSettings:
     n_paths: int = MONTE_CARLO_PATHS
     horizon_days: int = FORECAST_HORIZON_DAYS
     loss_threshold: float = MONTE_CARLO_DRAWDOWN_THRESHOLD
+    diversification: DiversificationRules = DiversificationRules()
 
 
 @dataclass(frozen=True)
@@ -56,6 +59,17 @@ class ReviewContext:
     @cached_property
     def contributions(self) -> list[Contribution]:
         return attribute(self.weights, self.covariance)
+
+    @cached_property
+    def diversification(self) -> Diversification:
+        return diversification(self.weights, self.covariance)
+
+    @cached_property
+    def rolling_diversification(self) -> dict[str, Diversification]:
+        rules = self.settings.diversification
+        history = rolling_diversification(self.panel.returns, self.weights, self.panel.periods_per_year, rules.window,
+                                          max(self.settings.history_days, rules.lookback + 1))
+        return {day.strftime("%Y-%m-%d"): value for day, value in history.items()}
 
     @cached_property
     def metrics(self) -> RiskMetrics:
