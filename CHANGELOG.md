@@ -60,6 +60,10 @@
 - Added DGS2 to the FRED series, and `macro_vintages` for retrieval time and FRED real-time dates.
 - Macro gap checks now depend on series frequency and known source gaps.
 
+### #28 Portfolio behaviour in similar historical regimes
+
+- Added a similar-regimes comparison: the current weights replayed through past episodes with matching macro labels, stored in `regime_summaries` and `regime_episodes` (migration 8).
+
 ### #29 Reproducible scenario contract and shared simulation engine
 
 - Added the scenario contract, one shared evaluator and a `scenarios` review stage that replaces the `simulation` stage.

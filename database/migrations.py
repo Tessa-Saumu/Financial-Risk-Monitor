@@ -310,6 +310,45 @@ CREATE TABLE scenario_paths (
 );
 """
 
+REGIMES = """
+CREATE TABLE regime_summaries (
+    calculation_run_id       TEXT PRIMARY KEY REFERENCES calculation_runs ON DELETE CASCADE,
+    status                   TEXT NOT NULL CHECK (status IN ('ok', 'insufficient_history', 'insufficient_coverage')),
+    reason                   TEXT,
+    match_level              TEXT CHECK (match_level IN ('exact', 'relaxed')),
+    components               TEXT NOT NULL,
+    left_out                 TEXT NOT NULL,
+    history_start            TEXT NOT NULL,
+    history_end              TEXT NOT NULL,
+    history_observations     INTEGER NOT NULL,
+    comparable_observations  INTEGER NOT NULL,
+    episode_count            INTEGER NOT NULL,
+    episode_observations     INTEGER NOT NULL,
+    median_volatility        REAL,
+    median_drawdown          REAL,
+    worst_drawdown           REAL,
+    elevated_threshold       REAL NOT NULL,
+    elevated_frequency       REAL CHECK (elevated_frequency BETWEEN 0 AND 1),
+    basis                    TEXT NOT NULL,
+    availability_basis       TEXT NOT NULL,
+    classifier_version       TEXT NOT NULL,
+    rule_version             TEXT NOT NULL
+);
+CREATE TABLE regime_episodes (
+    calculation_run_id    TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    episode               INTEGER NOT NULL,
+    start_date            TEXT NOT NULL,
+    end_date              TEXT NOT NULL,
+    observations          INTEGER NOT NULL,
+    matched_observations  INTEGER NOT NULL,
+    volatility            REAL NOT NULL,
+    max_drawdown          REAL NOT NULL,
+    elevated              INTEGER NOT NULL CHECK (elevated IN (0, 1)),
+    is_current            INTEGER NOT NULL CHECK (is_current IN (0, 1)),
+    PRIMARY KEY (calculation_run_id, episode)
+);
+"""
+
 REPLAYS = """
 CREATE TABLE scenario_replays (
     calculation_run_id         TEXT NOT NULL,
@@ -456,6 +495,7 @@ MIGRATIONS: list[tuple[int, str, str]] = [
     (4, "macro context and vintages", MACRO),
     (6, "diversification and correlations", DIVERSIFICATION),
     (7, "scenario results", SCENARIO_RESULTS),
+    (8, "similar regimes", REGIMES),
     (10, "historical replays", REPLAYS),
     (11, "scenario assumptions and deltas", STRESS),
     (12, "allocation candidates", ALLOCATIONS),

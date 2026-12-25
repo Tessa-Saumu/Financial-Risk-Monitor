@@ -42,6 +42,11 @@
 | 2026-12-25 | #27 | Keep 35 days as the monthly gap limit, add 7 days for daily series, and list October 2025 as a known gap | A missing month must still be flagged; staleness limits are separate (85 and 100 days) |
 | 2026-12-25 | #27 | A missing month makes a component unknown | Filling it would invent an observation |
 | 2026-12-25 | #27 | Put the macro fingerprint and classifier version in the run parameters | A changed macro input makes a new run while the price fingerprint keeps its meaning |
+| 2026-12-25 | #28 | Match exactly first and allow one mismatch only when exact matches are too few | Keeps the closest comparison and states when it was loosened |
+| 2026-12-25 | #28 | Summarize per episode, with a drawdown reset at each start | Overlapping daily windows are not independent evidence |
+| 2026-12-25 | #28 | List the current episode but leave it out of the statistics | The present should not be compared with itself |
+| 2026-12-25 | #28 | Elevated risk means episode volatility above the full-replay volatility, divided by past episodes | One threshold per portfolio with a clear denominator |
+| 2026-12-25 | #28 | Need 3 known components, 5 past episodes and 126 intervals | Below that no median is shown |
 | 2026-12-25 | #29 | scenario_id is a hash of the definition; registered IDs are part of the run ID | a new or changed scenario never overwrites an earlier review |
 | 2026-12-25 | #29 | Store percentile bands and 20 sample paths, not every path | 300,000 rows per scenario would not add information to the report |
 | 2026-12-25 | #29 | Crypto-only portfolios use calendar-day path dates, others weekdays | matches the interval of the resampled returns |

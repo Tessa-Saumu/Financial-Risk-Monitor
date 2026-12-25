@@ -14,6 +14,7 @@ from models.portfolio.events import Signal, update_events
 from models.portfolio.macro import AVAILABILITY_BASIS, CLASSIFIER_VERSION
 from models.portfolio.panel import correlation
 from models.portfolio.policy import RULE_VERSION, evaluate, policy_values
+from models.portfolio.regimes import BASIS, RULE_VERSION as REGIME_RULE_VERSION
 from pipeline.context import ReviewContext
 from pipeline.scenarios import evaluate_scenarios
 
@@ -102,6 +103,17 @@ def macro_context(ctx: ReviewContext) -> Rows:
         for regime in ctx.macro.classify(ctx.as_of)]}
 
 
+def similar_regimes(ctx: ReviewContext) -> Rows:
+    summary = asdict(ctx.similar_regimes)
+    episodes = summary.pop("episodes")
+    return {
+        "regime_summaries": [{
+            **summary, "components": json.dumps(summary["components"]), "left_out": json.dumps(summary["left_out"]),
+            "basis": BASIS, "availability_basis": AVAILABILITY_BASIS, "classifier_version": CLASSIFIER_VERSION,
+            "rule_version": REGIME_RULE_VERSION}],
+        "regime_episodes": [{"episode": i, **row} for i, row in enumerate(episodes, 1)]}
+
+
 STAGES = [
     Stage("portfolio risk", portfolio_risk),
     Stage("asset risk", asset_risk),
@@ -110,4 +122,5 @@ STAGES = [
     Stage("policy and events", policy_and_events),
     Stage("scenarios", scenarios, required=False),
     Stage("macro context", macro_context, required=False),
+    Stage("similar regimes", similar_regimes, required=False),
 ]
