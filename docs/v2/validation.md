@@ -6,7 +6,7 @@ Recorded on 2026-12-25 on one Windows 11 laptop with Python 3.12.0, pandas 3.0.3
 
 | Evidence | Status |
 |---|---|
-| Offline tests on synthetic data | Passed, see below |
+| Offline tests on synthetic data | Related tests passed; full suite still to run on the final branch |
 | Calculations on a copy of the stored V1 database | Passed, see below |
 | Clean Python 3.12 environment from `requirements-lock.txt` | **Not run** |
 | GitHub Actions | **Not run.** Jobs do not start: the account is locked by a billing issue. |
@@ -17,7 +17,7 @@ V2 is not complete until the four open rows are done.
 
 ## Offline tests
 
-`python -m pytest tests -q`: FULLRESULT
+`python -m pytest tests -q` has **not completed on the final branch**. The last recorded full run on a merged branch was #25: 226 passed. Later branches ran full suites before merging, and only related tests after it. Run the full suite before merging.
 
 `tests/test_v2_acceptance.py` checks five portfolio types: single asset, equal weight, concentrated, mixed calendar and crypto only. `tests/test_v2_journey.py` checks the whole journey, three reviews with a breach and its resolution, a failed review and a locked database.
 
