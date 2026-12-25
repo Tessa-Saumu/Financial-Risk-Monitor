@@ -35,7 +35,7 @@ foreach ($table in $tables) {
     foreach ($column in $columns) {
         $c = $column[0]; $numeric = $column[1] -in 6, 8
         $dax = "EVALUATE ROW(""n"", COUNTROWS($name) + 0, ""m"", COUNTBLANK($name[$c]) + 0, ""s"", " + $(if ($numeric) { "SUM($name[$c]) + 0" } else { "0" }) + ")"
-        $sql = "SELECT COUNT(*), COUNT(*) - COUNT($c), " + $(if ($numeric) { "CAST(TOTAL($c) AS TEXT)" } else { "'0'" }) + " FROM $name"
+        $sql = "SELECT COUNT(*), COUNT(*) - COUNT(NULLIF($c, '')), " + $(if ($numeric) { "CAST(TOTAL($c) AS TEXT)" } else { "'0'" }) + " FROM $name"
         $a = @(Read-Rows $model $dax)[0]; $b = @(Read-Rows $sqlite $sql)[0]
         $left = [double]$a[2]; $right = [double]::Parse([string]$b[2], $invariant)
         $checked++
