@@ -45,10 +45,11 @@ Reviews for 2026-11-25, 2026-12-24 and 2026-12-25 completed for all three portfo
 
 Version 2.161 with the SQLite3 ODBC Driver, on the live data above.
 
-- The report opened and refreshed. `scripts/reconcile_desktop.ps1` compared 278 columns in 22 tables with SQLite: 0 differ.
+- The report opened and refreshed. `scripts/reconcile_desktop.ps1` compared 279 columns in 23 tables with SQLite: 0 differ.
 - Headline measures matched SQLite for all nine reviews.
+- Right-clicking an asset drills through to its own page, tested from the risk drivers and the weight chart.
 - Changing the bitcoin what-if from -0.5 to -1 in Desktop stored scenario `s-e50ad2cf1119`: volatility 27.75% to 18.17%, two of five limits restored. The command line returned the same ID and values.
-- A test copy covered three cases the live portfolios lack: an unknown policy check, a hedge and an invalid what-if. It also matched SQLite in all 278 columns.
+- A test copy covered three cases the live portfolios lack: an unknown policy check, a hedge and an invalid what-if. It also matched SQLite in every column.
 - The full checklist is in `docs/v2/dashboard.md`.
 
 Opening it in Desktop exposed faults that the offline tests had missed. All are fixed and have a test or script check, except the layout fixes, which were checked by eye:
