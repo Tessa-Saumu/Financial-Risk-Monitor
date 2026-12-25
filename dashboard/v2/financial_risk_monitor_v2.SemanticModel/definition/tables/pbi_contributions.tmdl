@@ -108,8 +108,9 @@ table pbi_contributions
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, ticker, status, role_label, driver_rank, is_top_driver, weight, marginal, component, percentage FROM pbi_contributions"),
-				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"ticker", type text}, {"status", type text}, {"role_label", type text}, {"driver_rank", Int64.Type}, {"is_top_driver", Int64.Type}, {"weight", type number}, {"marginal", type number}, {"component", type number}, {"percentage", type number}}, "en-US")
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(ticker AS TEXT), '') AS ticker, COALESCE(CAST(status AS TEXT), '') AS status, COALESCE(CAST(role_label AS TEXT), '') AS role_label, COALESCE(CAST(driver_rank AS TEXT), '') AS driver_rank, COALESCE(CAST(is_top_driver AS TEXT), '') AS is_top_driver, COALESCE(CAST(weight AS TEXT), '') AS weight, COALESCE(CAST(marginal AS TEXT), '') AS marginal, COALESCE(CAST(component AS TEXT), '') AS component, COALESCE(CAST(percentage AS TEXT), '') AS percentage FROM pbi_contributions"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"ticker", type text}, {"status", type text}, {"role_label", type text}, {"driver_rank", Int64.Type}, {"is_top_driver", Int64.Type}, {"weight", type number}, {"marginal", type number}, {"component", type number}, {"percentage", type number}}, "en-US")
 				in
 				    Typed
 

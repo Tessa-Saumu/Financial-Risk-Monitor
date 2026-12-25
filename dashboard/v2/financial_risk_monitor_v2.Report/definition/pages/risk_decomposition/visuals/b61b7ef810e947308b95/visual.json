@@ -6,7 +6,7 @@
     "y": 400,
     "z": 10000,
     "height": 190,
-    "width": 305,
+    "width": 270,
     "tabOrder": 10000
   },
   "visual": {
@@ -70,7 +70,34 @@
         ]
       }
     },
-    "objects": {},
+    "objects": {
+      "categoryAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "title": [
         {

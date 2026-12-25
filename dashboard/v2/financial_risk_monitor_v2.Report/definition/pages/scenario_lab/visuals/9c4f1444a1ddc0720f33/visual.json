@@ -28,7 +28,7 @@
               },
               "queryRef": "pbi_scenarios.Terminal Loss",
               "nativeQueryRef": "Terminal Loss",
-              "displayName": "Probability of ending below threshold"
+              "displayName": "Chance of ending below"
             }
           ]
         }
@@ -57,7 +57,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "16D"
+                  "Value": "11D"
                 }
               }
             }
@@ -82,7 +82,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Probability of ending below threshold'"
+                  "Value": "'Chance of ending below'"
                 }
               }
             },

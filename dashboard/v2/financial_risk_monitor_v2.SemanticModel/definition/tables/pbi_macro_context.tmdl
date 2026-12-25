@@ -28,12 +28,6 @@ table pbi_macro_context
 	measure 'Regime Value' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_macro_context) = 1, VAR v = SELECTEDVALUE(pbi_macro_context[value]) RETURN IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.00") & IF(SELECTEDVALUE(pbi_macro_context[unit]) = "percentage points", " pp"))), BLANK())
 		lineageTag: a3dbf866-18a8-5f92-b121-0262e404c685
 
-	measure 'Macro Summary' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(ISEMPTY(pbi_macro_context), "Unavailable", CONCATENATEX(pbi_macro_context, pbi_macro_context[component_label] & ": " & pbi_macro_context[state_label], ", ", pbi_macro_context[component_label])), "Select one review")
-		lineageTag: 74549e8f-e3aa-5bd8-bcc1-66f4f52c75ad
-
-	measure 'Macro Changes' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR d = SELECTEDVALUE(pbi_macro_context[previous_as_of]) RETURN IF(ISEMPTY(pbi_macro_context), "Unavailable", IF(ISBLANK(d), "No earlier review", IF(COUNTROWS(FILTER(pbi_macro_context, pbi_macro_context[change_label] = "Unchanged")) = COUNTROWS(pbi_macro_context), "No change", CONCATENATEX(FILTER(pbi_macro_context, pbi_macro_context[change_label] <> "Unchanged"), pbi_macro_context[component_label] & ": " & IF(pbi_macro_context[is_changed] = 1, pbi_macro_context[previous_state] & " to " & pbi_macro_context[state], pbi_macro_context[change_label]), ", ", pbi_macro_context[component_label])) & " (since " & FORMAT(d, "yyyy-mm-dd") & ")")), "Select one review")
-		lineageTag: 8e86fa97-bf25-5c65-88ce-11297b895b3f
-
 	column calculation_run_id
 		dataType: string
 		isHidden
@@ -179,8 +173,9 @@ table pbi_macro_context
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, component, component_label, state, state_label, unit, freshness, reason, basis_label, classifier_version, previous_state, change_label, is_changed, value, observation_date, available_date, previous_as_of FROM pbi_macro_context"),
-				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"component", type text}, {"component_label", type text}, {"state", type text}, {"state_label", type text}, {"unit", type text}, {"freshness", type text}, {"reason", type text}, {"basis_label", type text}, {"classifier_version", type text}, {"previous_state", type text}, {"change_label", type text}, {"is_changed", Int64.Type}, {"value", type number}, {"observation_date", type date}, {"available_date", type date}, {"previous_as_of", type date}}, "en-US")
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(component AS TEXT), '') AS component, COALESCE(CAST(component_label AS TEXT), '') AS component_label, COALESCE(CAST(state AS TEXT), '') AS state, COALESCE(CAST(state_label AS TEXT), '') AS state_label, COALESCE(CAST(unit AS TEXT), '') AS unit, COALESCE(CAST(freshness AS TEXT), '') AS freshness, COALESCE(CAST(reason AS TEXT), '') AS reason, COALESCE(CAST(basis_label AS TEXT), '') AS basis_label, COALESCE(CAST(classifier_version AS TEXT), '') AS classifier_version, COALESCE(CAST(previous_state AS TEXT), '') AS previous_state, COALESCE(CAST(change_label AS TEXT), '') AS change_label, COALESCE(CAST(is_changed AS TEXT), '') AS is_changed, COALESCE(CAST(value AS TEXT), '') AS value, COALESCE(CAST(observation_date AS TEXT), '') AS observation_date, COALESCE(CAST(available_date AS TEXT), '') AS available_date, COALESCE(CAST(previous_as_of AS TEXT), '') AS previous_as_of FROM pbi_macro_context"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"component", type text}, {"component_label", type text}, {"state", type text}, {"state_label", type text}, {"unit", type text}, {"freshness", type text}, {"reason", type text}, {"basis_label", type text}, {"classifier_version", type text}, {"previous_state", type text}, {"change_label", type text}, {"is_changed", Int64.Type}, {"value", type number}, {"observation_date", type date}, {"available_date", type date}, {"previous_as_of", type date}}, "en-US")
 				in
 				    Typed
 

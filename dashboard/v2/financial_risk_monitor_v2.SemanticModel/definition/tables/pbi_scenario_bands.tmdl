@@ -77,8 +77,9 @@ table pbi_scenario_bands
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, scenario_id, percentile, step, value, date FROM pbi_scenario_bands"),
-				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"scenario_id", type text}, {"percentile", Int64.Type}, {"step", Int64.Type}, {"value", type number}, {"date", type date}}, "en-US")
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(scenario_id AS TEXT), '') AS scenario_id, COALESCE(CAST(percentile AS TEXT), '') AS percentile, COALESCE(CAST(step AS TEXT), '') AS step, COALESCE(CAST(value AS TEXT), '') AS value, COALESCE(CAST(date AS TEXT), '') AS date FROM pbi_scenario_bands"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"scenario_id", type text}, {"percentile", Int64.Type}, {"step", Int64.Type}, {"value", type number}, {"date", type date}}, "en-US")
 				in
 				    Typed
 

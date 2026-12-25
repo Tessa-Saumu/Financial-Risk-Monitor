@@ -60,8 +60,9 @@ table pbi_scenario_contributions
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, scenario_id, ticker, status, current_share, scenario_share FROM pbi_scenario_contributions"),
-				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"scenario_id", type text}, {"ticker", type text}, {"status", type text}, {"current_share", type number}, {"scenario_share", type number}}, "en-US")
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(scenario_id AS TEXT), '') AS scenario_id, COALESCE(CAST(ticker AS TEXT), '') AS ticker, COALESCE(CAST(status AS TEXT), '') AS status, COALESCE(CAST(current_share AS TEXT), '') AS current_share, COALESCE(CAST(scenario_share AS TEXT), '') AS scenario_share FROM pbi_scenario_contributions"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"scenario_id", type text}, {"ticker", type text}, {"status", type text}, {"current_share", type number}, {"scenario_share", type number}}, "en-US")
 				in
 				    Typed
 

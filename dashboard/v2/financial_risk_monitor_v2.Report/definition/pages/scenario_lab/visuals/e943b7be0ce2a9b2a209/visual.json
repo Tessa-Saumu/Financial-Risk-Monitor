@@ -3,9 +3,9 @@
   "name": "e943b7be0ce2a9b2a209",
   "position": {
     "x": 16,
-    "y": 144,
+    "y": 148,
     "z": 5000,
-    "height": 76,
+    "height": 72,
     "width": 203,
     "tabOrder": 5000
   },
@@ -28,7 +28,7 @@
               },
               "queryRef": "pbi_scenarios.Compare Volatility",
               "nativeQueryRef": "Compare Volatility",
-              "displayName": "Volatility: current / scenario"
+              "displayName": "Volatility: now / scenario"
             }
           ]
         }
@@ -57,7 +57,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "16D"
+                  "Value": "11D"
                 }
               }
             }
@@ -82,7 +82,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Volatility: current / scenario'"
+                  "Value": "'Volatility: now / scenario'"
                 }
               }
             },

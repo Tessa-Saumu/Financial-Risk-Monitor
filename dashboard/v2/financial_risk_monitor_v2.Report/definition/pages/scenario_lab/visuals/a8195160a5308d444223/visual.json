@@ -3,9 +3,9 @@
   "name": "a8195160a5308d444223",
   "position": {
     "x": 225,
-    "y": 144,
+    "y": 148,
     "z": 6000,
-    "height": 76,
+    "height": 72,
     "width": 203,
     "tabOrder": 6000
   },
@@ -28,7 +28,7 @@
               },
               "queryRef": "pbi_scenarios.Compare VaR",
               "nativeQueryRef": "Compare VaR",
-              "displayName": "VaR: current / scenario"
+              "displayName": "VaR: now / scenario"
             }
           ]
         }
@@ -57,7 +57,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "16D"
+                  "Value": "11D"
                 }
               }
             }
@@ -82,7 +82,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'VaR: current / scenario'"
+                  "Value": "'VaR: now / scenario'"
                 }
               }
             },

@@ -3,7 +3,7 @@
   "name": "1e4ec18703dcc697b46d",
   "position": {
     "x": 16,
-    "y": 390,
+    "y": 400,
     "z": 14000,
     "height": 200,
     "width": 620,
@@ -149,6 +149,32 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }

@@ -3,9 +3,9 @@
   "name": "07e56e23572c259982ad",
   "position": {
     "x": 643,
-    "y": 144,
+    "y": 148,
     "z": 8000,
-    "height": 76,
+    "height": 72,
     "width": 203,
     "tabOrder": 8000
   },
@@ -28,7 +28,7 @@
               },
               "queryRef": "pbi_scenarios.Compare Drawdown",
               "nativeQueryRef": "Compare Drawdown",
-              "displayName": "Drawdown: current / scenario"
+              "displayName": "Drawdown: now / scenario"
             }
           ]
         }
@@ -57,7 +57,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "16D"
+                  "Value": "11D"
                 }
               }
             }
@@ -82,7 +82,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Drawdown: current / scenario'"
+                  "Value": "'Drawdown: now / scenario'"
                 }
               }
             },
