@@ -188,3 +188,27 @@ Jupyter notebooks used during development. Not part of the automated pipeline.
 | `README.md` | Project overview, quickstart, architecture diagram, data refresh workflow, and dashboard screenshots |
 | `STRUCTURE.md` | This file — reference guide for every folder and file in the repository |
 | `Project Description.md` | Full problem statement, objectives, deliverables, technical constraints, and out-of-scope items |
+
+---
+
+## V2 additions
+
+| Path | Purpose |
+|---|---|
+| `portfolios/` | Portfolio files. Only `sample_*.json` is committed. |
+| `models/portfolio/` | Pure calculations: definition, panel, risk, policy, changes, events, attribution, diversification, macro, regimes, scenarios, replay, stress, allocation, heuristic, outlook |
+| `pipeline/` | Review inputs, stages, scenario registry, allocation evaluation, publication |
+| `database/` | Connections, migrations, queries and report views. The `.db` file stays ignored. |
+| `dashboard/v2/` | Generated Power BI project. Change `dashboard/model.py` or `dashboard/pages/`, then run `python -m dashboard.build_report`. |
+| `docs/v2/` | Contracts, methodology, decision log, validation |
+
+| Command | Purpose |
+|---|---|
+| `scripts.validate_portfolio` | Check a portfolio file |
+| `scripts.migrate_db` | Upgrade the database and import portfolios |
+| `scripts.run_portfolio_review` | Run reviews, optionally with ingestion and what-ifs |
+| `scripts.review_status` | Show the outstanding step |
+| `scripts.evaluate_allocation` | Test a proposed allocation |
+| `scripts.find_allocation` | Search for an allocation within policy |
+| `scripts.evaluate_risk_outlook` | Repeat the outlook evaluation |
+| `scripts.reconcile_dashboard` | Export values to compare with Power BI |

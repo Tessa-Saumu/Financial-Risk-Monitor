@@ -2,7 +2,33 @@
 
 I built a batch pipeline that collects price data, calculates portfolio risk and prepares forecasts for a four-page Power BI report.
 
-## The problem
+## V2: portfolio risk review (in development)
+
+V2 answers one question: **is my portfolio taking more risk than I intended, why, and what would bring it back?** It is not released yet. The Power BI report has not been opened in Desktop and live ingestion has not been rerun; see [validation](docs/v2/validation.md).
+
+```bash
+python -m scripts.migrate_db --import portfolios/sample_diversified.json portfolios/sample_concentrated.json
+python -m scripts.run_portfolio_review            # add --ingest to download data first
+python -m scripts.find_allocation --portfolio sample_concentrated --allow TLT GLD SPY --max-turnover 0.7 --step 0.05
+python -m scripts.review_status
+```
+
+`migrate_db` keeps all V1 tables and backs up an existing database first. Prices must already be stored, or use `--ingest` with a FRED key.
+
+| Step | What V2 does | Guide |
+|---|---|---|
+| Define | Holdings and limits in a validated file | [Portfolio files](portfolios/README.md) |
+| Monitor | Volatility, VaR, CVaR, drawdown and a stable score | [Calculation contracts](docs/v2/calculation_contracts.md) |
+| Detect | Limit checks, 7 and 30-day changes, lasting events | [Calculation contracts](docs/v2/calculation_contracts.md) |
+| Explain | Risk drivers, diversification, macro context | [Macro methodology](docs/v2/macro_methodology.md) |
+| Test | Five stress scenarios and what-if allocations | [Scenario methodology](docs/v2/scenario_methodology.md) |
+| Verify | Every limit rechecked for each what-if | [Allocation input](docs/v2/allocation_input.md) |
+
+The V2 report is a text-based Power BI project in `dashboard/v2/` ([setup](docs/v2/dashboard.md)). The V1 `.pbix` is unchanged.
+
+**Limits of V2:** USD, long-only, 11 assets. Results use past data under fixed weights, not real account performance. Macro context uses revised data with assumed release dates. Only TLT has a modelled rate sensitivity. No forward risk forecast is shown, because the tested model [missed its criteria](docs/v2/risk_outlook_evaluation.md). What-if results are not investment advice.
+
+## V1: the problem
 
 Price history, risk calculations and forecasts were scattered across separate sources. I wanted one repeatable reporting path, with checks for failed downloads and incorrect calculations.
 

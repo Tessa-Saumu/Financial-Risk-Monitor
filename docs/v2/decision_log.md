@@ -90,3 +90,4 @@
 | 2026-12-25 | #38 | A failed what-if gives exit code 1 but does not affect the review | The review is already complete and valid |
 | 2026-12-25 | #38 | Full-run target: under 30 seconds per portfolio on the documented laptop | Measured at about 8 seconds; leaves room for slower machines |
 | 2026-12-25 | #39 | Keep offline, stored-data, live and Desktop evidence in separate rows | One passing tier must not suggest the others passed |
+| 2026-12-25 | #40 | Do not create the `v2.0.0` tag or release | The issue requires merged PRs and completed Desktop and live checks first |

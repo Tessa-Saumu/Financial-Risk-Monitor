@@ -42,3 +42,16 @@ View `latest_reviews` gives the latest complete run per portfolio.
 ### Upgrade and recovery
 
 `migrate_db` first copies an existing database to `<name>.pre-v2.db.bak`. To go back, close all programs using the database and rename that copy to `financial_risk.db`.
+
+### Tables added by later migrations
+
+| Table | Content |
+|---|---|
+| policy_checks, risk_changes | Limit results; 7 and 30-day changes |
+| diversification, correlations | Diversification measures and matrices |
+| macro_vintages | FRED retrieval metadata |
+| regime_summaries, regime_episodes | Behaviour in similar regimes |
+| risk_outlook | Validated outlook or the unavailable state |
+| simulation_summaries, scenario_* | Path statistics, weights, checks, drivers, bands, paths, replays and assumptions per scenario |
+| allocations, allocation_weights, allocation_searches | What-if results and searches |
+| pbi_* (views) | Read-only sources for the V2 report |
