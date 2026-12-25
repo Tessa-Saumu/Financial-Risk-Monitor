@@ -14,6 +14,7 @@ from models.portfolio.panel import PanelRules, build_panel
 from models.portfolio.policy import RULE_VERSION
 from models.portfolio.risk import CALIBRATION_VERSION
 from pipeline.context import ReviewContext, ReviewSettings
+from pipeline.scenarios import scenario_ids
 from pipeline.stages import STAGES, Stage
 
 CALCULATION_VERSION = "2.0.0"
@@ -76,7 +77,7 @@ def run_review(conn: sqlite3.Connection, portfolio_id: str, as_of: str, seed: in
         "calculation_version": CALCULATION_VERSION, "source_fingerprint": None,
         "window_start": None, "window_end": None,
         "parameters": {**asdict(settings), **asdict(rules), "score_calibration": CALIBRATION_VERSION,
-                       "policy_rules": RULE_VERSION, "macro_rules": CLASSIFIER_VERSION,
+                       "policy_rules": RULE_VERSION, "scenarios": scenario_ids(settings), "macro_rules": CLASSIFIER_VERSION,
                        "macro_fingerprint": _fingerprint(macro_rows)},
         "seed": seed, "confidence": portfolio.policy.confidence, "horizon_days": portfolio.policy.horizon_days,
         "started_at": queries.utc_now(), "diagnostics": {"stages": stage_log},

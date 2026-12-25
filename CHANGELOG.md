@@ -59,3 +59,8 @@
 - Added descriptive macro regimes (rate direction, yield curve, inflation trend, volatility) with assumed publication lags, stored per review in `macro_context`.
 - Added DGS2 to the FRED series, and `macro_vintages` for retrieval time and FRED real-time dates.
 - Macro gap checks now depend on series frequency and known source gaps.
+
+### #29 Reproducible scenario contract and shared simulation engine
+
+- Added the scenario contract, one shared evaluator and a `scenarios` review stage that replaces the `simulation` stage.
+- Added migration 7: scenario weights, policy checks, contributions, percentile bands and sample paths.

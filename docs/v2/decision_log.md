@@ -42,3 +42,7 @@
 | 2026-12-25 | #27 | Keep 35 days as the monthly gap limit, add 7 days for daily series, and list October 2025 as a known gap | A missing month must still be flagged; staleness limits are separate (85 and 100 days) |
 | 2026-12-25 | #27 | A missing month makes a component unknown | Filling it would invent an observation |
 | 2026-12-25 | #27 | Put the macro fingerprint and classifier version in the run parameters | A changed macro input makes a new run while the price fingerprint keeps its meaning |
+| 2026-12-25 | #29 | scenario_id is a hash of the definition; registered IDs are part of the run ID | a new or changed scenario never overwrites an earlier review |
+| 2026-12-25 | #29 | Store percentile bands and 20 sample paths, not every path | 300,000 rows per scenario would not add information to the report |
+| 2026-12-25 | #29 | Crypto-only portfolios use calendar-day path dates, others weekdays | matches the interval of the resampled returns |
+| 2026-12-25 | #29 | An unavailable scenario is stored with a reason and no metrics | one missing input must not hide the other scenarios |

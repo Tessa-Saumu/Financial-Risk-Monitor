@@ -213,6 +213,64 @@ CREATE TABLE risk_changes (
 );
 """
 
+SCENARIO_RESULTS = """
+ALTER TABLE scenarios ADD COLUMN effective_bets REAL;
+CREATE TABLE scenario_weights (
+    calculation_run_id  TEXT NOT NULL,
+    scenario_id         TEXT NOT NULL,
+    ticker              TEXT NOT NULL,
+    weight              REAL NOT NULL,
+    PRIMARY KEY (calculation_run_id, scenario_id, ticker),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
+);
+CREATE TABLE scenario_policy_checks (
+    calculation_run_id  TEXT NOT NULL,
+    scenario_id         TEXT NOT NULL,
+    limit_name          TEXT NOT NULL,
+    metric              TEXT NOT NULL,
+    current_value       REAL,
+    policy_limit        REAL NOT NULL,
+    distance_to_limit   REAL,
+    status              TEXT NOT NULL CHECK (status IN ('within', 'breach', 'unknown')),
+    severity            TEXT NOT NULL,
+    rule_version        TEXT NOT NULL,
+    PRIMARY KEY (calculation_run_id, scenario_id, limit_name),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
+);
+CREATE TABLE scenario_contributions (
+    calculation_run_id  TEXT NOT NULL,
+    scenario_id         TEXT NOT NULL,
+    ticker              TEXT NOT NULL,
+    weight              REAL NOT NULL,
+    marginal            REAL,
+    component           REAL,
+    percentage          REAL,
+    status              TEXT NOT NULL CHECK (status IN ('ok', 'undefined')),
+    PRIMARY KEY (calculation_run_id, scenario_id, ticker),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
+);
+CREATE TABLE scenario_bands (
+    calculation_run_id  TEXT NOT NULL,
+    scenario_id         TEXT NOT NULL,
+    percentile          INTEGER NOT NULL,
+    step                INTEGER NOT NULL,
+    date                TEXT NOT NULL,
+    value               REAL NOT NULL,
+    PRIMARY KEY (calculation_run_id, scenario_id, percentile, step),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
+);
+CREATE TABLE scenario_paths (
+    calculation_run_id  TEXT NOT NULL,
+    scenario_id         TEXT NOT NULL,
+    path_id             INTEGER NOT NULL,
+    step                INTEGER NOT NULL,
+    date                TEXT NOT NULL,
+    value               REAL NOT NULL,
+    PRIMARY KEY (calculation_run_id, scenario_id, path_id, step),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
+);
+"""
+
 MACRO = MACRO_VINTAGES_SQL + """
 ALTER TABLE macro_context ADD COLUMN frequency TEXT;
 ALTER TABLE macro_context ADD COLUMN freshness TEXT CHECK (freshness IN ('fresh', 'stale', 'missing'));
@@ -258,6 +316,7 @@ MIGRATIONS: list[tuple[int, str, str]] = [
     (3, "policy checks, changes and event lifecycle", POLICY_EVENTS),
     (4, "macro context and vintages", MACRO),
     (6, "diversification and correlations", DIVERSIFICATION),
+    (7, "scenario results", SCENARIO_RESULTS),
 ]
 
 
