@@ -84,5 +84,5 @@ Sources, read on 2026-12-25: [Run Python scripts in Desktop](https://learn.micro
 - [x] The project opens, and the gear icon opens the input grid.
 - [x] The script runs with the chosen Python after one approval prompt. No privacy prompt appeared in this setup.
 - [x] A changed weight gives a new scenario ID that matches the command line, and is stored once.
-- [ ] Invalid weights show NOT EVALUATED in Desktop. Covered by automated tests only.
+- [x] An invalid request shows NOT EVALUATED with the reason in the loaded model, and stores nothing.
 - [ ] A screen recording. Screenshots were saved instead.
