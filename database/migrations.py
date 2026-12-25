@@ -372,6 +372,79 @@ CREATE TABLE allocation_searches (
     searched_at         TEXT NOT NULL,
     PRIMARY KEY (calculation_run_id, search_id),
     FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES allocations
+"""
+
+STRESS = """
+CREATE TABLE scenario_assumptions (
+    calculation_run_id  TEXT NOT NULL,
+    scenario_id         TEXT NOT NULL,
+    one_off_return      REAL NOT NULL,
+    expected_direction  TEXT,
+    assumptions         TEXT NOT NULL,
+    PRIMARY KEY (calculation_run_id, scenario_id),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
+);
+CREATE VIEW scenario_deltas AS
+SELECT s.calculation_run_id, s.scenario_id, s.scenario_name, s.status, s.reason,
+       a.expected_direction, a.one_off_return,
+       s.portfolio_volatility - b.portfolio_volatility AS volatility_delta,
+       s.portfolio_var - b.portfolio_var AS var_delta,
+       s.portfolio_cvar - b.portfolio_cvar AS cvar_delta,
+       s.portfolio_drawdown - b.portfolio_drawdown AS drawdown_delta,
+       s.risk_score - b.risk_score AS risk_score_delta,
+       s.effective_bets - b.effective_bets AS effective_bets_delta,
+       m.terminal_var_95 - n.terminal_var_95 AS terminal_var_delta,
+       m.terminal_cvar_95 - n.terminal_cvar_95 AS terminal_cvar_delta,
+       m.terminal_loss_probability - n.terminal_loss_probability AS terminal_loss_probability_delta,
+       m.path_drawdown_probability - n.path_drawdown_probability AS path_drawdown_probability_delta
+FROM scenarios s
+JOIN scenarios b ON b.calculation_run_id = s.calculation_run_id AND b.scenario_type = 'baseline'
+LEFT JOIN scenario_assumptions a ON a.calculation_run_id = s.calculation_run_id AND a.scenario_id = s.scenario_id
+LEFT JOIN simulation_summaries m ON m.calculation_run_id = s.calculation_run_id AND m.scenario_id = s.scenario_id
+LEFT JOIN simulation_summaries n ON n.calculation_run_id = b.calculation_run_id AND n.scenario_id = b.scenario_id
+WHERE s.scenario_type NOT IN ('baseline', 'historical_replay');
+"""
+
+REPLAYS = """
+CREATE TABLE scenario_replays (
+    calculation_run_id         TEXT NOT NULL,
+    scenario_id                TEXT NOT NULL,
+    basis                      TEXT NOT NULL,
+    price_start                TEXT NOT NULL,
+    first_return_date          TEXT NOT NULL,
+    price_end                  TEXT NOT NULL,
+    return_count               INTEGER NOT NULL,
+    cumulative_return          REAL NOT NULL,
+    max_drawdown               REAL NOT NULL,
+    metrics_status             TEXT NOT NULL CHECK (metrics_status IN ('ok', 'insufficient_data')),
+    metrics_reason             TEXT,
+    comparability              TEXT NOT NULL,
+    matched_first_return       TEXT,
+    matched_end                TEXT,
+    matched_cumulative_return  REAL,
+    matched_max_drawdown       REAL,
+    PRIMARY KEY (calculation_run_id, scenario_id),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
+);
+CREATE TABLE scenario_replay_path (
+    calculation_run_id  TEXT NOT NULL,
+    scenario_id         TEXT NOT NULL,
+    step                INTEGER NOT NULL,
+    date                TEXT NOT NULL,
+    value               REAL NOT NULL,
+    drawdown            REAL NOT NULL,
+    PRIMARY KEY (calculation_run_id, scenario_id, step),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
+);
+CREATE TABLE scenario_replay_assets (
+    calculation_run_id   TEXT NOT NULL,
+    scenario_id          TEXT NOT NULL,
+    ticker               TEXT NOT NULL,
+    weight               REAL NOT NULL,
+    cumulative_return    REAL NOT NULL,
+    return_contribution  REAL NOT NULL,
+    PRIMARY KEY (calculation_run_id, scenario_id, ticker),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
 );
 """
 
@@ -382,6 +455,8 @@ MIGRATIONS: list[tuple[int, str, str]] = [
     (4, "macro context and vintages", MACRO),
     (6, "diversification and correlations", DIVERSIFICATION),
     (7, "scenario results", SCENARIO_RESULTS),
+    (10, "historical replays", REPLAYS),
+    (11, "scenario assumptions and deltas", STRESS),
     (12, "allocation candidates", ALLOCATIONS),
     (15, "allocation searches", ALLOCATION_SEARCHES),
 ]

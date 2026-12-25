@@ -86,3 +86,63 @@ The candidate uses the review's own prices, window, seed, limits and score calib
 | `insufficient_data` | A policy limit could not be checked |
 
 It is a heuristic, so a lower-turnover candidate may exist. The result is hypothetical, meets limits on past data only, and is not a recommendation.
+| `2x volatility` | `synthetic` | Centred returns are doubled |
+| `correlation crisis` | `synthetic` | Correlations move halfway to 1 |
+| `parallel rate shock` | `synthetic` | Yields rise 100 basis points once |
+| `COVID-19 crash replay` | `historical_replay` | Actual returns of the COVID-19 crash window |
+| `2022 rate-shock replay` | `historical_replay` | Actual returns of the 2022 rate-shock window |
+
+## Synthetic stress
+
+These are assumptions, not forecasts, and have no probability. `scenario_assumptions` stores the inputs, expected direction and one-off return. The `scenario_deltas` view gives each scenario minus the baseline of the same run.
+
+### 2x volatility
+
+`r* = mean + 2 (r - mean)` for each asset. The mean stays the same, volatility doubles and covariance is four times larger. If a transformed return is -100% or less, the scenario is unavailable. Returns are not clipped.
+
+### Correlation crisis
+
+The target is `(1 - k) C + k ones`, with `k = 0.5` and a range of 0 to 1. Both parts are positive semidefinite with a unit diagonal, so the target is too. Standardized returns are multiplied by `C^(-1/2) target^(1/2)`, then each mean and volatility is restored.
+
+Eigenvalues below 1e-10 of the largest are treated as zero, and no ridge is added. The achieved correlation is checked to 1e-6. Some singular samples, such as two assets with correlation -1, cannot reach the target and are unavailable. Constant assets have no correlation and do not change. With fewer than two varying assets, nothing changes.
+
+### Parallel rate shock
+
+`price return = -duration * dy + 0.5 * convexity * dy^2`, where 1 basis point is 0.0001. The allowed range is -300 to +300 basis points.
+
+| Holding | Duration | Convexity | As of | Source |
+|---|---|---|---|---|
+| TLT | 14.81 | 310 (shown as 3.10) | 2026-12-23 | [iShares](https://www.ishares.com/us/products/239454/ishares-20-year-treasury-bond-etf) |
+
+The page does not state the factor of 100 for convexity. It is our reading of the usual convention. These values are later than reviews dated before 2026-12-23. The stored assumptions flag this, and such a review is not a point-in-time result.
+
+Only TLT is modelled. Equities, gold and crypto get no rate sensitivity and are listed as `not_modelled`. This does not mean their real rate risk is zero. A portfolio without TLT has a modelled impact of zero.
+
+The loss happens once, in the first simulated interval. Terminal and path statistics, bands and paths include it. Daily volatility, VaR, CVaR, historical drawdown, score and policy checks equal the baseline because they do not estimate a one-off shock. Do not read them as proof that the shock has no risk.
+
+### Distribution limits
+
+- Doubling keeps the shape of the sample. It does not add new kinds of extreme events.
+- The correlation change is linear. It keeps means and volatilities, but mixes returns between assets, so each asset's skew and tails can change.
+- Correlation is the same in calm and stressed days. Tail dependence is not modelled separately.
+- Duration and convexity are a local approximation. Curve twists, spreads and later income are not modelled.
+
+## Historical replays
+
+A replay applies the selected weights to the returns that the assets really had on the same days. It is hypothetical: the user did not necessarily hold this allocation then.
+
+| Window (version 1) | Start price | First return | End price | Listed sessions | Returns | Reason |
+|---|---|---|---|---|---|---|
+| COVID-19 crash | 2020-02-19 | 2020-02-20 | 2020-03-23 | 24 | 23 | S&P 500 closing peak to closing trough |
+| 2022 rate shock | 2022-01-03 | 2022-01-04 | 2022-10-12 | 196 | 195 | S&P 500 closing peak to closing trough while the Federal Reserve raised rates |
+
+- **Endpoints:** both price dates are included. The first return runs from the start close to the next close. The move into the start date is excluded.
+- **Selection:** the windows run from peak to trough, so they were chosen after the event and show a severe period on purpose.
+- **Calendar:** listed-market days. Weekend crypto moves compound into the next listed day. A crypto-only portfolio uses every calendar day, which gives 33 and 282 returns.
+- **Rebalancing:** weights are reset every interval, as in the baseline.
+- **Coverage:** every holding needs a price on every date of the window, and the number of listed sessions must match the table. Otherwise the replay is `unavailable` and the reason names the tickers and dates. A window is never shortened and no ticker is replaced.
+- **Path:** `scenario_replay_path` holds the one actual path. Nothing is resampled, so a replay has no bands, sample paths or simulation summary.
+- **Short windows:** cumulative return and maximum drawdown are always calculated. Volatility, VaR, CVaR, score, risk contributions and effective bets need the review's minimum number of returns (126 by default). Below it they are NULL, `metrics_reason` says why, and the policy checks that need them are `unknown`. The drawdown and single-name checks still run.
+- **Assets:** `scenario_replay_assets` holds each asset's return and its contribution. A contribution is the sum of weight x return x portfolio value before the interval. Contributions add up to the cumulative return.
+- **Horizons:** cumulative return and drawdown cover `return_count` intervals. VaR and CVaR cover 1 interval.
+- **Comparison:** do not subtract the 252-day baseline from a replay. `comparability` is `matched_length_only`. The `matched_` columns give the return and drawdown of the same weights over the latest window with the same number of returns.

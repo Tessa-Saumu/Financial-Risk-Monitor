@@ -53,3 +53,13 @@
 | 2026-12-25 | #33 | Use a deterministic beam search ordered by turnover | Simple to explain, needs no optimizer or random seed, and tries small changes first |
 | 2026-12-25 | #33 | Check every candidate again through the normal evaluator before storing it | The search cannot mark its own result as compliant |
 | 2026-12-25 | #33 | Default step 1 point, turnover 30%, 2,000 evaluations | Runs in seconds; each can be changed on the command line |
+| 2026-12-25 | #31 | The rate shock is applied once, in the first simulated interval; daily metrics and score stay equal to the baseline | a one-off loss is not evidence about daily volatility |
+| 2026-12-25 | #31 | 2x volatility is unavailable if a return reaches -100% | clipping would break the exact 2x and 4x relation |
+| 2026-12-25 | #31 | Singular correlation uses a pseudo-inverse and checks the achieved result, with no ridge | a target that cannot be reached is reported, not approximated |
+| 2026-12-25 | #31 | Only TLT has rate sensitivity | no sourced value exists for equities, gold or crypto |
+| 2026-12-25 | #31 | TLT convexity 3.10 is stored as 310 | usual display convention, not confirmed on the iShares page |
+| 2026-12-25 | #30 | Both replay windows run from the S&P 500 closing peak to its closing trough, with both price dates included | Exact, reproducible dates; the choice after the event is documented |
+| 2026-12-25 | #30 | A replay is one actual path and is never resampled | Bootstrapping would lose the real order of the joint returns |
+| 2026-12-25 | #30 | Short replays keep return and drawdown, and leave volatility, VaR, CVaR, score, contributions and effective bets NULL with a reason | 23 returns are below the 126 minimum |
+| 2026-12-25 | #30 | A replay is unavailable if any holding lacks a price in the window or the session count is wrong | A window must never be shortened silently |
+| 2026-12-25 | #30 | Replays are compared only with the same weights over the latest window of equal length | The 252-day baseline has a different horizon |
