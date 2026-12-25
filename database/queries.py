@@ -254,3 +254,19 @@ def save_search(conn: sqlite3.Connection, row: dict) -> None:
                              (row["calculation_run_id"], row["search_id"])).fetchone()
         if not known:
             insert_rows(conn, "allocation_searches", [row])
+
+
+def refresh_status(conn: sqlite3.Connection) -> list[dict]:
+    """Per active portfolio: newest price, last complete review, and any failure after it."""
+    return _records(conn, """
+        SELECT p.portfolio_id, (SELECT MAX(date) FROM raw_prices) AS latest_price,
+               l.calculation_run_id, l.as_of_date, l.finished_at, f.as_of_date AS failed_as_of,
+               json_extract(f.diagnostics, '$.error') AS failure
+        FROM portfolios p
+        LEFT JOIN latest_reviews l USING (portfolio_id)
+        LEFT JOIN calculation_runs f ON f.rowid = (
+            SELECT rowid FROM calculation_runs r
+            WHERE r.portfolio_id = p.portfolio_id AND r.status = 'failed'
+              AND r.finished_at > COALESCE(l.finished_at, '')
+            ORDER BY r.finished_at DESC LIMIT 1)
+        WHERE p.active = 1 ORDER BY p.portfolio_id""", ())
