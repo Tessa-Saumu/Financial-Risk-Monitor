@@ -33,6 +33,9 @@ def db(tmp_path_factory):
             for pid in ("calm", "risky"):
                 assert run_review(conn, pid, "2024-12-31", seed=seed, settings=FAST).status == "complete"
         run_review(conn, "calm", "2024-11-29", settings=FAST)
+        # Make one stored check unknown, so the report's three states can be tested.
+        conn.execute("UPDATE policy_checks SET status = 'unknown', severity = 'unknown', current_value = NULL, "
+                     "distance_to_limit = NULL WHERE limit_name = 'min_effective_bets'")
     return path
 
 

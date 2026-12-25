@@ -32,3 +32,13 @@
 | 2026-12-25 | #22 | Changes use constant weights; the effect of a holdings edit is stored separately in run diagnostics | Separates market moves from user edits |
 | 2026-12-25 | #22 | Attention thresholds for a rise: volatility 3 points, CVaR 0.5 points, drawdown 5 points, score 0.10 | Starting values, set in one table in `changes.py` |
 | 2026-12-25 | #22 | A resolved event stays in later reviews and becomes `reopened` if the breach returns | Keeps one identity and first date per breach |
+| 2026-12-25 | #24 | Negative contributions are kept and rank last | A hedge must stay visible as a risk reducer |
+| 2026-12-25 | #24 | Volatility at or below 1e-10 counts as zero; components are 0 and percentages undefined | Avoids dividing rounding noise |
+| 2026-12-25 | #25 | Effective bets is the squared diversification ratio | Simple, documented proxy that equals the asset count for equal-risk uncorrelated assets |
+| 2026-12-25 | #25 | Correlation concentration is the weight-product average of pairwise correlations | One explicit formula and denominator |
+| 2026-12-25 | #25 | Events compare two separate 63-interval windows; thresholds are +0.30 correlation and -0.10 benefit | Sampling noise on one pair is about 0.18, so smaller thresholds would raise false events |
+| 2026-12-25 | #23 | V2 report is a text-based Power BI Project next to the unchanged V1 .pbix | the .pbix is binary and cannot be reviewed or merged in Git |
+| 2026-12-25 | #23 | Pages, measures and tables are Python specs and the output is committed | later issues add a page as one module and tests catch drift |
+| 2026-12-25 | #23 | Fact views join pbi_reviews by calculation_run_id only, single direction | one selected review cannot show another portfolio's rows |
+| 2026-12-25 | #23 | Measures return stored values for exactly one review and never aggregate | ratios, scores and limits must not be summed |
+| 2026-12-25 | #23 | Reviews older than 7 days are marked STALE in the report | a quiet dashboard must not look current |
