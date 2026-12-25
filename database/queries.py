@@ -26,7 +26,11 @@ def insert_rows(conn: sqlite3.Connection, table: str, rows: list[Mapping]) -> No
 
 
 def save_portfolio(conn: sqlite3.Connection, portfolio: Portfolio) -> None:
-    """Import a portfolio. Existing holdings and policy versions are left unchanged."""
+    """Import a portfolio. The content of existing versions never changes.
+
+    Importing a version again makes it the latest import, so going back to
+    earlier weights or limits with the same date takes effect.
+    """
     now, pid = utc_now(), portfolio.portfolio_id
     holdings, policy = portfolio.holdings, portfolio.policy
     with transaction(conn):
@@ -40,8 +44,12 @@ def save_portfolio(conn: sqlite3.Connection, portfolio: Portfolio) -> None:
             insert_rows(conn, "holdings", [
                 {"portfolio_id": pid, "holdings_version": holdings.version, "ticker": t, "weight": w}
                 for t, w in holdings.weights.items()])
+        else:
+            conn.execute("UPDATE holdings_versions SET imported_at = ? WHERE portfolio_id = ? AND holdings_version = ?",
+                         (now, pid, holdings.version))
         conn.execute(
-            "INSERT OR IGNORE INTO risk_policy VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO risk_policy VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT (portfolio_id, policy_version) DO UPDATE SET imported_at = excluded.imported_at",
             (pid, policy.version, policy.effective_date, *(policy.limits.get(name) for name in LIMIT_RULES),
              policy.confidence, policy.horizon_days, now))
 
@@ -124,6 +132,17 @@ def _run_row(run: dict, status: str) -> dict:
 def run_is_complete(conn: sqlite3.Connection, run_id: str) -> bool:
     return conn.execute("SELECT 1 FROM calculation_runs WHERE calculation_run_id = ? AND status = 'complete'",
                         (run_id,)).fetchone() is not None
+
+
+def make_current(conn: sqlite3.Connection, run_id: str) -> None:
+    """Make a complete run the latest for its portfolio and date if a newer run, complete or failed, replaced it."""
+    with transaction(conn):
+        conn.execute("""
+            UPDATE calculation_runs SET finished_at = ? WHERE calculation_run_id = ? AND EXISTS (
+                SELECT 1 FROM calculation_runs n
+                WHERE n.portfolio_id = calculation_runs.portfolio_id AND n.as_of_date = calculation_runs.as_of_date
+                  AND n.calculation_run_id <> calculation_runs.calculation_run_id
+                  AND n.finished_at >= calculation_runs.finished_at)""", (utc_now(), run_id))
 
 
 def previous_review(conn: sqlite3.Connection, portfolio_id: str, as_of: str) -> PreviousReview | None:
@@ -257,7 +276,7 @@ def save_search(conn: sqlite3.Connection, row: dict) -> None:
 
 
 def refresh_status(conn: sqlite3.Connection) -> list[dict]:
-    """Per active portfolio: newest price, last complete review, and any failure after it."""
+    """Per active portfolio: newest price, last complete review, and any later failure for that date or after."""
     return _records(conn, """
         SELECT p.portfolio_id, (SELECT MAX(date) FROM raw_prices) AS latest_price,
                l.calculation_run_id, l.as_of_date, l.finished_at, f.as_of_date AS failed_as_of,
@@ -267,6 +286,6 @@ def refresh_status(conn: sqlite3.Connection) -> list[dict]:
         LEFT JOIN calculation_runs f ON f.rowid = (
             SELECT rowid FROM calculation_runs r
             WHERE r.portfolio_id = p.portfolio_id AND r.status = 'failed'
-              AND r.finished_at > COALESCE(l.finished_at, '')
+              AND r.finished_at > COALESCE(l.finished_at, '') AND r.as_of_date >= COALESCE(l.as_of_date, '')
             ORDER BY r.finished_at DESC LIMIT 1)
         WHERE p.active = 1 ORDER BY p.portfolio_id""", ())

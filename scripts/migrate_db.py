@@ -23,9 +23,12 @@ def back_up(db_path: str) -> Path | None:
     target = Path(f"{Path(db_path).with_suffix('')}.pre-v2.db.bak")
     if not Path(db_path).exists() or target.exists():
         return None
-    with closing(sqlite3.connect(db_path)) as source, closing(sqlite3.connect(target)) as copy:
+    # Only a finished copy gets the final name, so an interrupted backup is made again.
+    partial = target.with_suffix(".partial")
+    partial.unlink(missing_ok=True)
+    with closing(sqlite3.connect(db_path)) as source, closing(sqlite3.connect(partial)) as copy:
         source.backup(copy)
-    return target
+    return partial.replace(target)
 
 
 def main(argv: list[str] | None = None) -> int:

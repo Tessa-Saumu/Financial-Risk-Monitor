@@ -200,3 +200,11 @@ def test_embedded_script_runs_in_a_separate_python(db, tmp_path):
     result = pd.read_csv(tmp_path / "o.csv")
     assert result["evaluation_status"][0] == "evaluated" and result["item"][0] == name
     assert result["scenario_id"][0] == stored(db)[0]["scenario_id"]
+
+
+def test_the_same_request_on_another_review_stays_in_the_stored_list(db):
+    with connect(db) as conn:
+        older = run_review(conn, "p1", "2024-12-30", settings=FAST).run_id
+    adapter.run(inputs(HALVE), settings(db, portfolio_id=None, run_id=older))
+    result = section(adapter.run(inputs(HALVE), settings(db)), "stored")
+    assert result["calculation_run_id"].tolist() == [older]

@@ -110,3 +110,12 @@ def test_command_accepts_samples_and_rejects_bad_file(tmp_path, raw, capsys):
     bad.write_text(json.dumps(raw))
     assert main([str(bad)]) == 1
     assert "base_currency" in capsys.readouterr().out
+
+
+def test_repeated_limit_in_a_file_is_rejected(tmp_path):
+    from scripts.validate_portfolio import load_portfolio
+    text = Path("portfolios/sample_diversified.json").read_text(encoding="utf-8")
+    file = tmp_path / "twice.json"
+    file.write_text(text.replace('"limits": {', '"limits": {"max_volatility": 0.9, ', 1), encoding="utf-8")
+    with pytest.raises(PortfolioConfigError, match="max_volatility is given more than once"):
+        load_portfolio(file)

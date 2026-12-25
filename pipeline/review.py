@@ -100,6 +100,7 @@ def run_review(conn: sqlite3.Connection, portfolio_id: str, as_of: str, seed: in
                    window_end=metadata["window_end"])
         run["calculation_run_id"] = _run_id(run, previous and previous.run_id)
         if queries.run_is_complete(conn, run["calculation_run_id"]):
+            queries.make_current(conn, run["calculation_run_id"])
             return ReviewResult(run["calculation_run_id"], "unchanged")
         ctx = ReviewContext(portfolio, as_of, seed, panel, settings, previous, macro_rows)
         run["diagnostics"].update(

@@ -12,10 +12,17 @@ from config import TICKERS
 from models.portfolio.definition import Portfolio, PortfolioConfigError, parse_portfolio
 
 
+def _no_duplicates(pairs: list[tuple]) -> dict:
+    names = [name for name, _ in pairs]
+    if repeated := sorted({name for name in names if names.count(name) > 1}):
+        raise PortfolioConfigError([f"file: {name} is given more than once in one object" for name in repeated])
+    return dict(pairs)
+
+
 def load_portfolio(path: str | Path) -> Portfolio:
     """Read and validate one portfolio file."""
     try:
-        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+        raw = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=_no_duplicates)
     except json.JSONDecodeError as exc:
         raise PortfolioConfigError([f"file: invalid JSON at line {exc.lineno}: {exc.msg}"]) from exc
     return parse_portfolio(raw, TICKERS)

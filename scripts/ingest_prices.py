@@ -24,6 +24,9 @@ from scripts.init_db import PRICE_METADATA_SQL
 
 logger = logging.getLogger(__name__)
 
+# A full refresh must return at least this share of the stored rows, or the stored history is kept.
+MIN_REFRESH_SHARE = 0.95
+
 
 # ── Private helpers ───────────────────────────────────────────────────────────
 
@@ -134,6 +137,7 @@ def ingest_prices(db_path: str = DB_PATH, full_refresh: bool = False) -> None:
     - Subsequent : fetches only the delta from the last stored date.
     - Re-run safe: INSERT OR REPLACE on (date, ticker) prevents duplicates.
     - full_refresh: replaces each ticker's history so it has one adjustment basis.
+                   A download much shorter than the stored history counts as failed.
     - Abort gate : raises RuntimeError if fewer than MIN_TICKERS_REQUIRED succeed,
                    so the downstream pipeline does not run on insufficient data.
     """
@@ -182,6 +186,13 @@ def ingest_prices(db_path: str = DB_PATH, full_refresh: bool = False) -> None:
                 for idx, row in df.iterrows()
             ]
             if full_refresh:
+                stored = conn.execute("SELECT COUNT(*) FROM raw_prices WHERE ticker = ?", (ticker,)).fetchone()[0]
+                if len(rows) < MIN_REFRESH_SHARE * stored:
+                    logger.error("  [%s] Download has %d rows but %d are stored — keeping the stored history.",
+                                 ticker, len(rows), stored)
+                    failed += 1
+                    failed_list.append(ticker)
+                    continue
                 conn.execute("DELETE FROM raw_prices WHERE ticker = ?", (ticker,))
             written = _upsert_prices(conn, rows)
             _record_basis(conn, ticker, "incremental" if last_stored else "full")
