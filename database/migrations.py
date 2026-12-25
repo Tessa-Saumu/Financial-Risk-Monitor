@@ -183,9 +183,40 @@ FROM portfolio_risk p JOIN calculation_runs r USING (calculation_run_id)
 WHERE r.status = 'complete' AND p.basis = 'snapshot';
 """
 
+POLICY_EVENTS = """
+ALTER TABLE risk_events ADD COLUMN event_type TEXT NOT NULL DEFAULT 'policy_breach';
+ALTER TABLE risk_events ADD COLUMN subject TEXT NOT NULL DEFAULT 'portfolio';
+ALTER TABLE risk_events ADD COLUMN status_since TEXT;
+CREATE TABLE policy_checks (
+    calculation_run_id  TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    limit_name          TEXT NOT NULL,
+    metric              TEXT NOT NULL,
+    current_value       REAL,
+    policy_limit        REAL NOT NULL,
+    distance_to_limit   REAL,
+    status              TEXT NOT NULL CHECK (status IN ('within', 'breach', 'unknown')),
+    severity            TEXT NOT NULL,
+    rule_version        TEXT NOT NULL,
+    PRIMARY KEY (calculation_run_id, limit_name)
+);
+CREATE TABLE risk_changes (
+    calculation_run_id   TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    subject              TEXT NOT NULL,
+    metric               TEXT NOT NULL,
+    unit                 TEXT NOT NULL,
+    current_value        REAL,
+    change_7d            REAL,
+    comparison_date_7d   TEXT,
+    change_30d           REAL,
+    comparison_date_30d  TEXT,
+    PRIMARY KEY (calculation_run_id, subject, metric)
+);
+"""
+
 MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "portfolio core", CORE),
     (2, "simulation summaries", SIMULATIONS),
+    (3, "policy checks, changes and event lifecycle", POLICY_EVENTS),
 ]
 
 

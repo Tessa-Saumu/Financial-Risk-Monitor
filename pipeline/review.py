@@ -10,6 +10,7 @@ from dataclasses import asdict, dataclass
 from config import ASSET_CLASS
 from database import queries
 from models.portfolio.panel import PanelRules, build_panel
+from models.portfolio.policy import RULE_VERSION
 from models.portfolio.risk import CALIBRATION_VERSION
 from pipeline.context import ReviewContext, ReviewSettings
 from pipeline.stages import STAGES, Stage
@@ -68,27 +69,29 @@ def run_review(conn: sqlite3.Connection, portfolio_id: str, as_of: str, seed: in
         "holdings_version": portfolio.holdings.version, "policy_version": portfolio.policy.version,
         "calculation_version": CALCULATION_VERSION, "source_fingerprint": None,
         "window_start": None, "window_end": None,
-        "parameters": {**asdict(settings), **asdict(rules), "score_calibration": CALIBRATION_VERSION},
+        "parameters": {**asdict(settings), **asdict(rules), "score_calibration": CALIBRATION_VERSION,
+                       "policy_rules": RULE_VERSION},
         "seed": seed, "confidence": portfolio.policy.confidence, "horizon_days": portfolio.policy.horizon_days,
         "started_at": queries.utc_now(), "diagnostics": {"stages": stage_log},
     }
-    previous = queries.previous_run(conn, portfolio_id, as_of)
+    previous = queries.previous_review(conn, portfolio_id, as_of)
     tickers = list(portfolio.holdings.weights)
     try:
         panel = build_panel(queries.load_prices(conn, as_of), tickers, ASSET_CLASS, as_of, rules)
         metadata = panel.metadata()
         run.update(source_fingerprint=panel.fingerprint, window_start=metadata["window_start"],
                    window_end=metadata["window_end"])
-        run["calculation_run_id"] = _run_id(run, previous)
+        run["calculation_run_id"] = _run_id(run, previous and previous.run_id)
         if queries.run_is_complete(conn, run["calculation_run_id"]):
             return ReviewResult(run["calculation_run_id"], "unchanged")
-        ctx = ReviewContext(portfolio, as_of, seed, panel, settings)
+        ctx = ReviewContext(portfolio, as_of, seed, panel, settings, previous)
         run["diagnostics"].update(
             panel=metadata, price_loads=queries.price_load_types(conn, tickers),
-            exposure="hypothetical_backfill" if ctx.is_hypothetical else "effective_holdings")
+            exposure="hypothetical_backfill" if ctx.is_hypothetical else "effective_holdings",
+            revisions=ctx.revisions)
         queries.publish_run(conn, run, _run_stages(ctx, stages, stage_log))
     except Exception as exc:
-        run.setdefault("calculation_run_id", _run_id(run, previous))
+        run.setdefault("calculation_run_id", _run_id(run, previous and previous.run_id))
         queries.record_failure(conn, run, f"{type(exc).__name__}: {exc}")
         logger.error("Review of %s failed: %s", portfolio_id, exc)
         return ReviewResult(run["calculation_run_id"], "failed", str(exc))

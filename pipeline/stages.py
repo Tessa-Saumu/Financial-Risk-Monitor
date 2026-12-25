@@ -5,10 +5,10 @@ Add a stage by writing a function and listing it in STAGES.
 from collections.abc import Callable
 from dataclasses import dataclass
 
-import pandas as pd
-
 from models.monte_carlo.simulation import bootstrap_paths, path_statistics
-from models.portfolio.risk import rolling_metrics
+from models.portfolio.changes import MEANINGFUL_RISE, is_meaningful_rise, risk_changes
+from models.portfolio.events import Signal, update_events
+from models.portfolio.policy import RULE_VERSION, evaluate, policy_values
 from pipeline.context import ReviewContext
 
 Rows = dict[str, list[dict]]
@@ -21,23 +21,36 @@ class Stage:
     required: bool = True
 
 
-def _history(ctx: ReviewContext, returns: pd.Series, days: int) -> list[dict]:
-    rules = ctx.panel.rules
-    history = rolling_metrics(returns, ctx.panel.periods_per_year, rules.window, rules.min_observations, days)
-    return [{"date": day.strftime("%Y-%m-%d"), **metrics.as_row()} for day, metrics in history.items()]
-
-
 def portfolio_risk(ctx: ReviewContext) -> Rows:
-    rows = _history(ctx, ctx.returns, ctx.settings.history_days)
     current = "replay" if ctx.is_hypothetical else "snapshot"
-    return {"portfolio_risk": [{**row, "basis": current if row["date"] == ctx.date else "replay"} for row in rows]}
+    return {"portfolio_risk": [
+        {"date": day, "basis": current if day == ctx.date else "replay", **metrics.as_row()}
+        for day, metrics in ctx.history.items()]}
 
 
 def asset_risk(ctx: ReviewContext) -> Rows:
     return {"asset_risk": [
-        {"ticker": ticker, **row}
-        for ticker, returns in ctx.panel.returns.items()
-        for row in _history(ctx, returns, ctx.settings.asset_history_days)]}
+        {"ticker": ticker, "date": day, **metrics.as_row()}
+        for ticker, history in ctx.asset_history.items() for day, metrics in history.items()]}
+
+
+def policy_and_events(ctx: ReviewContext) -> Rows:
+    checks = evaluate(policy_values(ctx.metrics, ctx.weights), ctx.portfolio.policy.limits)
+    changes = risk_changes("portfolio", ctx.history, ctx.date)
+    for ticker, history in ctx.asset_history.items():
+        changes += risk_changes(ticker, history, ctx.date)
+    by_metric = {row["metric"]: row for row in changes if row["subject"] == "portfolio"}
+    signals = [
+        Signal("policy_breach", "portfolio", check.metric, None if check.status == "unknown" else check.status == "breach",
+               check.severity, RULE_VERSION, {**by_metric.get(check.metric, {}), **check.as_row()})
+        for check in checks
+    ] + [
+        Signal("risk_increase", row["subject"], row["metric"], is_meaningful_rise(row), "medium", RULE_VERSION, row)
+        for row in changes if row["metric"] in MEANINGFUL_RISE
+    ]
+    events = update_events(ctx.portfolio.portfolio_id, ctx.date, signals,
+                           ctx.previous.events if ctx.previous else (), ctx.previous is not None)
+    return {"policy_checks": [c.as_row() for c in checks], "risk_changes": changes, "risk_events": events}
 
 
 def simulation(ctx: ReviewContext) -> Rows:
@@ -51,5 +64,6 @@ def simulation(ctx: ReviewContext) -> Rows:
 STAGES = [
     Stage("portfolio risk", portfolio_risk),
     Stage("asset risk", asset_risk),
+    Stage("policy and events", policy_and_events),
     Stage("simulation", simulation),
 ]
