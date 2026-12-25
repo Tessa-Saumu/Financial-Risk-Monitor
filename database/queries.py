@@ -189,3 +189,12 @@ def add_scenario(conn: sqlite3.Connection, run_id: str, scenario_id: str, output
         for table, rows in outputs.items():
             insert_rows(conn, table, [{"calculation_run_id": run_id, **row} for row in rows])
     return True
+
+
+def save_search(conn: sqlite3.Connection, row: dict) -> None:
+    """Store a search result once per review and search ID."""
+    with transaction(conn):
+        known = conn.execute("SELECT 1 FROM allocation_searches WHERE calculation_run_id = ? AND search_id = ?",
+                             (row["calculation_run_id"], row["search_id"])).fetchone()
+        if not known:
+            insert_rows(conn, "allocation_searches", [row])

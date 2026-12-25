@@ -69,6 +69,23 @@ The candidate uses the review's own prices, window, seed, limits and score calib
 | `improved_but_breaching` | At least one breach is smaller, none is larger or new, but a limit is still broken |
 | `breaching` | A limit is broken without that clean improvement |
 | `not_verified` | No breach found, but a limit could not be checked |
+
+## Risk-restoring search, method `beam-1`
+
+`python -m scripts.find_allocation --portfolio <id>` looks for a small change that meets every policy limit. The goal is low turnover: half the sum of absolute weight changes.
+
+- Moves one weight step (default 1 point) at a time from one asset to another. Each level adds one step of turnover, and the 20 allocations with the smallest total limit excess are kept.
+- Stops at the first level with an allocation inside every limit, bound and frozen weight. The candidate is then checked again by the normal allocation evaluator before it is stored.
+- Limits: allowed assets, bounds, step, maximum turnover (default 30%), evaluations (default 2,000) and frozen holdings. There is no randomness.
+
+| Status | Meaning |
+|---|---|
+| `feasible_found` | A candidate passed both checks. Zero turnover if the portfolio already complies. |
+| `no_feasible_within_budget` | None found within the limits given. One may still exist. |
+| `invalid_constraints` | The constraints contradict each other or the holdings |
+| `insufficient_data` | A policy limit could not be checked |
+
+It is a heuristic, so a lower-turnover candidate may exist. The result is hypothetical, meets limits on past data only, and is not a recommendation.
 | `2x volatility` | `synthetic` | Centred returns are doubled |
 | `correlation crisis` | `synthetic` | Correlations move halfway to 1 |
 | `parallel rate shock` | `synthetic` | Yields rise 100 basis points once |

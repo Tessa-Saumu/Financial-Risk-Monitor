@@ -65,11 +65,10 @@
 - Added the scenario contract, one shared evaluator and a `scenarios` review stage that replaces the `simulation` stage.
 - Added migration 7: scenario weights, policy checks, contributions, percentile bands and sample paths.
 
-### #32 Manual allocation scenarios and policy comparisons
+### #30 COVID-19 and 2022 rate-shock historical replays
 
-- Added `python -m scripts.evaluate_allocation`, which compares a proposed allocation with a stored review.
-- Added three explicit change modes and funding rules (`models/portfolio/allocation.py`).
-- Added the `allocations` and `allocation_weights` tables and the `allocation_comparison` view.
+- Added historical replays of the COVID-19 crash (2020-02-19 to 2020-03-23) and the 2022 rate shock (2022-01-03 to 2022-10-12)
+- Added tables scenario_replays, scenario_replay_path and scenario_replay_assets (migration 10)
 
 ### #31 Volatility, correlation-crisis and parallel-rate stress scenarios
 
@@ -77,7 +76,13 @@
 - Added migration 11: `scenario_assumptions` table and `scenario_deltas` view.
 - Added sourced TLT duration and convexity to `config.py`.
 
-### #30 COVID-19 and 2022 rate-shock historical replays
+### #32 Manual allocation scenarios and policy comparisons
 
-- Added historical replays of the COVID-19 crash (2020-02-19 to 2020-03-23) and the 2022 rate shock (2022-01-03 to 2022-10-12)
-- Added tables scenario_replays, scenario_replay_path and scenario_replay_assets (migration 10)
+- Added `python -m scripts.evaluate_allocation`, which compares a proposed allocation with a stored review.
+- Added three explicit change modes and funding rules (`models/portfolio/allocation.py`).
+- Added the `allocations` and `allocation_weights` tables and the `allocation_comparison` view.
+
+### #33 Bounded risk-restoring allocation heuristic
+
+- Added `python -m scripts.find_allocation`, which searches for a low-turnover allocation inside every policy limit.
+- Added `models/portfolio/heuristic.py` and the `allocation_searches` table.
