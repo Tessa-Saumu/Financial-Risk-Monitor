@@ -1,0 +1,202 @@
+table pbi_events
+	lineageTag: b93c6df7-fb16-53ee-88b7-7cf2c9a22c1d
+
+	measure 'Event Value' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_events) = 1, VAR v = SELECTEDVALUE(pbi_events[current_value]) RETURN IF(ISBLANK(v), "Unavailable", FORMAT(v, IF(SELECTEDVALUE(pbi_events[value_kind]) = "number", "0.00", "0.00%")))), BLANK())
+		lineageTag: 9efe2535-52ce-565e-a567-b3970d21795b
+
+	measure 'Event Change 30 Days' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_events) = 1, VAR v = SELECTEDVALUE(pbi_events[change_30d]) RETURN IF(ISBLANK(v), "Unavailable", IF(SELECTEDVALUE(pbi_events[value_kind]) = "number", FORMAT(v, "+0.000;-0.000;0.000"), FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp"))), BLANK())
+		lineageTag: de6a9f1e-9b3b-5397-b479-a8435448a40b
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: 52c4c966-4084-5d31-9415-1d1ffadc32d4
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column event_id
+		dataType: string
+		lineageTag: 771c44d2-bb99-5ca8-a9cb-a803fd831fc4
+		summarizeBy: none
+		sourceColumn: event_id
+
+		annotation SummarizationSetBy = User
+
+	column event_type
+		dataType: string
+		lineageTag: 4f70065e-a3d8-5097-b232-e40494ffd089
+		summarizeBy: none
+		sourceColumn: event_type
+
+		annotation SummarizationSetBy = User
+
+	column event_label
+		dataType: string
+		lineageTag: a546bf5a-fc44-57f9-ac2e-1850aca2cde8
+		summarizeBy: none
+		sourceColumn: event_label
+
+		annotation SummarizationSetBy = User
+
+	column subject_label
+		dataType: string
+		lineageTag: 8798a316-62e4-59ab-a59d-9e5172a4e12c
+		summarizeBy: none
+		sourceColumn: subject_label
+
+		annotation SummarizationSetBy = User
+
+	column metric
+		dataType: string
+		lineageTag: 5c8bf2cf-0681-5682-9c3a-baf591c0059e
+		summarizeBy: none
+		sourceColumn: metric
+
+		annotation SummarizationSetBy = User
+
+	column metric_label
+		dataType: string
+		lineageTag: a568b6ab-7ac3-52c2-8523-c73f505aa714
+		summarizeBy: none
+		sourceColumn: metric_label
+
+		annotation SummarizationSetBy = User
+
+	column value_kind
+		dataType: string
+		lineageTag: 368ccbfb-e576-5102-a455-edb3a2b77c34
+		summarizeBy: none
+		sourceColumn: value_kind
+
+		annotation SummarizationSetBy = User
+
+	column severity
+		dataType: string
+		lineageTag: 942ee90c-4039-5035-a23f-ce3fe6e1c0ec
+		summarizeBy: none
+		sourceColumn: severity
+
+		annotation SummarizationSetBy = User
+
+	column breach_status
+		dataType: string
+		lineageTag: 61f65a18-8364-5c2f-a610-a1bc36961a5a
+		summarizeBy: none
+		sourceColumn: breach_status
+
+		annotation SummarizationSetBy = User
+
+	column onset_label
+		dataType: string
+		lineageTag: 4f6646a5-5ab9-5a84-8fbd-95b39e1f8771
+		summarizeBy: none
+		sourceColumn: onset_label
+
+		annotation SummarizationSetBy = User
+
+	column rule_version
+		dataType: string
+		lineageTag: b508c1df-1e6d-526f-a550-c84bd55e53b8
+		summarizeBy: none
+		sourceColumn: rule_version
+
+		annotation SummarizationSetBy = User
+
+	column needs_attention
+		dataType: int64
+		formatString: 0
+		lineageTag: 430d7860-1b15-5bad-9872-f51859a1d92a
+		summarizeBy: none
+		sourceColumn: needs_attention
+
+		annotation SummarizationSetBy = User
+
+	column onset_known
+		dataType: int64
+		formatString: 0
+		lineageTag: e60fa767-4f65-5ddf-8ec6-d2972f1de941
+		summarizeBy: none
+		sourceColumn: onset_known
+
+		annotation SummarizationSetBy = User
+
+	column current_value
+		dataType: double
+		lineageTag: d3202328-67ba-5b3d-81ef-3b36a0af396c
+		summarizeBy: none
+		sourceColumn: current_value
+
+		annotation SummarizationSetBy = User
+
+	column policy_limit
+		dataType: double
+		lineageTag: 43568985-d29c-5803-a18f-d41a7eb8942e
+		summarizeBy: none
+		sourceColumn: policy_limit
+
+		annotation SummarizationSetBy = User
+
+	column distance_to_limit
+		dataType: double
+		lineageTag: 779117d4-1c2b-5436-8b39-b5abd69759be
+		summarizeBy: none
+		sourceColumn: distance_to_limit
+
+		annotation SummarizationSetBy = User
+
+	column change_7d
+		dataType: double
+		lineageTag: cd13e9f4-946a-53f0-ac06-6772c03a98c7
+		summarizeBy: none
+		sourceColumn: change_7d
+
+		annotation SummarizationSetBy = User
+
+	column change_30d
+		dataType: double
+		lineageTag: 12853d3d-6abf-50a1-9e9e-11d8f6556e94
+		summarizeBy: none
+		sourceColumn: change_30d
+
+		annotation SummarizationSetBy = User
+
+	column event_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 2c608509-73c9-533b-b55f-a8b32462a949
+		summarizeBy: none
+		sourceColumn: event_date
+
+		annotation SummarizationSetBy = User
+
+	column first_breached_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: e8c63e5b-af75-5361-abd4-85086bfe60ba
+		summarizeBy: none
+		sourceColumn: first_breached_date
+
+		annotation SummarizationSetBy = User
+
+	column status_since
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: feafdfeb-6f79-532c-b7cf-2c3b785a81b5
+		summarizeBy: none
+		sourceColumn: status_since
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_events = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(event_id AS TEXT), '') AS event_id, COALESCE(CAST(event_type AS TEXT), '') AS event_type, COALESCE(CAST(event_label AS TEXT), '') AS event_label, COALESCE(CAST(subject_label AS TEXT), '') AS subject_label, COALESCE(CAST(metric AS TEXT), '') AS metric, COALESCE(CAST(metric_label AS TEXT), '') AS metric_label, COALESCE(CAST(value_kind AS TEXT), '') AS value_kind, COALESCE(CAST(severity AS TEXT), '') AS severity, COALESCE(CAST(breach_status AS TEXT), '') AS breach_status, COALESCE(CAST(onset_label AS TEXT), '') AS onset_label, COALESCE(CAST(rule_version AS TEXT), '') AS rule_version, COALESCE(CAST(needs_attention AS TEXT), '') AS needs_attention, COALESCE(CAST(onset_known AS TEXT), '') AS onset_known, COALESCE(CAST(current_value AS TEXT), '') AS current_value, COALESCE(CAST(policy_limit AS TEXT), '') AS policy_limit, COALESCE(CAST(distance_to_limit AS TEXT), '') AS distance_to_limit, COALESCE(CAST(change_7d AS TEXT), '') AS change_7d, COALESCE(CAST(change_30d AS TEXT), '') AS change_30d, COALESCE(CAST(event_date AS TEXT), '') AS event_date, COALESCE(CAST(first_breached_date AS TEXT), '') AS first_breached_date, COALESCE(CAST(status_since AS TEXT), '') AS status_since FROM pbi_events"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"event_id", type text}, {"event_type", type text}, {"event_label", type text}, {"subject_label", type text}, {"metric", type text}, {"metric_label", type text}, {"value_kind", type text}, {"severity", type text}, {"breach_status", type text}, {"onset_label", type text}, {"rule_version", type text}, {"needs_attention", Int64.Type}, {"onset_known", Int64.Type}, {"current_value", type number}, {"policy_limit", type number}, {"distance_to_limit", type number}, {"change_7d", type number}, {"change_30d", type number}, {"event_date", type date}, {"first_breached_date", type date}, {"status_since", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

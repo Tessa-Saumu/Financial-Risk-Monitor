@@ -1,0 +1,129 @@
+table pbi_risk_changes
+	lineageTag: 21e2d333-ca4c-5fa8-8ddf-7738e6958799
+
+	measure 'Risk Score Change 7d / 30d' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), CALCULATE(VAR v = SELECTEDVALUE(pbi_risk_changes[change_7d]) RETURN IF(ISBLANK(v), "Unavailable", IF(SELECTEDVALUE(pbi_risk_changes[value_kind]) = "number", FORMAT(v, "+0.000;-0.000;0.000"), FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp")), pbi_risk_changes[is_portfolio] = 1, pbi_risk_changes[metric] = "risk_score") & " / " & CALCULATE(VAR v = SELECTEDVALUE(pbi_risk_changes[change_30d]) RETURN IF(ISBLANK(v), "Unavailable", IF(SELECTEDVALUE(pbi_risk_changes[value_kind]) = "number", FORMAT(v, "+0.000;-0.000;0.000"), FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp")), pbi_risk_changes[is_portfolio] = 1, pbi_risk_changes[metric] = "risk_score"), "Select one review")
+		lineageTag: 7d999f02-b4b7-512e-8c71-c81e42804bd7
+
+	measure 'Volatility Change 7d / 30d' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), CALCULATE(VAR v = SELECTEDVALUE(pbi_risk_changes[change_7d]) RETURN IF(ISBLANK(v), "Unavailable", IF(SELECTEDVALUE(pbi_risk_changes[value_kind]) = "number", FORMAT(v, "+0.000;-0.000;0.000"), FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp")), pbi_risk_changes[is_portfolio] = 1, pbi_risk_changes[metric] = "volatility") & " / " & CALCULATE(VAR v = SELECTEDVALUE(pbi_risk_changes[change_30d]) RETURN IF(ISBLANK(v), "Unavailable", IF(SELECTEDVALUE(pbi_risk_changes[value_kind]) = "number", FORMAT(v, "+0.000;-0.000;0.000"), FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp")), pbi_risk_changes[is_portfolio] = 1, pbi_risk_changes[metric] = "volatility"), "Select one review")
+		lineageTag: 94526061-eb98-561a-a507-25c980e9d0f7
+
+	measure 'Change Current Value' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_risk_changes) = 1, VAR v = SELECTEDVALUE(pbi_risk_changes[current_value]) RETURN IF(ISBLANK(v), "Unavailable", FORMAT(v, IF(SELECTEDVALUE(pbi_risk_changes[value_kind]) = "number", "0.00", "0.00%")))), BLANK())
+		lineageTag: d7d78e5c-5523-52dd-abfd-146a72aef0ac
+
+	measure 'Change 7 Days' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_risk_changes) = 1, VAR v = SELECTEDVALUE(pbi_risk_changes[change_7d]) RETURN IF(ISBLANK(v), "Unavailable", IF(SELECTEDVALUE(pbi_risk_changes[value_kind]) = "number", FORMAT(v, "+0.000;-0.000;0.000"), FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp"))), BLANK())
+		lineageTag: b8fc2a49-b848-55df-bc15-48cdb7e04615
+
+	measure 'Change 30 Days' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_risk_changes) = 1, VAR v = SELECTEDVALUE(pbi_risk_changes[change_30d]) RETURN IF(ISBLANK(v), "Unavailable", IF(SELECTEDVALUE(pbi_risk_changes[value_kind]) = "number", FORMAT(v, "+0.000;-0.000;0.000"), FORMAT(v * 100, "+0.00;-0.00;0.00") & " pp"))), BLANK())
+		lineageTag: f1405f18-07f3-527d-83d9-0160ebfea1b1
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: 933773ac-87c1-514b-be4e-90e1e2234541
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column subject
+		dataType: string
+		lineageTag: e477e70c-01b4-529a-bd71-0b7c8f003586
+		summarizeBy: none
+		sourceColumn: subject
+
+		annotation SummarizationSetBy = User
+
+	column metric
+		dataType: string
+		lineageTag: dcc28289-069e-5f43-8912-bdcc25cd0b3e
+		summarizeBy: none
+		sourceColumn: metric
+
+		annotation SummarizationSetBy = User
+
+	column metric_label
+		dataType: string
+		lineageTag: 73cb8afd-6669-58da-ad8f-112889e0db19
+		summarizeBy: none
+		sourceColumn: metric_label
+
+		annotation SummarizationSetBy = User
+
+	column value_kind
+		dataType: string
+		lineageTag: ec21d6a4-2fdf-5774-aac7-4cf5f18279c8
+		summarizeBy: none
+		sourceColumn: value_kind
+
+		annotation SummarizationSetBy = User
+
+	column unit
+		dataType: string
+		lineageTag: dcd594f6-e86d-5665-80f2-62f3626baa56
+		summarizeBy: none
+		sourceColumn: unit
+
+		annotation SummarizationSetBy = User
+
+	column is_portfolio
+		dataType: int64
+		formatString: 0
+		lineageTag: 70801664-bf3d-5d2a-9622-b755457ffbd1
+		summarizeBy: none
+		sourceColumn: is_portfolio
+
+		annotation SummarizationSetBy = User
+
+	column current_value
+		dataType: double
+		lineageTag: 1ce099d9-c143-5854-97ba-35d84f712a07
+		summarizeBy: none
+		sourceColumn: current_value
+
+		annotation SummarizationSetBy = User
+
+	column change_7d
+		dataType: double
+		lineageTag: a21af167-c3b5-5f27-bf3d-ad7aad52155d
+		summarizeBy: none
+		sourceColumn: change_7d
+
+		annotation SummarizationSetBy = User
+
+	column change_30d
+		dataType: double
+		lineageTag: 7095d25c-ec17-5037-83b7-868a7c9feab9
+		summarizeBy: none
+		sourceColumn: change_30d
+
+		annotation SummarizationSetBy = User
+
+	column comparison_date_7d
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 34e45260-c3db-5c53-9410-2d39adb78993
+		summarizeBy: none
+		sourceColumn: comparison_date_7d
+
+		annotation SummarizationSetBy = User
+
+	column comparison_date_30d
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: d609bfcd-40b2-556b-8107-dd11bf0b8488
+		summarizeBy: none
+		sourceColumn: comparison_date_30d
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_risk_changes = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(subject AS TEXT), '') AS subject, COALESCE(CAST(metric AS TEXT), '') AS metric, COALESCE(CAST(metric_label AS TEXT), '') AS metric_label, COALESCE(CAST(value_kind AS TEXT), '') AS value_kind, COALESCE(CAST(unit AS TEXT), '') AS unit, COALESCE(CAST(is_portfolio AS TEXT), '') AS is_portfolio, COALESCE(CAST(current_value AS TEXT), '') AS current_value, COALESCE(CAST(change_7d AS TEXT), '') AS change_7d, COALESCE(CAST(change_30d AS TEXT), '') AS change_30d, COALESCE(CAST(comparison_date_7d AS TEXT), '') AS comparison_date_7d, COALESCE(CAST(comparison_date_30d AS TEXT), '') AS comparison_date_30d FROM pbi_risk_changes"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"subject", type text}, {"metric", type text}, {"metric_label", type text}, {"value_kind", type text}, {"unit", type text}, {"is_portfolio", Int64.Type}, {"current_value", type number}, {"change_7d", type number}, {"change_30d", type number}, {"comparison_date_7d", type date}, {"comparison_date_30d", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

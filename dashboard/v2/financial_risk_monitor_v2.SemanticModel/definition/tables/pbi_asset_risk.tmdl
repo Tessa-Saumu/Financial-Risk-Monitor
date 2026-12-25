@@ -1,0 +1,114 @@
+table pbi_asset_risk
+	lineageTag: b70004b6-491c-5b48-906e-6babf95992cd
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: 29c48388-d25d-5747-a269-deaaf205b025
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column ticker
+		dataType: string
+		lineageTag: 01e5cecd-81a2-5453-bbb2-bbcaa3d8a0f4
+		summarizeBy: none
+		sourceColumn: ticker
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: cf2187ce-3a64-5ab4-a50f-b3596400ac9a
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column is_current
+		dataType: int64
+		formatString: 0
+		lineageTag: 76767a46-d446-596d-abf0-6c9225ea3bff
+		summarizeBy: none
+		sourceColumn: is_current
+
+		annotation SummarizationSetBy = User
+
+	column sample_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 6708eaa5-a1f5-5859-95b7-704db3ce60b1
+		summarizeBy: none
+		sourceColumn: sample_count
+
+		annotation SummarizationSetBy = User
+
+	column volatility
+		dataType: double
+		lineageTag: e6ff42bf-9c75-543f-ab36-7baf4d78d8a9
+		summarizeBy: none
+		sourceColumn: volatility
+
+		annotation SummarizationSetBy = User
+
+	column var_95
+		dataType: double
+		lineageTag: 2a8594b4-6320-5f93-8abe-640c64cdd16d
+		summarizeBy: none
+		sourceColumn: var_95
+
+		annotation SummarizationSetBy = User
+
+	column cvar_95
+		dataType: double
+		lineageTag: 5cd34347-0fd2-5490-93c8-f77b7f7d4d71
+		summarizeBy: none
+		sourceColumn: cvar_95
+
+		annotation SummarizationSetBy = User
+
+	column current_drawdown
+		dataType: double
+		lineageTag: 04469b05-406b-58da-a438-d967aeb68e4b
+		summarizeBy: none
+		sourceColumn: current_drawdown
+
+		annotation SummarizationSetBy = User
+
+	column max_drawdown
+		dataType: double
+		lineageTag: 8914bf88-670d-5cc8-ab9a-d142c9039208
+		summarizeBy: none
+		sourceColumn: max_drawdown
+
+		annotation SummarizationSetBy = User
+
+	column risk_score
+		dataType: double
+		lineageTag: 23e40613-d548-57c2-a659-fa214f3ecbac
+		summarizeBy: none
+		sourceColumn: risk_score
+
+		annotation SummarizationSetBy = User
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: bf677f82-f036-535a-95f9-77e0a3943c02
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_asset_risk = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(ticker AS TEXT), '') AS ticker, COALESCE(CAST(status AS TEXT), '') AS status, COALESCE(CAST(is_current AS TEXT), '') AS is_current, COALESCE(CAST(sample_count AS TEXT), '') AS sample_count, COALESCE(CAST(volatility AS TEXT), '') AS volatility, COALESCE(CAST(var_95 AS TEXT), '') AS var_95, COALESCE(CAST(cvar_95 AS TEXT), '') AS cvar_95, COALESCE(CAST(current_drawdown AS TEXT), '') AS current_drawdown, COALESCE(CAST(max_drawdown AS TEXT), '') AS max_drawdown, COALESCE(CAST(risk_score AS TEXT), '') AS risk_score, COALESCE(CAST(date AS TEXT), '') AS date FROM pbi_asset_risk"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"ticker", type text}, {"status", type text}, {"is_current", Int64.Type}, {"sample_count", Int64.Type}, {"volatility", type number}, {"var_95", type number}, {"cvar_95", type number}, {"current_drawdown", type number}, {"max_drawdown", type number}, {"risk_score", type number}, {"date", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

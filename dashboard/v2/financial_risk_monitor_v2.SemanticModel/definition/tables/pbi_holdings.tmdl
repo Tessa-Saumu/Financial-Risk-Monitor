@@ -1,0 +1,43 @@
+table pbi_holdings
+	lineageTag: be141e4a-8d6d-5fc9-9be3-3f0b7a3d91f9
+
+	measure 'Holding Weight' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), SELECTEDVALUE(pbi_holdings[weight]), BLANK())
+		formatString: 0.0%
+		lineageTag: 5774e614-d2fc-58d7-a4fe-bc396175f75d
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: b3508f25-6f7c-572a-9f46-8404cdd2d21a
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column ticker
+		dataType: string
+		lineageTag: 27b08781-4dba-5786-9fb3-5de807d3e3d5
+		summarizeBy: none
+		sourceColumn: ticker
+
+		annotation SummarizationSetBy = User
+
+	column weight
+		dataType: double
+		lineageTag: 7c13160b-b160-5855-a75e-266df32ba8cb
+		summarizeBy: none
+		sourceColumn: weight
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_holdings = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(ticker AS TEXT), '') AS ticker, COALESCE(CAST(weight AS TEXT), '') AS weight FROM pbi_holdings"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"ticker", type text}, {"weight", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
