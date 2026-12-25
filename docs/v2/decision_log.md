@@ -15,3 +15,7 @@
 | 2026-12-25 | #18 | Results are calculated in memory and written with their run in one transaction | A half-finished review can never be seen |
 | 2026-12-25 | #18 | Events are stored per run with a stable `event_id` | Each row stays traceable to one run and reruns cannot duplicate it |
 | 2026-12-25 | #18 | A review dated before the first holdings version uses the earliest version | Allows a hypothetical backfill; the review labels it as such |
+| 2026-12-25 | #19 | A date is a market day if any listed asset in the database has a price | Separates a closure from a missing price without a new calendar dependency |
+| 2026-12-25 | #19 | A missing price removes that date for every holding; the next return spans the gap | Keeps all holdings on the same interval without inventing prices |
+| 2026-12-25 | #19 | At least 95% coverage in the window and prices at most 5 days old | Allows long weekends, rejects stale data |
+| 2026-12-25 | #19 | Added a full price reload | Incremental loads can mix prices from before and after a dividend adjustment |
