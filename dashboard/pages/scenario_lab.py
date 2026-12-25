@@ -9,10 +9,10 @@ PAGE = Page("scenario_lab", "Scenario Lab", (
     text("heading", Box(16, 8, 530, 60), "Scenario & Rebalancing Lab",
          "Stored Python results. Hypothetical, not advice. Slicers never run a calculation.", 18),
     *selectors(),
-    slicer("select scenario", Box(16, 72, 400, 68), "Scenario", f"{S}.scenario_label"),
-    card("outcome", Box(426, 72, 838, 68), "Policy outcome", f"{S}.Scenario Outcome", size=12),
-    *(card(f"compare {name.lower()}", Box(16 + 209 * i, 148, 203, 72), f"{name}: now / scenario",
-           f"{S}.Compare {name}", size=11) for i, name in enumerate(CARDS)),
+    slicer("select scenario", Box(16, 72, 400, 74), "Scenario", f"{S}.scenario_label"),
+    card("outcome", Box(426, 72, 838, 74), "Policy outcome", f"{S}.Scenario Outcome", size=11),
+    *(card(f"compare {name.lower()}", Box(16 + 209 * i, 150, 203, 74), f"{name}: now / scenario",
+           f"{S}.Compare {name}", size=10) for i, name in enumerate(CARDS)),
     table("checks", Box(16, 228, 570, 190), "Policy limits before and after", {
         f"{C}.metric_label": "Measure", f"{C}.Limit Before": "Before", f"{C}.Limit After": "After",
         f"{C}.Limit Value": "Limit", f"{C}.Limit Headroom": "Headroom after", f"{C}.Limit Status": "Status"}),
@@ -28,7 +28,7 @@ PAGE = Page("scenario_lab", "Scenario Lab", (
     card("terminal loss", Box(846, 426, 204, 84), "Chance of ending below", f"{S}.Terminal Loss", size=11),
     card("path drawdown", Box(1060, 426, 204, 84), "Chance of falling on the way", f"{S}.Path Drawdown", size=11),
     card("special", Box(846, 518, 418, 88), "Replay versus same-length recent window, or one-off return",
-         f"{S}.Replay or One-off", size=11),
+         f"{S}.Replay or One-off", size=9),
     table("identity", Box(16, 614, 580, 98), "Scenario details", {
         f"{S}.scenario_id": "Scenario ID", f"{S}.type_label": "Type", f"{S}.parameters": "Parameters",
         f"{S}.Allocation Turnover": "Turnover", f"{S}.funding_rule": "Funding rule", f"{S}.evaluated_at": "Evaluated (UTC)"}),

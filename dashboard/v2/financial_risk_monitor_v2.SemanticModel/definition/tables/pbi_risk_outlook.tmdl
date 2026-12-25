@@ -1,7 +1,7 @@
 table pbi_risk_outlook
 	lineageTag: 6babdc4c-9121-53a2-bf7c-a9365817ed83
 
-	measure 'Outlook' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(SELECTEDVALUE(pbi_risk_outlook[status]) = "ok", "Volatility " & FORMAT(SELECTEDVALUE(pbi_risk_outlook[point]), "0.0%") & " (" & FORMAT(SELECTEDVALUE(pbi_risk_outlook[lower]), "0.0%") & " to " & FORMAT(SELECTEDVALUE(pbi_risk_outlook[upper]), "0.0%") & "), next " & SELECTEDVALUE(pbi_risk_outlook[horizon_intervals]) & " intervals", COALESCE(SELECTEDVALUE(pbi_risk_outlook[reason]), "validated forward risk outlook unavailable")), "Select one review")
+	measure 'Outlook' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_risk_outlook) = 1, IF(SELECTEDVALUE(pbi_risk_outlook[status]) = "ok", "Volatility " & FORMAT(SELECTEDVALUE(pbi_risk_outlook[point]), "0.0%") & " (" & FORMAT(SELECTEDVALUE(pbi_risk_outlook[lower]), "0.0%") & " to " & FORMAT(SELECTEDVALUE(pbi_risk_outlook[upper]), "0.0%") & "), next " & SELECTEDVALUE(pbi_risk_outlook[horizon_intervals]) & " intervals", COALESCE(SELECTEDVALUE(pbi_risk_outlook[reason]), "validated forward risk outlook unavailable"))), BLANK())
 		lineageTag: 7d882e1c-34e1-503d-9e89-1aa63072a4ea
 
 	column calculation_run_id

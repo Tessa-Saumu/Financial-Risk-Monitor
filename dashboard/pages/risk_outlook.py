@@ -7,7 +7,7 @@ PAGE = Page("risk_outlook", "Risk Outlook & Regime", (
     text("heading", Box(16, 8, 530, 60), "Risk Outlook & Regime",
          "What has today's environment been associated with for this exposure?", 18),
     *selectors(),
-    *(card(label.lower(), Box(16 + i * 314, 76, 304, 76), label, f"{M}.{label} Regime", f"{M}.{label} Colour")
+    *(card(label.lower(), Box(16 + i * 314, 76, 304, 76), label, f"{M}.{label} Regime", f"{M}.{label} Colour", 14)
       for i, label in enumerate(("Interest rates", "Yield curve", "Inflation", "VIX"))),
     table("regime detail", Box(16, 160, 850, 148), "Current regime (revised data, assumed release dates)", {
         f"{M}.component_label": "Component", f"{M}.state_label": "State", f"{M}.Regime Value": "Value",
@@ -16,11 +16,11 @@ PAGE = Page("risk_outlook", "Risk Outlook & Regime", (
     table("regime history", Box(876, 160, 388, 148), "Regime history (stored reviews)", {
         "pbi_regime_history.review_date": "Review", "pbi_regime_history.component_label": "Component",
         "pbi_regime_history.state_label": "State"}, ("pbi_regime_history.review_date", "Descending")),
-    card("sample", Box(16, 316, 420, 76), "Similar past episodes", f"{S}.Similar Sample", f"{S}.Similar Colour"),
-    card("median volatility", Box(446, 316, 196, 76), "Median volatility", f"{S}.Similar Median Volatility"),
-    card("median drawdown", Box(652, 316, 196, 76), "Median drawdown", f"{S}.Similar Median Drawdown"),
-    card("worst drawdown", Box(858, 316, 196, 76), "Worst drawdown", f"{S}.Similar Worst Drawdown"),
-    card("elevated", Box(1064, 316, 200, 76), "Elevated-risk frequency", f"{S}.Similar Elevated Frequency"),
+    card("sample", Box(16, 316, 420, 76), "Similar past episodes", f"{S}.Similar Sample", f"{S}.Similar Colour", 14),
+    card("median volatility", Box(446, 316, 196, 76), "Median volatility", f"{S}.Similar Median Volatility", size=14),
+    card("median drawdown", Box(652, 316, 196, 76), "Median drawdown", f"{S}.Similar Median Drawdown", size=14),
+    card("worst drawdown", Box(858, 316, 196, 76), "Worst drawdown", f"{S}.Similar Worst Drawdown", size=14),
+    card("elevated", Box(1064, 316, 200, 76), "Elevated-risk frequency", f"{S}.Similar Elevated Frequency", size=14),
     table("episodes", Box(16, 400, 620, 200), "Matched episodes (hypothetical replay of current weights)", {
         f"{E}.start_date": "Start", f"{E}.end_date": "End", f"{E}.observations": "Returns",
         f"{E}.Episode Volatility": "Volatility", f"{E}.Episode Drawdown": "Max drawdown",
