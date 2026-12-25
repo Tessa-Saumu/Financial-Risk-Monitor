@@ -8,10 +8,11 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["DatabasePath", "pbi_reviews", "pbi_portfolio_risk", "pbi_asset_risk", "pbi_holdings", "pbi_policy_checks", "pbi_risk_changes", "pbi_events", "pbi_contributions", "pbi_diversification", "pbi_correlations"]
+annotation PBI_QueryOrder = ["DatabasePath", "pbi_assets", "pbi_reviews", "pbi_portfolio_risk", "pbi_asset_risk", "pbi_holdings", "pbi_policy_checks", "pbi_risk_changes", "pbi_events", "pbi_contributions", "pbi_diversification", "pbi_correlations"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
+ref table pbi_assets
 ref table pbi_reviews
 ref table pbi_portfolio_risk
 ref table pbi_asset_risk

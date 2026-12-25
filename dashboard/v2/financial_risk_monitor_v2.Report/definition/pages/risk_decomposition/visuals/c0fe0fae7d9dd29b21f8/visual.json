@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "pbi_contributions"
+                      "Entity": "pbi_assets"
                     }
                   },
                   "Property": "ticker"
                 }
               },
-              "queryRef": "pbi_contributions.ticker",
+              "queryRef": "pbi_assets.ticker",
               "nativeQueryRef": "ticker",
               "displayName": "Ticker"
             }
@@ -121,6 +121,39 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'A share of risk above the weight means the holding adds more risk than its size suggests. Right-click a bar to drill through.'"
                 }
               }
             }

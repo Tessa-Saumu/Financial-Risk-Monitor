@@ -76,3 +76,9 @@ SELECT k.calculation_run_id, k.event_id, k.event_date, k.event_type,
     k.status_since, k.rule_version
 FROM risk_events k JOIN pbi_reviews r USING (calculation_run_id);
 """
+
+# One row per holding, plus the portfolio itself. The report uses it to filter and drill through by asset.
+ASSET_VIEW = """
+CREATE VIEW pbi_assets AS
+SELECT 'Portfolio' AS ticker UNION SELECT ticker FROM pbi_holdings;
+"""

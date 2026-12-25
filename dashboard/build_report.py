@@ -8,9 +8,9 @@ import json
 import uuid
 from pathlib import Path
 
-from dashboard.model import DATE, DIMENSION, KEY, NUMBER, TABLES, WHOLE, Table
+from dashboard.model import ASSETS, DATE, DIMENSION, KEY, NUMBER, TABLES, WHOLE, Table
 from dashboard.pages import PAGES
-from dashboard.visuals import Page, Visual
+from dashboard.visuals import Page, Visual, field
 
 NAME = "financial_risk_monitor_v2"
 OUTPUT = Path(__file__).parent / "v2"
@@ -72,9 +72,11 @@ def _model_files() -> dict[str, str]:
              f"annotation PBI_QueryOrder = {json.dumps(['DatabasePath', *names])}", "",
              'annotation PBI_ProTooling = ["DevMode"]', "", *(f"ref table {n}" for n in names), ""]
     # Many-to-one and single-direction are the TMDL defaults.
-    relationships = [line for name in names if name != DIMENSION for line in (
-        f"relationship {_guid('relationship', name)}", f"\tfromColumn: {name}.{KEY}",
-        f"\ttoColumn: {DIMENSION}.{KEY}", "")]
+    links = [(t.name, KEY, DIMENSION, KEY) for t in TABLES if KEY in t.columns and t.name != DIMENSION]
+    links += [(t.name, t.asset, ASSETS, "ticker") for t in TABLES if t.asset]
+    relationships = [line for table, column, dimension, key in links for line in (
+        f"relationship {_guid('relationship', table, *([] if dimension == DIMENSION else [dimension]))}",
+        f"\tfromColumn: {table}.{column}", f"\ttoColumn: {dimension}.{key}", "")]
     parameter = [f'expression DatabasePath = "{PLACEHOLDER_PATH}" meta '
                  '[IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]',
                  f"\tlineageTag: {_guid('DatabasePath')}", "", "\tannotation PBI_ResultType = Text", ""]
@@ -95,6 +97,17 @@ def visual_json(page: Page, visual: Visual, order: int) -> tuple[str, dict]:
     if visual.filters:
         content["filterConfig"] = {"filters": list(visual.filters)}
     return name, content
+
+
+def _drill_through(page: Page) -> dict:
+    """Make the page a drill-through target. It stays visible and shows everything when opened directly."""
+    if not page.drill_field:
+        return {}
+    name, source = f"{page.key}_drill", field(page.drill_field)
+    return {"filterConfig": {"filters": [{"name": name, "field": source, "type": "Categorical", "howCreated": "User"}]},
+            "pageBinding": {"name": f"{page.key}_binding", "type": "Drillthrough", "referenceScope": "Default",
+                            "parameters": [{"name": f"Param_{name}", "boundFilter": name, "fieldExpr": source}]},
+            "type": "Drillthrough"}
 
 
 def _report_files() -> dict[str, str]:
@@ -118,7 +131,7 @@ def _report_files() -> dict[str, str]:
         folder = f"pages/{page.key}"
         files[f"{folder}/page.json"] = _json({
             "$schema": f"{REPORT_SCHEMAS}/page/2.1.0/schema.json", "name": page.key, "displayName": page.title,
-            "displayOption": "FitToPage", "height": 720, "width": 1280})
+            "displayOption": "FitToPage", "height": 720, "width": 1280, **_drill_through(page)})
         for order, visual in enumerate(page.visuals):
             name, content = visual_json(page, visual, order)
             files[f"{folder}/visuals/{name}/visual.json"] = _json(content)

@@ -1,6 +1,14 @@
 table pbi_asset_risk
 	lineageTag: b70004b6-491c-5b48-906e-6babf95992cd
 
+	measure 'Asset Volatility' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(HASONEVALUE(pbi_assets[ticker]), SELECTEDVALUE(pbi_asset_risk[volatility])), BLANK())
+		formatString: 0.0%
+		lineageTag: 6c44a52d-7cb8-5b37-817b-01cb97eee925
+
+	measure 'Asset Drawdown' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(HASONEVALUE(pbi_assets[ticker]), SELECTEDVALUE(pbi_asset_risk[current_drawdown])), BLANK())
+		formatString: 0.0%
+		lineageTag: 4c268da7-6725-5268-a7b4-8b6d4b8f33ae
+
 	column calculation_run_id
 		dataType: string
 		isHidden
