@@ -46,3 +46,8 @@
 | 2026-12-25 | #29 | Store percentile bands and 20 sample paths, not every path | 300,000 rows per scenario would not add information to the report |
 | 2026-12-25 | #29 | Crypto-only portfolios use calendar-day path dates, others weekdays | matches the interval of the resampled returns |
 | 2026-12-25 | #29 | An unavailable scenario is stored with a reason and no metrics | one missing input must not hide the other scenarios |
+| 2026-12-25 | #30 | Both replay windows run from the S&P 500 closing peak to its closing trough, with both price dates included | Exact, reproducible dates; the choice after the event is documented |
+| 2026-12-25 | #30 | A replay is one actual path and is never resampled | Bootstrapping would lose the real order of the joint returns |
+| 2026-12-25 | #30 | Short replays keep return and drawdown, and leave volatility, VaR, CVaR, score, contributions and effective bets NULL with a reason | 23 returns are below the 126 minimum |
+| 2026-12-25 | #30 | A replay is unavailable if any holding lacks a price in the window or the session count is wrong | A window must never be shortened silently |
+| 2026-12-25 | #30 | Replays are compared only with the same weights over the latest window of equal length | The 252-day baseline has a different horizon |
