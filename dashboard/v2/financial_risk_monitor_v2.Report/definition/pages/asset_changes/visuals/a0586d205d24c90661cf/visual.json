@@ -30,7 +30,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Each row is one holding on its own, not its share of portfolio risk.",
+                    "value": "On a risk page, right-click an asset and choose Drill through to see it alone.",
                     "textStyle": {
                       "fontSize": "10pt"
                     }
