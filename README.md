@@ -50,7 +50,7 @@ Live data on 25 December 2026, with a synthetic sample portfolio.
 
 ![Scenario Lab](assets/v2_scenario_lab.png)
 
-For comparison, [this portfolio is within policy](assets/v2_portfolio_review_within_policy.png).
+For comparison: [a portfolio within policy](assets/v2_portfolio_review_within_policy.png), and [a test review with a check that could not be made](assets/v2_portfolio_review_unknown.png), which is shown as unknown, never as healthy.
 
 ```mermaid
 flowchart LR
