@@ -43,7 +43,7 @@ All rows come from one query, `allocation_result`, so the inputs, IDs and values
 - Desktop may run the script several times for previews. The same input gives the same scenario ID and is stored once.
 - Even a preview stores a valid scenario, including the starting example.
 - **Invalid input:** the status says NOT EVALUATED with the reason, and nothing is stored. Earlier results appear only in "Earlier stored results" (the latest 50).
-- **Script failure** (wrong `ProjectPath`, missing package): Desktop shows an error and keeps the previously loaded result (check). Compare `refreshed_at` with the time of your refresh.
+- **Script failure** (wrong `ProjectPath`, wrong Python folder, missing package): the status says NOT EVALUATED with the error, and every other table still refreshes. "Access is denied" usually means Desktop is set to the Microsoft Store Python, which it cannot start. Choose another Python folder (step 2).
 - **Locked database:** Python tries three times, waiting up to 5 seconds each time, then reports the lock. Close the other program and refresh.
 
 ## The same calculation from the command line
