@@ -32,17 +32,14 @@ def _json(content: dict) -> str:
 
 
 def _query(table: Table) -> list[str]:
-<<<<<<< HEAD
-    if table.query:
-        return list(table.query)
-=======
     """Read every column as text and convert it here.
 
     Power BI's ODBC import loads NULL numbers as 0 when a column starts with
     NULL, which would show missing data as zero risk.
     """
+    if table.query:
+        return list(table.query)
     columns = ", ".join(f"COALESCE(CAST({name} AS TEXT), '') AS {name}" for name in table.columns)
->>>>>>> v2-26-risk-decomposition
     types = ", ".join(f'{{"{name}", {M_TYPES.get(kind, "type text")}}}' for name, kind in table.columns.items())
     return ["let",
             '    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", '
