@@ -310,6 +310,52 @@ CREATE TABLE correlations (
 ALTER TABLE risk_events ADD COLUMN lookback_change REAL;
 """
 
+ALLOCATIONS = """
+CREATE TABLE allocations (
+    calculation_run_id    TEXT NOT NULL,
+    scenario_id           TEXT NOT NULL,
+    baseline_scenario_id  TEXT NOT NULL,
+    source                TEXT NOT NULL CHECK (source IN ('manual', 'heuristic')),
+    change_mode           TEXT NOT NULL,
+    funding_rule          TEXT NOT NULL,
+    turnover              REAL NOT NULL,
+    outcome               TEXT NOT NULL CHECK (outcome IN
+                          ('within_policy', 'not_verified', 'improved_but_breaching', 'breaching')),
+    evaluated_at          TEXT NOT NULL,
+    PRIMARY KEY (calculation_run_id, scenario_id),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES scenarios ON DELETE CASCADE
+);
+CREATE TABLE allocation_weights (
+    calculation_run_id  TEXT NOT NULL,
+    scenario_id         TEXT NOT NULL,
+    ticker              TEXT NOT NULL,
+    current_weight      REAL NOT NULL,
+    proposed_weight     REAL NOT NULL,
+    effective_weight    REAL NOT NULL,
+    PRIMARY KEY (calculation_run_id, scenario_id, ticker),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES allocations ON DELETE CASCADE
+);
+CREATE VIEW allocation_comparison AS
+SELECT a.calculation_run_id, a.scenario_id, s.scenario_name, a.source, a.outcome, a.turnover, m.metric,
+       m.baseline_value, m.scenario_value, m.scenario_value - m.baseline_value AS change,
+       (m.scenario_value - m.baseline_value) / NULLIF(ABS(m.baseline_value), 0) AS relative_change
+FROM allocations a
+JOIN scenarios s USING (calculation_run_id, scenario_id)
+JOIN (
+    SELECT c.calculation_run_id, c.scenario_id, b.scenario_id AS baseline_id, v.metric,
+           CASE v.metric WHEN 'volatility' THEN b.portfolio_volatility WHEN 'var_95' THEN b.portfolio_var
+                WHEN 'cvar_95' THEN b.portfolio_cvar WHEN 'max_drawdown' THEN b.portfolio_drawdown
+                WHEN 'risk_score' THEN b.risk_score ELSE b.effective_bets END AS baseline_value,
+           CASE v.metric WHEN 'volatility' THEN c.portfolio_volatility WHEN 'var_95' THEN c.portfolio_var
+                WHEN 'cvar_95' THEN c.portfolio_cvar WHEN 'max_drawdown' THEN c.portfolio_drawdown
+                WHEN 'risk_score' THEN c.risk_score ELSE c.effective_bets END AS scenario_value
+    FROM scenarios c JOIN scenarios b USING (calculation_run_id)
+    CROSS JOIN (SELECT 'volatility' AS metric UNION ALL SELECT 'var_95' UNION ALL SELECT 'cvar_95'
+                UNION ALL SELECT 'max_drawdown' UNION ALL SELECT 'risk_score' UNION ALL SELECT 'effective_bets') v
+) m ON m.calculation_run_id = a.calculation_run_id AND m.scenario_id = a.scenario_id
+   AND m.baseline_id = a.baseline_scenario_id;
+"""
+
 MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "portfolio core", CORE),
     (2, "simulation summaries", SIMULATIONS),
@@ -317,6 +363,7 @@ MIGRATIONS: list[tuple[int, str, str]] = [
     (4, "macro context and vintages", MACRO),
     (6, "diversification and correlations", DIVERSIFICATION),
     (7, "scenario results", SCENARIO_RESULTS),
+    (12, "allocation candidates", ALLOCATIONS),
 ]
 
 
