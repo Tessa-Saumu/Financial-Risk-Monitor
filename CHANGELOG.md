@@ -6,3 +6,9 @@
 
 - Added `tests/test_v1_regression.py` and its fixture for V1 returns, VaR, CVaR, drawdown, scores and seeded simulation.
 - Added `docs/v2/baseline.md`, `docs/v2/calculation_contracts.md` and `docs/v2/decision_log.md`.
+
+### #17 Versioned portfolio and risk-policy configuration
+
+- Added `models/portfolio/definition.py`: typed portfolio, holdings and policy with field-specific validation errors.
+- Added `scripts/validate_portfolio.py`, `portfolios/README.md` and three synthetic sample portfolios.
+- Personal portfolio files are ignored by Git.

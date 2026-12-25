@@ -7,3 +7,8 @@
 | 2026-12-25 | #16 | Keep signed VaR and CVaR; use positive losses only for policy and score | Preserves the V1 convention from PR #10 |
 | 2026-12-25 | #16 | Score uses fixed reference values instead of history-fitted scaling | Old scores stay unchanged and scenarios are comparable |
 | 2026-12-25 | #16 | 252-interval window with a 126 minimum | One trading year; half a year is the least accepted for a 5% tail |
+| 2026-12-25 | #17 | Store files in `portfolios/`, not `config/portfolios/` | A `config/` folder would clash with the existing `config.py` module |
+| 2026-12-25 | #17 | Version IDs are content hashes | An edit cannot reuse an old version by mistake |
+| 2026-12-25 | #17 | Holdings are a list, not a JSON object | JSON objects silently drop duplicate tickers |
+| 2026-12-25 | #17 | Weight sum tolerance is 0.0001 with no rescaling | The analysed portfolio is exactly the submitted one |
+| 2026-12-25 | #17 | Only 95% confidence and a 1-day horizon are accepted | Limits must match the metrics that are calculated |
