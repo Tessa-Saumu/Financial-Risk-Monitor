@@ -62,3 +62,11 @@ A metric without enough data is stored as NULL with a status. It is never shown 
 | Simulation dates start from today's clock | Explicit origin date |
 | Dashboard sliders multiply scores in DAX | Python computes every scenario |
 | Crypto and equity returns cover different intervals | Common valuation dates |
+
+## Policy checks and events
+
+- `distance_to_limit` is positive inside the limit and negative in breach, for upper and lower limits. Equal is within.
+- Severity: `high` at 20% or more past the limit, `medium` below that, `near_limit` with 10% headroom or less, otherwise `none`. A missing metric is `unknown`, never within.
+- Changes compare with the latest valid value at or before 7 and 30 calendar days earlier, at most 5 days older than the target. Percentages change in percentage points and scores in score points.
+- Event status: `active`, `unknown` (cannot be checked now), `resolved`, `reopened`. `first_breached_date` and `event_id` never change. `onset_known = 0` means the breach was already there at the first review.
+- Reviews run out of date order do not rewrite later reviews. Rerun the later dates to update their events.

@@ -26,3 +26,9 @@
 | 2026-12-25 | #21 | An identical complete run is returned as `unchanged`, not recalculated | Reruns are cheap and cannot duplicate history |
 | 2026-12-25 | #21 | `--ingest` reloads the full price history | Keeps one price-adjustment basis per ticker |
 | 2026-12-25 | #21 | Keep `scripts/compute_risk.py` for V1 asset tables and add a separate V2 command | V1 commands and tables keep working |
+| 2026-12-25 | #22 | A value equal to its limit is within policy; positive distance means headroom | One rule for upper and lower limits |
+| 2026-12-25 | #22 | Severity: high at 20% or more over the limit, medium below that, near_limit within 10% of it | Scales with each limit; 17.4% against 14% is high |
+| 2026-12-25 | #22 | Comparison uses the latest value at or before the target date, at most 5 days older | Covers weekends and holidays without hiding gaps |
+| 2026-12-25 | #22 | Changes use constant weights; the effect of a holdings edit is stored separately in run diagnostics | Separates market moves from user edits |
+| 2026-12-25 | #22 | Attention thresholds for a rise: volatility 3 points, CVaR 0.5 points, drawdown 5 points, score 0.10 | Starting values, set in one table in `changes.py` |
+| 2026-12-25 | #22 | A resolved event stays in later reviews and becomes `reopened` if the breach returns | Keeps one identity and first date per breach |

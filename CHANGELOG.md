@@ -35,3 +35,10 @@
 - Added `pipeline/`: frozen review inputs, calculation stages and all-or-nothing publication.
 - `simulate` and `run_monte_carlo` accept an explicit start date; `run_monte_carlo` also accepts a seed.
 - Added simulation summaries that keep terminal loss and path drawdown probabilities apart.
+
+### #22 Policy breaches, 7/30-day changes and event lifecycles
+
+- Added policy checks with distance to limit, status and severity (`models/portfolio/policy.py`).
+- Added 7 and 30-day changes for the portfolio and each holding, with the actual comparison dates (`models/portfolio/changes.py`).
+- Added event lifecycles that keep identity and first-breach date between reviews (`models/portfolio/events.py`).
+- Added the `policy_checks` and `risk_changes` tables.
