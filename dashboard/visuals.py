@@ -2,10 +2,11 @@
 from dataclasses import dataclass
 from typing import NamedTuple
 
+from dashboard.allocation_input import RESULT
 from dashboard.model import TABLES
 
-_MEASURES = {(t.name, m) for t in TABLES for m in t.measures}
-_COLUMNS = {(t.name, c) for t in TABLES for c in t.columns}
+_MEASURES = {(t.name, m) for t in (*TABLES, RESULT) for m in t.measures}
+_COLUMNS = {(t.name, c) for t in (*TABLES, RESULT) for c in t.columns}
 
 
 class Box(NamedTuple):
@@ -113,11 +114,12 @@ def page_button(key: str, box: Box, label: str, page_name: str) -> Visual:
                              "visualContainerObjects": {"visualLink": [{"properties": link}]}})
 
 
-def equals(ref: str, value: int) -> dict:
-    """A visual-level filter keeping rows where a whole-number column equals value."""
+def equals(ref: str, value: int | str) -> dict:
+    """A visual-level filter keeping rows where a whole-number or text column equals value."""
+    constant = f"{value}L" if isinstance(value, int) else literal(value)["expr"]["Literal"]["Value"]
     table_name, column = ref.split(".", 1)
     source = {"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": column}}
-    condition = {"In": {"Expressions": [source], "Values": [[{"Literal": {"Value": f"{value}L"}}]]}}
+    condition = {"In": {"Expressions": [source], "Values": [[{"Literal": {"Value": constant}}]]}}
     return {"name": f"{column}_equals_{value}", "field": field(ref), "type": "Categorical",
             "filter": {"Version": 2, "From": [{"Name": "t", "Entity": table_name, "Type": 0}],
                        "Where": [{"Condition": condition}]}}

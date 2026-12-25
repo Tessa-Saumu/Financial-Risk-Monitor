@@ -1,0 +1,243 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "5a59c7b63020e0e2f4b8",
+  "position": {
+    "x": 428,
+    "y": 164,
+    "z": 3000,
+    "height": 128,
+    "width": 836,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "allocation_result"
+                    }
+                  },
+                  "Property": "item"
+                }
+              },
+              "queryRef": "allocation_result.item",
+              "nativeQueryRef": "item",
+              "displayName": "Scenario"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "allocation_result"
+                    }
+                  },
+                  "Property": "portfolio_id"
+                }
+              },
+              "queryRef": "allocation_result.portfolio_id",
+              "nativeQueryRef": "portfolio_id",
+              "displayName": "Portfolio"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "allocation_result"
+                    }
+                  },
+                  "Property": "scenario_id"
+                }
+              },
+              "queryRef": "allocation_result.scenario_id",
+              "nativeQueryRef": "scenario_id",
+              "displayName": "Scenario ID"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "allocation_result"
+                    }
+                  },
+                  "Property": "input_hash"
+                }
+              },
+              "queryRef": "allocation_result.input_hash",
+              "nativeQueryRef": "input_hash",
+              "displayName": "Input hash"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "allocation_result"
+                    }
+                  },
+                  "Property": "evaluated_at"
+                }
+              },
+              "queryRef": "allocation_result.evaluated_at",
+              "nativeQueryRef": "evaluated_at",
+              "displayName": "Calculated"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "allocation_result"
+                    }
+                  },
+                  "Property": "refreshed_at"
+                }
+              },
+              "queryRef": "allocation_result.refreshed_at",
+              "nativeQueryRef": "refreshed_at",
+              "displayName": "Refreshed"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "allocation_result"
+                    }
+                  },
+                  "Property": "calculation_run_id"
+                }
+              },
+              "queryRef": "allocation_result.calculation_run_id",
+              "nativeQueryRef": "calculation_run_id",
+              "displayName": "Review run ID"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'What was evaluated (UTC times)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "section_equals_status",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "allocation_result"
+              }
+            },
+            "Property": "section"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "allocation_result",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "section"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'status'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

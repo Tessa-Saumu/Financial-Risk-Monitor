@@ -2,7 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
   "pageOrder": [
     "portfolio_review",
-    "asset_changes"
+    "asset_changes",
+    "allocation_input"
   ],
   "activePageName": "portfolio_review"
 }

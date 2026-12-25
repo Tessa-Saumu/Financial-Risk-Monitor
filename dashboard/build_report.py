@@ -8,6 +8,7 @@ import json
 import uuid
 from pathlib import Path
 
+from dashboard.allocation_input import PARAMETERS, RESULT, input_m, parameter_m
 from dashboard.model import DATE, DIMENSION, KEY, NUMBER, TABLES, WHOLE, Table
 from dashboard.pages import PAGES
 from dashboard.visuals import Page, Visual
@@ -31,6 +32,8 @@ def _json(content: dict) -> str:
 
 
 def _query(table: Table) -> list[str]:
+    if table.query:
+        return list(table.query)
     types = ", ".join(f'{{"{name}", {M_TYPES.get(kind, "type text")}}}' for name, kind in table.columns.items())
     return ["let",
             '    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", '
@@ -48,7 +51,8 @@ def table_tmdl(table: Table) -> str:
         lines += [f"\t\tlineageTag: {_guid(table.name, 'measure', name)}", ""]
     for name, kind in table.columns.items():
         lines += [f"\tcolumn {name}", f"\t\tdataType: {kind}"]
-        lines += [f"\t\tformatString: {FORMATS[kind]}"] if kind in FORMATS else []
+        style = table.formats.get(name) or FORMATS.get(kind)
+        lines += [f"\t\tformatString: {style}"] if style else []
         lines += ["\t\tisHidden"] if name == KEY and table.name != DIMENSION else []
         lines += [f"\t\tlineageTag: {_guid(table.name, name)}", "\t\tsummarizeBy: none", f"\t\tsourceColumn: {name}",
                   "", "\t\tannotation SummarizationSetBy = User", ""]
@@ -59,11 +63,12 @@ def table_tmdl(table: Table) -> str:
 
 def _model_files() -> dict[str, str]:
     names = [t.name for t in TABLES]
+    inputs = [*PARAMETERS, "allocation_input", RESULT.name]
     model = ["model Model", "\tculture: en-US", "\tdefaultPowerBIDataSourceVersion: powerBI_V3",
              "\tsourceQueryCulture: en-US", "\tdataAccessOptions", "\t\tlegacyRedirects",
              "\t\treturnErrorValuesAsNull", "", "annotation __PBI_TimeIntelligenceEnabled = 0", "",
-             f"annotation PBI_QueryOrder = {json.dumps(['DatabasePath', *names])}", "",
-             'annotation PBI_ProTooling = ["DevMode"]', "", *(f"ref table {n}" for n in names), ""]
+             f"annotation PBI_QueryOrder = {json.dumps(['DatabasePath', *names, *inputs])}", "",
+             'annotation PBI_ProTooling = ["DevMode"]', "", *(f"ref table {n}" for n in (*names, RESULT.name)), ""]
     # Many-to-one and single-direction are the TMDL defaults.
     relationships = [line for name in names if name != DIMENSION for line in (
         f"relationship {_guid('relationship', name)}", f"\tfromColumn: {name}.{KEY}",
@@ -71,11 +76,16 @@ def _model_files() -> dict[str, str]:
     parameter = [f'expression DatabasePath = "{PLACEHOLDER_PATH}" meta '
                  '[IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]',
                  f"\tlineageTag: {_guid('DatabasePath')}", "", "\tannotation PBI_ResultType = Text", ""]
+    for name in PARAMETERS:
+        parameter += [f"expression {name} = {parameter_m(name)}", f"\tlineageTag: {_guid(name)}", "",
+                      "\tannotation PBI_ResultType = Text", ""]
+    parameter += ["expression allocation_input =", *(f"\t\t{line}" for line in input_m()),
+                  f"\tlineageTag: {_guid('allocation_input')}", "", "\tannotation PBI_ResultType = Table", ""]
     return {
         "database.tmdl": "database\n\tcompatibilityLevel: 1600\n",
         "model.tmdl": "\n".join(model), "relationships.tmdl": "\n".join(relationships),
         "expressions.tmdl": "\n".join(parameter),
-        **{f"tables/{t.name}.tmdl": table_tmdl(t) for t in TABLES},
+        **{f"tables/{t.name}.tmdl": table_tmdl(t) for t in (*TABLES, RESULT)},
     }
 
 

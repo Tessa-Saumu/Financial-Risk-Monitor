@@ -2,3 +2,42 @@ expression DatabasePath = "C:\FinancialRiskMonitor\database\financial_risk.db" m
 	lineageTag: 55a4ec4e-a97e-5bb1-ba70-10d11a951a2d
 
 	annotation PBI_ResultType = Text
+
+expression ProjectPath = "C:\FinancialRiskMonitor" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 79ba69ae-75bb-5da6-b644-f1045131bfc8
+
+	annotation PBI_ResultType = Text
+
+expression AllocationPortfolio = "sample_concentrated" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]
+	lineageTag: 8637ca29-11b5-5861-a9f0-06c6f4eedb17
+
+	annotation PBI_ResultType = Text
+
+expression AllocationRunId = "" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]
+	lineageTag: f67c7426-2000-5d09-a8ca-92aff8f5bcf1
+
+	annotation PBI_ResultType = Text
+
+expression AllocationName = "Halve bitcoin into bonds" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 150e0aff-2703-5183-8608-074332e961f6
+
+	annotation PBI_ResultType = Text
+
+expression AllocationMode = "relative_change" meta [IsParameterQuery=true, List={"target_weights", "relative_change", "percentage_points"}, DefaultValue="relative_change", Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 5bb2b48e-9c55-5b8a-a416-a9e7dd264400
+
+	annotation PBI_ResultType = Text
+
+expression AllocationFundingRule = "tickers" meta [IsParameterQuery=true, List={"none", "proportional", "tickers"}, DefaultValue="tickers", Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1aa7335b-7881-532f-af63-a982cafd6cff
+
+	annotation PBI_ResultType = Text
+
+expression allocation_input =
+		let
+		    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("ASgA1/9bWyJCVEMtVVNEIiwiLTAuNSIsIiJdLFsiVExUIiwiIiwiMS4wIl1d", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [ticker = _t, value = _t, funding_share = _t])
+		in
+		    Source
+	lineageTag: fbfe2a02-9583-53c9-9727-ce88c7a8b05c
+
+	annotation PBI_ResultType = Table

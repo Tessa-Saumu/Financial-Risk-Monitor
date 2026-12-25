@@ -189,6 +189,23 @@ def add_scenario(conn: sqlite3.Connection, run_id: str, scenario_id: str, output
         for table, rows in outputs.items():
             insert_rows(conn, table, [{"calculation_run_id": run_id, **row} for row in rows])
     return True
+
+
+def allocation_time(conn: sqlite3.Connection, run_id: str, scenario_id: str) -> str:
+    """When a stored allocation was first evaluated."""
+    return conn.execute("SELECT evaluated_at FROM allocations WHERE calculation_run_id = ? AND scenario_id = ?",
+                        (run_id, scenario_id)).fetchone()[0]
+
+
+def stored_allocations(conn: sqlite3.Connection) -> list[dict]:
+    """The 50 most recent stored allocations, newest first."""
+    return _records(conn, """
+        SELECT a.evaluated_at, a.scenario_id, a.calculation_run_id, a.outcome, s.scenario_name, r.portfolio_id
+        FROM allocations a JOIN scenarios s USING (calculation_run_id, scenario_id)
+        JOIN calculation_runs r USING (calculation_run_id)
+        ORDER BY a.evaluated_at DESC LIMIT 50""", ())
+
+
 def dashboard_headlines(conn: sqlite3.Connection) -> list[dict]:
     """Headline values of the latest complete run per portfolio and date, read from the base tables.
 

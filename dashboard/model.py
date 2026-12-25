@@ -11,7 +11,8 @@ class Table:
     name: str
     columns: dict[str, str]  # column -> model data type
     measures: dict[str, str] = field(default_factory=dict)  # measure -> DAX
-    formats: dict[str, str] = field(default_factory=dict)  # numeric measure -> format string
+    formats: dict[str, str] = field(default_factory=dict)  # numeric measure or column -> format string
+    query: tuple[str, ...] = ()  # M lines, when the source is not the pbi_ view of the same name
 
 
 def _columns(text: str = "", whole: str = "", number: str = "", date: str = "") -> dict[str, str]:
