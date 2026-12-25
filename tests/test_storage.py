@@ -10,7 +10,7 @@ from database.migrations import MIGRATIONS, migrate
 from database.queries import load_portfolio, load_prices, publish_run, record_failure, save_portfolio
 from models.portfolio.definition import parse_portfolio
 from scripts.init_db import init_db
-from scripts.migrate_db import main
+from scripts.migrate_db import back_up, main
 
 
 def portfolio(pid="p1", spy=0.6, as_of="2026-01-02", limit=0.14, effective="2026-01-02"):
@@ -166,3 +166,28 @@ def test_import_command_is_all_or_nothing(tmp_path):
     assert main(["--db", path, "--import", str(good), str(bad)]) == 1
     assert not Path(path).exists()
     assert main(["--db", path, "--import", str(good)]) == 0
+
+
+def test_reimporting_an_earlier_version_makes_it_effective_again(conn):
+    first, second = portfolio(spy=0.6, limit=0.14), portfolio(spy=0.3, limit=0.20)  # same dates
+    for p in (first, second, first):
+        save_portfolio(conn, p)
+    assert load_portfolio(conn, "p1", "2026-02-02") == first
+
+
+def test_interrupted_backup_is_made_again(tmp_path, monkeypatch):
+    db = tmp_path / "v1.db"
+    init_db(str(db))
+
+    class Broken(sqlite3.Connection):
+        def backup(self, *args, **kwargs):
+            raise sqlite3.OperationalError("disk full")
+
+    connect_ = sqlite3.connect
+    with monkeypatch.context() as m:
+        m.setattr("scripts.migrate_db.sqlite3.connect", lambda path: connect_(path, factory=Broken))
+        with pytest.raises(sqlite3.OperationalError):
+            back_up(str(db))
+    target = back_up(str(db))
+    assert target is not None and target.exists() and not target.with_suffix(".partial").exists()
+    assert back_up(str(db)) is None

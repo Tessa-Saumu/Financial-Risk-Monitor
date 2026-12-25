@@ -106,8 +106,11 @@ def _result_rows(outcome: AllocationOutcome) -> list[dict]:
     return rows
 
 
-def _stored_rows(path: str, current_id: str | None) -> list[dict]:
-    """Earlier successful evaluations. Unreadable history never hides the current status."""
+def _stored_rows(path: str, current: tuple[str | None, str | None]) -> list[dict]:
+    """Earlier successful evaluations, without the current (run ID, scenario ID).
+
+    Unreadable history never hides the current status.
+    """
     try:
         with connect(path, LOCK_TIMEOUT_SECONDS) as conn:
             stored = queries.stored_allocations(conn)
@@ -116,7 +119,8 @@ def _stored_rows(path: str, current_id: str | None) -> list[dict]:
     return [{"section": "stored", "item": s["scenario_name"], "detail": s["outcome"], "evaluation_status": "stored",
              "message": "Earlier result, not the current input", "portfolio_id": s["portfolio_id"],
              "calculation_run_id": s["calculation_run_id"], "scenario_id": s["scenario_id"],
-             "evaluated_at": s["evaluated_at"]} for s in stored if s["scenario_id"] != current_id]
+             "evaluated_at": s["evaluated_at"]} for s in stored
+            if (s["calculation_run_id"], s["scenario_id"]) != current]
 
 
 def _database_error(exc: sqlite3.Error) -> str:
@@ -154,7 +158,7 @@ def run(allocation_input: pd.DataFrame, allocation_settings: pd.DataFrame) -> pd
                 "detail": ", ".join(f"{k} {r[k]}" for k in ("value", "funding_share") if r[k] is not None)}
                for r in rows]
     result += _result_rows(outcome) if outcome else []
-    result = [{**current, **row} for row in result] + (_stored_rows(path, scenario_id) if found else [])
+    result = [{**current, **row} for row in result] + (_stored_rows(path, (run_id, scenario_id)) if found else [])
     frame = pd.DataFrame(result, columns=COLUMNS).assign(refreshed_at=queries.utc_now())
     for column in ("before_value", "after_value", "limit_value"):
         frame[column] = frame[column].astype(float)

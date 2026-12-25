@@ -102,9 +102,9 @@ def test_covariance_matches_hand_calculation():
     assert np.isnan(correlation(returns.assign(B=0.0)).loc["A", "B"])
 
 
-def _download(price):
+def _download(price, periods=3):
     def fake(**kwargs):
-        days = pd.bdate_range("2024-01-01", periods=3)
+        days = pd.bdate_range("2024-01-01", periods=periods)
         return pd.DataFrame({c: price for c in ("Open", "High", "Low", "Close", "Volume")}, index=days)
     return fake
 
@@ -121,3 +121,15 @@ def test_full_refresh_replaces_history_on_one_price_basis(tmp_path):
         assert conn.execute("SELECT DISTINCT close FROM raw_prices").fetchall() == [(50.0,)]
         assert conn.execute("SELECT price_basis, load_type FROM price_metadata").fetchall() == [
             ("yahoo_auto_adjusted_close", "full")]
+
+
+def test_full_refresh_keeps_history_when_the_download_is_short(tmp_path):
+    db = str(tmp_path / "p.db")
+    init_db(db)
+    with patch("scripts.ingest_prices.TICKERS", ["SPY"]), patch("scripts.ingest_prices.MIN_TICKERS_REQUIRED", 1):
+        with patch("scripts.ingest_prices.yf.download", _download(100.0, 100)):
+            ingest_prices(db)
+        with patch("scripts.ingest_prices.yf.download", _download(50.0, 5)), pytest.raises(RuntimeError):
+            ingest_prices(db, full_refresh=True)
+    with closing(sqlite3.connect(db)) as conn:
+        assert conn.execute("SELECT COUNT(*), MIN(close) FROM raw_prices").fetchone() == (100, 100.0)

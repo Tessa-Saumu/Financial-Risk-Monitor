@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from database.connection import connect
-from database.queries import save_portfolio
+from database.queries import latest_run, refresh_status, save_portfolio
 from models.monte_carlo.simulation import path_statistics, simulate
 from pipeline.context import ReviewSettings
 from pipeline.review import run_review
@@ -153,3 +153,43 @@ def test_command_runs_all_active_portfolios(tmp_path, capsys):
     assert main(["--db", path]) == 0
     assert capsys.readouterr().out.count("complete") == 2
     assert main(["--db", path, "--portfolio", "ghost"]) == 1
+
+
+def test_unchanged_rerun_becomes_the_latest_again(conn):
+    first, other = review(conn), review(conn, seed=7)
+    assert latest_run(conn, "p1") == other.run_id
+    again = review(conn)
+    assert (again.status, again.run_id, latest_run(conn, "p1")) == ("unchanged", first.run_id, first.run_id)
+
+
+def test_unchanged_rerun_clears_a_failure_that_was_fixed(conn):
+    review(conn)
+    where = "FROM raw_prices WHERE ticker = 'SPY' AND date > '2024-12-01'"
+    rows = conn.execute(f"SELECT date, ticker, close {where}").fetchall()
+    conn.execute(f"DELETE {where}")
+    assert review(conn).status == "failed" and refresh_status(conn)[0]["failure"]
+    conn.executemany("INSERT INTO raw_prices (date, ticker, close) VALUES (?, ?, ?)", rows)
+    assert review(conn).status == "unchanged" and refresh_status(conn)[0]["failure"] is None
+
+
+def test_failed_review_of_an_old_date_does_not_hide_the_current_status(conn):
+    review(conn)
+    assert review(conn, as_of="2023-02-01").status == "failed"
+    assert refresh_status(conn)[0]["failure"] is None
+
+
+@pytest.mark.parametrize("broken, reviews, message", [
+    ("ingest_macro", 1, "Macro data not fully updated"), ("ingest_prices", 0, "Price download failed")])
+def test_ingestion_failure_is_reported(tmp_path, monkeypatch, capsys, broken, reviews, message):
+    path = build_database(str(tmp_path / "i.db"), [make_portfolio("p1")])
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("no download")
+
+    monkeypatch.setattr("scripts.ingest_prices.ingest_prices", lambda *args, **kwargs: None)
+    monkeypatch.setattr("scripts.ingest_macro.ingest_macro", lambda *args, **kwargs: None)
+    monkeypatch.setattr(f"scripts.{broken}.{broken}", fail)
+    assert main(["--db", path, "--ingest", "--as-of", AS_OF]) == 1
+    assert message in capsys.readouterr().out
+    with connect(path) as connection:
+        assert len(fetch(connection, "SELECT * FROM latest_reviews")) == reviews

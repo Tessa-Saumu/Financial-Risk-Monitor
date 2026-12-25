@@ -26,11 +26,17 @@ def _iso_date(text: str) -> str:
     return date.fromisoformat(text).isoformat()
 
 
-def _ingest(db_path: str) -> None:
+def _ingest(db_path: str) -> bool:
+    """Reload prices, then macro data. Returns False if macro data failed, because reviews can run without it."""
     from scripts.ingest_macro import ingest_macro
     from scripts.ingest_prices import ingest_prices
     ingest_prices(db_path, full_refresh=True)
-    ingest_macro(db_path)
+    try:
+        ingest_macro(db_path)
+    except (OSError, RuntimeError) as exc:
+        print(f"Macro data not fully updated; reviews use what is stored. {exc}")
+        return False
+    return True
 
 
 def _evaluate(conn: sqlite3.Connection, run_id: str, requests: list[AllocationRequest]) -> bool:
@@ -62,9 +68,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Nothing run. {exc}")
         return 1
     migrate(args.db)
-    if args.ingest:
-        _ingest(args.db)
     failed = False
+    if args.ingest:
+        try:
+            failed = not _ingest(args.db)
+        except RuntimeError as exc:
+            print(f"Nothing run. Price download failed: {exc}")
+            return 1
     with connect(args.db) as conn:
         portfolios = args.portfolio or active_portfolios(conn)
         as_of = args.as_of or latest_price_date(conn)
