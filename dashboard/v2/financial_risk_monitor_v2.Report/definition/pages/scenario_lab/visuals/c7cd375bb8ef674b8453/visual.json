@@ -6,7 +6,7 @@
     "y": 228,
     "z": 11000,
     "height": 190,
-    "width": 500,
+    "width": 570,
     "tabOrder": 11000
   },
   "visual": {
@@ -23,12 +23,12 @@
                       "Entity": "pbi_scenario_checks"
                     }
                   },
-                  "Property": "limit_name"
+                  "Property": "metric_label"
                 }
               },
-              "queryRef": "pbi_scenario_checks.limit_name",
-              "nativeQueryRef": "limit_name",
-              "displayName": "Limit name"
+              "queryRef": "pbi_scenario_checks.metric_label",
+              "nativeQueryRef": "metric_label",
+              "displayName": "Measure"
             },
             {
               "field": {
@@ -117,6 +117,32 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }

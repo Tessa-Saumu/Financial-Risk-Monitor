@@ -55,8 +55,9 @@ table pbi_regime_history
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, component, component_label, state_label, value, review_date FROM pbi_regime_history"),
-				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"component", type text}, {"component_label", type text}, {"state_label", type text}, {"value", type number}, {"review_date", type date}}, "en-US")
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(component AS TEXT), '') AS component, COALESCE(CAST(component_label AS TEXT), '') AS component_label, COALESCE(CAST(state_label AS TEXT), '') AS state_label, COALESCE(CAST(value AS TEXT), '') AS value, COALESCE(CAST(review_date AS TEXT), '') AS review_date FROM pbi_regime_history"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"component", type text}, {"component_label", type text}, {"state_label", type text}, {"value", type number}, {"review_date", type date}}, "en-US")
 				in
 				    Typed
 

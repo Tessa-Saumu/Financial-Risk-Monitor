@@ -62,14 +62,19 @@ def _result_m() -> tuple[str, ...]:
     settings = [*((setting, name) for name, (setting, *_) in PARAMETERS.items()), ("database_path", "DatabasePath")]
     rows = ", ".join(f'{{"{setting}", {name}}}' for setting, name in settings)
     types = ", ".join(f'{{"{c}", type {"number" if kind == NUMBER else "text"}}}' for c, kind in _COLUMN_TYPES.items())
+    empty = {"section": '"status"', "item": '"allocation"', "evaluation_status": '"error"',
+             "message": '"NOT EVALUATED: Python did not run. " & Attempt[Error][Message]'}
+    failed = ", ".join(empty.get(c, "null") for c in _COLUMN_TYPES)
+    columns = ", ".join(f"{c} = nullable {'number' if kind == NUMBER else 'text'}" for c, kind in _COLUMN_TYPES.items())
+    # Without the fallback, one Python failure would block the refresh of every other table.
     return ("let",
             f"    Settings = #table(type table [name = text, value = text], {{{rows}}}),",
-            f"    Source = Python.Execute({m_text(SCRIPT)}, "
-            "[allocation_input = allocation_input, allocation_settings = Settings]),",
-            '    Result = Source{[Name = "allocation_result"]}[Value],',
-            f'    Typed = Table.TransformColumnTypes(Result, {{{types}}}, "en-US")',
+            f"    Attempt = try Table.Buffer(Table.TransformColumnTypes(Python.Execute({m_text(SCRIPT)}, "
+            "[allocation_input = allocation_input, allocation_settings = Settings])"
+            f'{{[Name = "allocation_result"]}}[Value], {{{types}}}, "en-US")),',
+            f"    Failed = #table(type table [{columns}], {{{{{failed}}}}})",
             "in",
-            "    Typed")
+            "    if Attempt[HasError] then Failed else Attempt[Value]")
 
 
 RESULT = Table("allocation_result", _COLUMN_TYPES, {

@@ -28,7 +28,7 @@
               },
               "queryRef": "pbi_scenarios.Path Drawdown",
               "nativeQueryRef": "Path Drawdown",
-              "displayName": "Probability of a fall on the way"
+              "displayName": "Chance of falling on the way"
             }
           ]
         }
@@ -57,7 +57,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "16D"
+                  "Value": "11D"
                 }
               }
             }
@@ -82,7 +82,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Probability of a fall on the way'"
+                  "Value": "'Chance of falling on the way'"
                 }
               }
             },
