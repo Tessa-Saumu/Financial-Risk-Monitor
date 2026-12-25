@@ -52,32 +52,47 @@ def load_portfolio(conn: sqlite3.Connection, portfolio_id: str, as_of: str) -> P
     A review dated before the first version uses the earliest one; the caller
     must label it hypothetical (holdings.as_of_date is later than as_of).
     """
+    if conn.execute("SELECT 1 FROM portfolios WHERE portfolio_id = ?", (portfolio_id,)).fetchone() is None:
+        raise LookupError(f"Portfolio '{portfolio_id}' is not in the database. Import it first.")
+    h_version = _effective(conn, "holdings_versions", "holdings_version", "as_of_date", portfolio_id, as_of)
+    p_version = _effective(conn, "risk_policy", "policy_version", "effective_date", portfolio_id, as_of)
+    return load_portfolio_version(conn, portfolio_id, h_version, p_version)
+
+
+def load_portfolio_version(conn: sqlite3.Connection, portfolio_id: str, h_version: str, p_version: str) -> Portfolio:
+    """Return a portfolio with exactly these holdings and policy versions."""
     row = conn.execute("SELECT portfolio_name, base_currency, active FROM portfolios WHERE portfolio_id = ?",
                        (portfolio_id,)).fetchone()
-    if row is None:
-        raise LookupError(f"Portfolio '{portfolio_id}' is not in the database. Import it first.")
-    h_version, h_date = _effective(conn, "holdings_versions", "holdings_version", "as_of_date", portfolio_id, as_of)
-    p_version, p_date = _effective(conn, "risk_policy", "policy_version", "effective_date", portfolio_id, as_of)
+    h_date = conn.execute("SELECT as_of_date FROM holdings_versions WHERE portfolio_id = ? AND holdings_version = ?",
+                          (portfolio_id, h_version)).fetchone()[0]
     weights = dict(conn.execute(
         "SELECT ticker, weight FROM holdings WHERE portfolio_id = ? AND holdings_version = ? ORDER BY ticker",
         (portfolio_id, h_version)))
-    values = conn.execute(f"SELECT {', '.join(LIMIT_RULES)} FROM risk_policy "
-                          "WHERE portfolio_id = ? AND policy_version = ?", (portfolio_id, p_version)).fetchone()
+    p_date, *values = conn.execute(f"SELECT effective_date, {', '.join(LIMIT_RULES)} FROM risk_policy "
+                                   "WHERE portfolio_id = ? AND policy_version = ?",
+                                   (portfolio_id, p_version)).fetchone()
     limits = {name: value for name, value in zip(LIMIT_RULES, values) if value is not None}
     return Portfolio(portfolio_id, row[0], row[1], bool(row[2]), Holdings(h_date, weights), RiskPolicy(p_date, limits))
 
 
-def _effective(conn, table: str, version: str, dated: str, portfolio_id: str, as_of: str) -> tuple[str, str]:
+def _effective(conn, table: str, version: str, dated: str, portfolio_id: str, as_of: str) -> str:
     return conn.execute(
-        f"SELECT {version}, {dated} FROM {table} WHERE portfolio_id = :pid "
+        f"SELECT {version} FROM {table} WHERE portfolio_id = :pid "
         f"ORDER BY {dated} <= :as_of DESC, CASE WHEN {dated} <= :as_of THEN {dated} END DESC, "
-        f"{dated}, imported_at DESC LIMIT 1", {"pid": portfolio_id, "as_of": as_of}).fetchone()
+        f"{dated}, imported_at DESC LIMIT 1", {"pid": portfolio_id, "as_of": as_of}).fetchone()[0]
 
 
 def load_prices(conn: sqlite3.Connection, as_of: str) -> pd.DataFrame:
     """Return long-format closes (date, ticker, close) on or before as_of."""
     return pd.read_sql("SELECT date, ticker, close FROM raw_prices WHERE date <= ? ORDER BY date, ticker",
                        conn, params=(as_of,))
+
+
+def load_macro(conn: sqlite3.Connection, as_of: str) -> list[tuple[str, str, float]]:
+    """Return (series, observation date, value) rows observed on or before as_of."""
+    return conn.execute("SELECT indicator_name, date, indicator_value FROM raw_macro "
+                        "WHERE date <= ? AND indicator_value IS NOT NULL ORDER BY indicator_name, date",
+                        (as_of,)).fetchall()
 
 
 def publish_run(conn: sqlite3.Connection, run: dict, outputs: Mapping[str, list[dict]]) -> None:
@@ -185,3 +200,42 @@ def dashboard_headlines(conn: sqlite3.Connection) -> list[dict]:
         LEFT JOIN diversification d ON d.calculation_run_id = r.calculation_run_id AND d.window = (
             SELECT MAX(window) FROM diversification m WHERE m.calculation_run_id = r.calculation_run_id)
         WHERE r.recency = 1 ORDER BY r.portfolio_id, r.as_of_date DESC""", ())
+
+
+def latest_run(conn: sqlite3.Connection, portfolio_id: str) -> str:
+    row = conn.execute("SELECT calculation_run_id FROM latest_reviews WHERE portfolio_id = ?", (portfolio_id,)).fetchone()
+    if row is None:
+        raise LookupError(f"Portfolio '{portfolio_id}' has no complete review. Run scripts.run_portfolio_review first.")
+    return row[0]
+
+
+def load_run(conn: sqlite3.Connection, run_id: str) -> dict:
+    """Return a complete run with its parameters decoded."""
+    rows = _records(conn, "SELECT * FROM calculation_runs WHERE calculation_run_id = ? AND status = 'complete'", (run_id,))
+    if not rows:
+        raise LookupError(f"No complete review has run ID '{run_id}'")
+    return {**rows[0], "parameters": json.loads(rows[0]["parameters"])}
+
+
+def scenario_exists(conn: sqlite3.Connection, run_id: str, scenario_id: str) -> bool:
+    return conn.execute("SELECT 1 FROM scenarios WHERE calculation_run_id = ? AND scenario_id = ?",
+                        (run_id, scenario_id)).fetchone() is not None
+
+
+def add_scenario(conn: sqlite3.Connection, run_id: str, scenario_id: str, outputs: Mapping[str, list[dict]]) -> bool:
+    """Add one scenario to a complete run. Returns False if it is already stored."""
+    with transaction(conn):
+        if scenario_exists(conn, run_id, scenario_id):
+            return False
+        for table, rows in outputs.items():
+            insert_rows(conn, table, [{"calculation_run_id": run_id, **row} for row in rows])
+    return True
+
+
+def save_search(conn: sqlite3.Connection, row: dict) -> None:
+    """Store a search result once per review and search ID."""
+    with transaction(conn):
+        known = conn.execute("SELECT 1 FROM allocation_searches WHERE calculation_run_id = ? AND search_id = ?",
+                             (row["calculation_run_id"], row["search_id"])).fetchone()
+        if not known:
+            insert_rows(conn, "allocation_searches", [row])

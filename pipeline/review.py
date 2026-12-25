@@ -9,10 +9,14 @@ from dataclasses import asdict, dataclass
 
 from config import ASSET_CLASS
 from database import queries
+from models.portfolio.macro import CLASSIFIER_VERSION
+from models.portfolio.outlook import OUTLOOK_VERSION
 from models.portfolio.panel import PanelRules, build_panel
 from models.portfolio.policy import RULE_VERSION
+from models.portfolio.regimes import RULE_VERSION as REGIME_RULE_VERSION
 from models.portfolio.risk import CALIBRATION_VERSION
 from pipeline.context import ReviewContext, ReviewSettings
+from pipeline.scenarios import scenario_ids
 from pipeline.stages import STAGES, Stage
 
 CALCULATION_VERSION = "2.0.0"
@@ -33,6 +37,10 @@ def _run_id(run: dict, previous: str | None) -> str:
             "source_fingerprint", "parameters", "seed")
     content = json.dumps([{k: run[k] for k in keys}, previous], sort_keys=True)
     return f"r-{hashlib.sha256(content.encode()).hexdigest()[:16]}"
+
+
+def _fingerprint(rows: Sequence[tuple]) -> str:
+    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()[:16]
 
 
 def _run_stages(ctx: ReviewContext, stages: Sequence[Stage], log: list[dict]) -> dict[str, list[dict]]:
@@ -63,14 +71,23 @@ def run_review(conn: sqlite3.Connection, portfolio_id: str, as_of: str, seed: in
     portfolio = queries.load_portfolio(conn, portfolio_id, as_of)
     if not portfolio.active:
         raise ValueError(f"Portfolio '{portfolio_id}' is inactive")
+    macro_rows = tuple(queries.load_macro(conn, as_of))
     stage_log: list[dict] = []
     run = {
         "portfolio_id": portfolio_id, "as_of_date": as_of,
         "holdings_version": portfolio.holdings.version, "policy_version": portfolio.policy.version,
         "calculation_version": CALCULATION_VERSION, "source_fingerprint": None,
         "window_start": None, "window_end": None,
-        "parameters": {**asdict(settings), **asdict(rules), "score_calibration": CALIBRATION_VERSION,
-                       "policy_rules": RULE_VERSION},
+        "parameters": {
+            **asdict(settings), **asdict(rules),
+            "score_calibration": CALIBRATION_VERSION,
+            "policy_rules": RULE_VERSION,
+            "macro_rules": CLASSIFIER_VERSION,
+            "regime_rules": REGIME_RULE_VERSION,
+            "risk_outlook": OUTLOOK_VERSION,
+            "macro_fingerprint": _fingerprint(macro_rows),
+            "scenarios": scenario_ids(settings),
+        },
         "seed": seed, "confidence": portfolio.policy.confidence, "horizon_days": portfolio.policy.horizon_days,
         "started_at": queries.utc_now(), "diagnostics": {"stages": stage_log},
     }
@@ -84,7 +101,7 @@ def run_review(conn: sqlite3.Connection, portfolio_id: str, as_of: str, seed: in
         run["calculation_run_id"] = _run_id(run, previous and previous.run_id)
         if queries.run_is_complete(conn, run["calculation_run_id"]):
             return ReviewResult(run["calculation_run_id"], "unchanged")
-        ctx = ReviewContext(portfolio, as_of, seed, panel, settings, previous)
+        ctx = ReviewContext(portfolio, as_of, seed, panel, settings, previous, macro_rows)
         run["diagnostics"].update(
             panel=metadata, price_loads=queries.price_load_types(conn, tickers),
             exposure="hypothetical_backfill" if ctx.is_hypothetical else "effective_holdings",

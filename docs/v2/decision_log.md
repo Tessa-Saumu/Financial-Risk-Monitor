@@ -32,17 +32,53 @@
 | 2026-12-25 | #22 | Changes use constant weights; the effect of a holdings edit is stored separately in run diagnostics | Separates market moves from user edits |
 | 2026-12-25 | #22 | Attention thresholds for a rise: volatility 3 points, CVaR 0.5 points, drawdown 5 points, score 0.10 | Starting values, set in one table in `changes.py` |
 | 2026-12-25 | #22 | A resolved event stays in later reviews and becomes `reopened` if the breach returns | Keeps one identity and first date per breach |
-| 2026-12-25 | #24 | Negative contributions are kept and rank last | A hedge must stay visible as a risk reducer |
-| 2026-12-25 | #24 | Volatility at or below 1e-10 counts as zero; components are 0 and percentages undefined | Avoids dividing rounding noise |
-| 2026-12-25 | #25 | Effective bets is the squared diversification ratio | Simple, documented proxy that equals the asset count for equal-risk uncorrelated assets |
-| 2026-12-25 | #25 | Correlation concentration is the weight-product average of pairwise correlations | One explicit formula and denominator |
-| 2026-12-25 | #25 | Events compare two separate 63-interval windows; thresholds are +0.30 correlation and -0.10 benefit | Sampling noise on one pair is about 0.18, so smaller thresholds would raise false events |
 | 2026-12-25 | #23 | V2 report is a text-based Power BI Project next to the unchanged V1 .pbix | the .pbix is binary and cannot be reviewed or merged in Git |
 | 2026-12-25 | #23 | Pages, measures and tables are Python specs and the output is committed | later issues add a page as one module and tests catch drift |
 | 2026-12-25 | #23 | Fact views join pbi_reviews by calculation_run_id only, single direction | one selected review cannot show another portfolio's rows |
 | 2026-12-25 | #23 | Measures return stored values for exactly one review and never aggregate | ratios, scores and limits must not be summed |
 | 2026-12-25 | #23 | Reviews older than 7 days are marked STALE in the report | a quiet dashboard must not look current |
+| 2026-12-25 | #24 | Negative contributions are kept and rank last | A hedge must stay visible as a risk reducer |
+| 2026-12-25 | #24 | Volatility at or below 1e-10 counts as zero; components are 0 and percentages undefined | Avoids dividing rounding noise |
+| 2026-12-25 | #25 | Effective bets is the squared diversification ratio | Simple, documented proxy that equals the asset count for equal-risk uncorrelated assets |
+| 2026-12-25 | #25 | Correlation concentration is the weight-product average of pairwise correlations | One explicit formula and denominator |
+| 2026-12-25 | #25 | Events compare two separate 63-interval windows; thresholds are +0.30 correlation and -0.10 benefit | Sampling noise on one pair is about 0.18, so smaller thresholds would raise false events |
 | 2026-12-25 | #26 | Contribution totals are stored per review in `pbi_diversification` | A ticker filter on the contribution table cannot change them |
 | 2026-12-25 | #26 | The matrix uses the full estimation window only | It matches the covariance behind the contributions, and the 63-interval history is a separate, labelled chart |
 | 2026-12-25 | #26 | "Undefined" and "Unavailable" are different texts | Undefined has no mathematical meaning, unavailable was not stored |
 | 2026-12-25 | #26 | Page buttons are used instead of row drill-through | Drill-through needs page filter bindings that cannot be checked without Desktop |
+| 2026-12-25 | #27 | Assume late-leaning publication lags and label them `assumed_lag_revised_data` | The database has observation dates only and exact ALFRED vintages are not loaded |
+| 2026-12-25 | #27 | Do not use FRED `realtime_start` as a release date | A default request returns the request date |
+| 2026-12-25 | #27 | Keep 35 days as the monthly gap limit, add 7 days for daily series, and list October 2025 as a known gap | A missing month must still be flagged; staleness limits are separate (85 and 100 days) |
+| 2026-12-25 | #27 | A missing month makes a component unknown | Filling it would invent an observation |
+| 2026-12-25 | #27 | Put the macro fingerprint and classifier version in the run parameters | A changed macro input makes a new run while the price fingerprint keeps its meaning |
+| 2026-12-25 | #28 | Match exactly first and allow one mismatch only when exact matches are too few | Keeps the closest comparison and states when it was loosened |
+| 2026-12-25 | #28 | Summarize per episode, with a drawdown reset at each start | Overlapping daily windows are not independent evidence |
+| 2026-12-25 | #28 | List the current episode but leave it out of the statistics | The present should not be compared with itself |
+| 2026-12-25 | #28 | Elevated risk means episode volatility above the full-replay volatility, divided by past episodes | One threshold per portfolio with a clear denominator |
+| 2026-12-25 | #28 | Need 3 known components, 5 past episodes and 126 intervals | Below that no median is shown |
+| 2026-12-25 | #29 | scenario_id is a hash of the definition; registered IDs are part of the run ID | a new or changed scenario never overwrites an earlier review |
+| 2026-12-25 | #29 | Store percentile bands and 20 sample paths, not every path | 300,000 rows per scenario would not add information to the report |
+| 2026-12-25 | #29 | Crypto-only portfolios use calendar-day path dates, others weekdays | matches the interval of the resampled returns |
+| 2026-12-25 | #29 | An unavailable scenario is stored with a reason and no metrics | one missing input must not hide the other scenarios |
+| 2026-12-25 | #30 | Both replay windows run from the S&P 500 closing peak to its closing trough, with both price dates included | Exact, reproducible dates; the choice after the event is documented |
+| 2026-12-25 | #30 | A replay is one actual path and is never resampled | Bootstrapping would lose the real order of the joint returns |
+| 2026-12-25 | #30 | Short replays keep return and drawdown, and leave volatility, VaR, CVaR, score, contributions and effective bets NULL with a reason | 23 returns are below the 126 minimum |
+| 2026-12-25 | #30 | A replay is unavailable if any holding lacks a price in the window or the session count is wrong | A window must never be shortened silently |
+| 2026-12-25 | #30 | Replays are compared only with the same weights over the latest window of equal length | The 252-day baseline has a different horizon |
+| 2026-12-25 | #31 | The rate shock is applied once, in the first simulated interval; daily metrics and score stay equal to the baseline | a one-off loss is not evidence about daily volatility |
+| 2026-12-25 | #31 | 2x volatility is unavailable if a return reaches -100% | clipping would break the exact 2x and 4x relation |
+| 2026-12-25 | #31 | Singular correlation uses a pseudo-inverse and checks the achieved result, with no ridge | a target that cannot be reached is reported, not approximated |
+| 2026-12-25 | #31 | Only TLT has rate sensitivity | no sourced value exists for equities, gold or crypto |
+| 2026-12-25 | #31 | TLT convexity 3.10 is stored as 310 | usual display convention, not confirmed on the iShares page |
+| 2026-12-25 | #32 | A change mode is mandatory | "BTC -50%" can mean half the weight or 50 points |
+| 2026-12-25 | #32 | No default funding rule when weights do not sum to 1.0 | The user decides who absorbs the difference; nothing is rescaled silently |
+| 2026-12-25 | #32 | Results are attached to the review they were tested on, and stored once per request | Baseline and candidate always share the same inputs |
+| 2026-12-25 | #32 | Refuse to evaluate if stored prices changed since the review | The baseline would no longer match |
+| 2026-12-25 | #33 | Use a deterministic beam search ordered by turnover | Simple to explain, needs no optimizer or random seed, and tries small changes first |
+| 2026-12-25 | #33 | Check every candidate again through the normal evaluator before storing it | The search cannot mark its own result as compliant |
+| 2026-12-25 | #33 | Default step 1 point, turnover 30%, 2,000 evaluations | Runs in seconds; each can be changed on the command line |
+| 2026-12-25 | #35 | Do not keep the Prophet risk outlook | Test error was 14.8% below the best baseline, but the 80% band covered 54.4% of outcomes and the written minimum was 70% |
+| 2026-12-25 | #35 | Fix the target, splits and criteria in a commit before the first run | The numbers could not influence the rules |
+| 2026-12-25 | #35 | Treat simple baselines as references, not candidates | The lowest error alone does not make a validated outlook |
+| 2026-12-25 | #35 | Do not tune or recalibrate on the same test period | It has been used once, so a new attempt needs later data |
+| 2026-12-25 | #35 | Keep the V1 Prophet price forecast unchanged | It is a separate capability and not a risk measure |
