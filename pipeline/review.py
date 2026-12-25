@@ -84,7 +84,7 @@ def run_review(conn: sqlite3.Connection, portfolio_id: str, as_of: str, seed: in
             "macro_rules": CLASSIFIER_VERSION,
             "regime_rules": REGIME_RULE_VERSION,
             "scenarios": scenario_ids(settings),
-            "macro_fingerprint": _,
+            "macro_fingerprint": _fingerprint(macro_rows),
         },
         "seed": seed, "confidence": portfolio.policy.confidence, "horizon_days": portfolio.policy.horizon_days,
         "started_at": queries.utc_now(), "diagnostics": {"stages": stage_log},
