@@ -89,7 +89,7 @@ It compares row counts, missing values and totals of every column with SQLite, a
 - [ ] Values match `reconciliation.csv` for two portfolios.
 - [ ] Primary risk drivers on Portfolio Review matches `top_driver` and `top_driver_share`.
 - [ ] Risk Decomposition: selecting a ticker in the bar chart leaves the cards and the reconciliation unchanged.
-- [ ] Risk Decomposition: the reconciliation card ends with "Reconciled" for every review.
+- [ ] Risk Decomposition: the reconciliation card starts with "Reconciled" for every review.
 - [ ] Risk Decomposition: a hedge shows a negative bar and the role Reducer.
 - [ ] Risk Decomposition: a single-holding portfolio shows "Undefined" for weighted correlation, not 0.
 - [ ] Risk Decomposition: the matrix has no totals, and its diagonal is 1.00.
