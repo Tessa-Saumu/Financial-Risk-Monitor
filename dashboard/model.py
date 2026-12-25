@@ -124,6 +124,24 @@ _COMPARED = {"Volatility": ("volatility", "0.0%"), "VaR": ("var_95", "0.0%"), "C
              "Effective Bets": ("effective_bets", "0.00")}
 
 
+def _regime(component: str, dax: str) -> str:
+    return f'CALCULATE({dax}, pbi_macro_context[component] = "{component}")'
+
+
+def _regime_measures(label: str, component: str) -> dict[str, str]:
+    """A state card and its colour. Grey is a known state, amber is unknown or not stored."""
+    state = _regime(component, "SELECTEDVALUE(pbi_macro_context[state])")
+    shown = _regime(component, "SELECTEDVALUE(pbi_macro_context[state_label])")
+    return {f"{label} Regime": one_review(_or_unavailable(shown, "v")),
+            f"{label} Colour": one_review(f'IF(ISBLANK({state}) || {state} = "unknown", "#8A5A00", "#252423")',
+                                          '"#252423"')}
+
+
+def _similar(column: str) -> str:
+    """Never zero when the sample was too small."""
+    return one_review(_or_unavailable(f"SELECTEDVALUE(pbi_regime_summary[{column}])", 'FORMAT(v, "0.0%")'))
+
+
 VOLATILITY_LIMIT = ('CALCULATE(SELECTEDVALUE(pbi_policy_checks[policy_limit]), '
                     'pbi_policy_checks[limit_name] = "max_volatility")')
 
@@ -277,4 +295,67 @@ TABLES = [
         "Replay Value": _chosen("pbi_replay_path", "SELECTEDVALUE(pbi_replay_path[value])")}, {"Replay Value": "0.00"}),
     Table("pbi_allocation_searches", _columns(
         "search_id status outcome_label reason scenario_id searched_at", "evaluations", "turnover")),
+    Table("pbi_macro_context", _columns(
+        "component component_label state state_label unit freshness reason basis_label classifier_version "
+        "previous_state change_label", "is_changed", "value", "observation_date available_date previous_as_of"), {
+        **_regime_measures("Interest rates", "rate_direction"), **_regime_measures("Yield curve", "yield_curve"),
+        **_regime_measures("Inflation", "inflation_trend"), **_regime_measures("VIX", "volatility_regime"),
+        "Regime Value": _row_text("pbi_macro_context", _or_unavailable(
+            "SELECTEDVALUE(pbi_macro_context[value])",
+            'FORMAT(v, "0.00") & IF(SELECTEDVALUE(pbi_macro_context[unit]) = "percentage points", " pp")')),
+        "Macro Summary": one_review(
+            'IF(ISEMPTY(pbi_macro_context), "Unavailable", CONCATENATEX(pbi_macro_context, '
+            'pbi_macro_context[component_label] & ": " & pbi_macro_context[state_label], ", ", '
+            'pbi_macro_context[component_label]))'),
+        "Macro Changes": one_review(
+            'VAR d = SELECTEDVALUE(pbi_macro_context[previous_as_of]) RETURN IF(ISEMPTY(pbi_macro_context), '
+            '"Unavailable", IF(ISBLANK(d), "No earlier review", IF(COUNTROWS(FILTER(pbi_macro_context, '
+            'pbi_macro_context[change_label] = "Unchanged")) = COUNTROWS(pbi_macro_context), "No change", '
+            'CONCATENATEX(FILTER(pbi_macro_context, pbi_macro_context[change_label] <> "Unchanged"), '
+            'pbi_macro_context[component_label] & ": " & IF(pbi_macro_context[is_changed] = 1, '
+            'pbi_macro_context[previous_state] & " to " & pbi_macro_context[state], '
+            'pbi_macro_context[change_label]), ", ", pbi_macro_context[component_label])) & '
+            '" (since " & FORMAT(d, "yyyy-mm-dd") & ")"))'),
+    }),
+    Table("pbi_regime_history", _columns("component component_label state_label", number="value", date="review_date")),
+    Table("pbi_regime_summary", _columns(
+        "status reason match_level left_out exposure_basis basis_label rule_version",
+        "history_observations comparable_observations episode_count episode_observations",
+        "median_volatility median_drawdown worst_drawdown elevated_threshold elevated_frequency",
+        "history_start history_end"), {
+        "Similar Sample": one_review(
+            'IF(ISEMPTY(pbi_regime_summary), "Unavailable", SELECTEDVALUE(pbi_regime_summary[episode_count]) & '
+            '" episodes, " & SELECTEDVALUE(pbi_regime_summary[episode_observations]) & " returns" & '
+            'IF(SELECTEDVALUE(pbi_regime_summary[status]) <> "ok", " (TOO FEW)"))'),
+        "Similar Colour": one_review(
+            'IF(SELECTEDVALUE(pbi_regime_summary[status]) = "ok", "#252423", "#8A5A00")', '"#252423"'),
+        "Similar Median Volatility": _similar("median_volatility"),
+        "Similar Median Drawdown": _similar("median_drawdown"),
+        "Similar Worst Drawdown": _similar("worst_drawdown"),
+        "Similar Elevated Frequency": _similar("elevated_frequency"),
+        "Regime Coverage": _row_text("pbi_regime_summary", (
+            'SELECTEDVALUE(pbi_regime_summary[comparable_observations]) & " of " & '
+            'SELECTEDVALUE(pbi_regime_summary[history_observations]) & " returns comparable, " & '
+            'FORMAT(SELECTEDVALUE(pbi_regime_summary[history_start]), "yyyy-mm-dd") & " to " & '
+            'FORMAT(SELECTEDVALUE(pbi_regime_summary[history_end]), "yyyy-mm-dd")')),
+    }),
+    Table("pbi_regime_episodes", _columns(
+        "elevated_label period_label", "episode observations matched_observations", "volatility max_drawdown",
+        "start_date end_date"), {
+        "Episode Volatility": _row_text("pbi_regime_episodes",
+                                        'FORMAT(SELECTEDVALUE(pbi_regime_episodes[volatility]), "0.0%")'),
+        "Episode Drawdown": _row_text("pbi_regime_episodes",
+                                      'FORMAT(SELECTEDVALUE(pbi_regime_episodes[max_drawdown]), "0.0%")'),
+    }),
+    Table("pbi_risk_outlook", _columns(
+        "status reason method outlook_version", "horizon_intervals", "point lower upper",
+        "origin_date target_start target_end"), {
+        "Outlook": one_review(
+            'IF(SELECTEDVALUE(pbi_risk_outlook[status]) = "ok", "Volatility " & '
+            'FORMAT(SELECTEDVALUE(pbi_risk_outlook[point]), "0.0%") & " (" & '
+            'FORMAT(SELECTEDVALUE(pbi_risk_outlook[lower]), "0.0%") & " to " & '
+            'FORMAT(SELECTEDVALUE(pbi_risk_outlook[upper]), "0.0%") & "), next " & '
+            'SELECTEDVALUE(pbi_risk_outlook[horizon_intervals]) & " intervals", '
+            'COALESCE(SELECTEDVALUE(pbi_risk_outlook[reason]), "validated forward risk outlook unavailable"))'),
+    }),
 ]

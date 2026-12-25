@@ -115,6 +115,10 @@
 - Evaluated a Prophet volatility outlook against four simple baselines on held-out data (`scripts/evaluate_risk_outlook.py`, `docs/v2/risk_outlook_evaluation.md`).
 - Each review stores a `risk_outlook` row (migration 9). It currently reads "validated forward risk outlook unavailable".
 
+### #36 Risk Outlook and Regime page and macro review summary
+
+- Added the Risk Outlook & Regime page, five `pbi_` views (migration 16) and the macro summary on Portfolio Review.
+
 ### #37 Scenario and Rebalancing Lab
 
 - Added the Scenario Lab page and seven views (migration 17)
