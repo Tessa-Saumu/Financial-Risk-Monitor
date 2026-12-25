@@ -1,0 +1,194 @@
+table pbi_regime_summary
+	lineageTag: dac8bbe0-c3d1-5f1d-9f59-d761b7623d97
+
+	measure 'Similar Sample' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(ISEMPTY(pbi_regime_summary), "Unavailable", SELECTEDVALUE(pbi_regime_summary[episode_count]) & " episodes, " & SELECTEDVALUE(pbi_regime_summary[episode_observations]) & " returns" & IF(SELECTEDVALUE(pbi_regime_summary[status]) <> "ok", " (TOO FEW)")), "Select one review")
+		lineageTag: 10b969d9-00fb-5fdb-8b75-41bafa9cb18f
+
+	measure 'Similar Colour' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(SELECTEDVALUE(pbi_regime_summary[status]) = "ok", "#252423", "#8A5A00"), "#252423")
+		lineageTag: 97151e78-48b3-574f-a926-f5bf4d12a34f
+
+	measure 'Similar Median Volatility' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR v = SELECTEDVALUE(pbi_regime_summary[median_volatility]) RETURN IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.0%")), "Select one review")
+		lineageTag: bc48f856-57dd-5b73-a607-342dabc88e24
+
+	measure 'Similar Median Drawdown' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR v = SELECTEDVALUE(pbi_regime_summary[median_drawdown]) RETURN IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.0%")), "Select one review")
+		lineageTag: 08e3bc03-9ee3-5ef9-ba03-208572bad21a
+
+	measure 'Similar Worst Drawdown' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR v = SELECTEDVALUE(pbi_regime_summary[worst_drawdown]) RETURN IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.0%")), "Select one review")
+		lineageTag: a582cd0f-2b7e-572f-9b2d-b14ab233cfee
+
+	measure 'Similar Elevated Frequency' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR v = SELECTEDVALUE(pbi_regime_summary[elevated_frequency]) RETURN IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.0%")), "Select one review")
+		lineageTag: 4410823c-46e4-5bac-85cf-fe0a2ff4e5bb
+
+	measure 'Regime Coverage' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_regime_summary) = 1, SELECTEDVALUE(pbi_regime_summary[comparable_observations]) & " of " & SELECTEDVALUE(pbi_regime_summary[history_observations]) & " returns comparable, " & FORMAT(SELECTEDVALUE(pbi_regime_summary[history_start]), "yyyy-mm-dd") & " to " & FORMAT(SELECTEDVALUE(pbi_regime_summary[history_end]), "yyyy-mm-dd")), BLANK())
+		lineageTag: dc782554-9288-5dc0-9fa8-b12c905187e7
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: 9be89cde-c2e8-5dd2-b3d8-2d53f7027871
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: 5253351d-3541-56bd-8b5e-664773502de4
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column reason
+		dataType: string
+		lineageTag: d581c26e-0f4f-588a-9f45-e0b23649ac63
+		summarizeBy: none
+		sourceColumn: reason
+
+		annotation SummarizationSetBy = User
+
+	column match_level
+		dataType: string
+		lineageTag: dfb250c6-c9fd-5bcb-8efa-e1b5c6f28a14
+		summarizeBy: none
+		sourceColumn: match_level
+
+		annotation SummarizationSetBy = User
+
+	column left_out
+		dataType: string
+		lineageTag: 9f47d1fb-2ffe-5108-a6a8-c54339350065
+		summarizeBy: none
+		sourceColumn: left_out
+
+		annotation SummarizationSetBy = User
+
+	column exposure_basis
+		dataType: string
+		lineageTag: 1eb8ae44-188a-5801-aaac-476e965738f9
+		summarizeBy: none
+		sourceColumn: exposure_basis
+
+		annotation SummarizationSetBy = User
+
+	column basis_label
+		dataType: string
+		lineageTag: 54eb4acb-5df8-54f3-afdf-82e6750ebac6
+		summarizeBy: none
+		sourceColumn: basis_label
+
+		annotation SummarizationSetBy = User
+
+	column rule_version
+		dataType: string
+		lineageTag: aa6e5f63-be8b-5a0b-af31-fa106e304dac
+		summarizeBy: none
+		sourceColumn: rule_version
+
+		annotation SummarizationSetBy = User
+
+	column history_observations
+		dataType: int64
+		formatString: 0
+		lineageTag: 0deda408-a152-5a3c-bd2a-c8bb7b224f91
+		summarizeBy: none
+		sourceColumn: history_observations
+
+		annotation SummarizationSetBy = User
+
+	column comparable_observations
+		dataType: int64
+		formatString: 0
+		lineageTag: 018d2870-9fa5-518a-9b80-32ef513138b1
+		summarizeBy: none
+		sourceColumn: comparable_observations
+
+		annotation SummarizationSetBy = User
+
+	column episode_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 19564237-ae0f-507a-a6cc-dd9dba234fba
+		summarizeBy: none
+		sourceColumn: episode_count
+
+		annotation SummarizationSetBy = User
+
+	column episode_observations
+		dataType: int64
+		formatString: 0
+		lineageTag: 273d6734-a251-5e3d-a05f-b1c6a5c90fbe
+		summarizeBy: none
+		sourceColumn: episode_observations
+
+		annotation SummarizationSetBy = User
+
+	column median_volatility
+		dataType: double
+		lineageTag: 43d78d5e-ee13-5697-bd78-58cbc808ed4a
+		summarizeBy: none
+		sourceColumn: median_volatility
+
+		annotation SummarizationSetBy = User
+
+	column median_drawdown
+		dataType: double
+		lineageTag: d5070466-0bf4-5094-9369-cc7d425510dc
+		summarizeBy: none
+		sourceColumn: median_drawdown
+
+		annotation SummarizationSetBy = User
+
+	column worst_drawdown
+		dataType: double
+		lineageTag: 40536836-b7c7-5409-b8c0-eb8155fd67fd
+		summarizeBy: none
+		sourceColumn: worst_drawdown
+
+		annotation SummarizationSetBy = User
+
+	column elevated_threshold
+		dataType: double
+		lineageTag: 4083f202-823e-53d6-9bfc-817e47bbdc57
+		summarizeBy: none
+		sourceColumn: elevated_threshold
+
+		annotation SummarizationSetBy = User
+
+	column elevated_frequency
+		dataType: double
+		lineageTag: a6448d2c-2e30-511b-9cc1-159252421f08
+		summarizeBy: none
+		sourceColumn: elevated_frequency
+
+		annotation SummarizationSetBy = User
+
+	column history_start
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 1a5fdd72-414b-5622-8c1e-1f502dcb4e0d
+		summarizeBy: none
+		sourceColumn: history_start
+
+		annotation SummarizationSetBy = User
+
+	column history_end
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: afe69717-ef1f-54d4-a323-19d63c32e787
+		summarizeBy: none
+		sourceColumn: history_end
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_regime_summary = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(status AS TEXT), '') AS status, COALESCE(CAST(reason AS TEXT), '') AS reason, COALESCE(CAST(match_level AS TEXT), '') AS match_level, COALESCE(CAST(left_out AS TEXT), '') AS left_out, COALESCE(CAST(exposure_basis AS TEXT), '') AS exposure_basis, COALESCE(CAST(basis_label AS TEXT), '') AS basis_label, COALESCE(CAST(rule_version AS TEXT), '') AS rule_version, COALESCE(CAST(history_observations AS TEXT), '') AS history_observations, COALESCE(CAST(comparable_observations AS TEXT), '') AS comparable_observations, COALESCE(CAST(episode_count AS TEXT), '') AS episode_count, COALESCE(CAST(episode_observations AS TEXT), '') AS episode_observations, COALESCE(CAST(median_volatility AS TEXT), '') AS median_volatility, COALESCE(CAST(median_drawdown AS TEXT), '') AS median_drawdown, COALESCE(CAST(worst_drawdown AS TEXT), '') AS worst_drawdown, COALESCE(CAST(elevated_threshold AS TEXT), '') AS elevated_threshold, COALESCE(CAST(elevated_frequency AS TEXT), '') AS elevated_frequency, COALESCE(CAST(history_start AS TEXT), '') AS history_start, COALESCE(CAST(history_end AS TEXT), '') AS history_end FROM pbi_regime_summary"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"status", type text}, {"reason", type text}, {"match_level", type text}, {"left_out", type text}, {"exposure_basis", type text}, {"basis_label", type text}, {"rule_version", type text}, {"history_observations", Int64.Type}, {"comparable_observations", Int64.Type}, {"episode_count", Int64.Type}, {"episode_observations", Int64.Type}, {"median_volatility", type number}, {"median_drawdown", type number}, {"worst_drawdown", type number}, {"elevated_threshold", type number}, {"elevated_frequency", type number}, {"history_start", type date}, {"history_end", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

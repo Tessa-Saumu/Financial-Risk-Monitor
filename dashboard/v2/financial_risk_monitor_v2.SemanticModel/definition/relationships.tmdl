@@ -34,6 +34,26 @@ relationship 2738271e-8e6a-5e4a-94cb-05e38b9b0578
 	fromColumn: pbi_correlations.calculation_run_id
 	toColumn: pbi_reviews.calculation_run_id
 
+relationship b2f71c98-b31a-5dd5-a8c4-280d51678287
+	fromColumn: pbi_macro_context.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship 74f66530-0ec8-5110-ac14-43a1924ba989
+	fromColumn: pbi_regime_history.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship bdf26514-7ead-58a1-aed2-6af5a6a623a3
+	fromColumn: pbi_regime_summary.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship 5f15b25a-55b0-577c-a98c-ee24627833cf
+	fromColumn: pbi_regime_episodes.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
+relationship b5a229be-c65c-583f-98c7-6c040109c968
+	fromColumn: pbi_risk_outlook.calculation_run_id
+	toColumn: pbi_reviews.calculation_run_id
+
 relationship 92301b49-e816-53cb-8300-c3c9c0af9571
 	fromColumn: pbi_asset_risk.ticker
 	toColumn: pbi_assets.ticker

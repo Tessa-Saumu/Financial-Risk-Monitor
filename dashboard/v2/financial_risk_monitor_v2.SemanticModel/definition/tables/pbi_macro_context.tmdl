@@ -1,0 +1,182 @@
+table pbi_macro_context
+	lineageTag: 8be4553e-1730-5b98-a2d9-f94897422a1e
+
+	measure 'Interest rates Regime' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR v = CALCULATE(SELECTEDVALUE(pbi_macro_context[state_label]), pbi_macro_context[component] = "rate_direction") RETURN IF(ISBLANK(v), "Unavailable", v), "Select one review")
+		lineageTag: 11e17be7-981a-50a2-9b78-c47b4a4a3844
+
+	measure 'Interest rates Colour' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_macro_context[state]), pbi_macro_context[component] = "rate_direction")) || CALCULATE(SELECTEDVALUE(pbi_macro_context[state]), pbi_macro_context[component] = "rate_direction") = "unknown", "#8A5A00", "#252423"), "#252423")
+		lineageTag: 3cdab200-ade4-5aeb-82c5-dc6308c79ded
+
+	measure 'Yield curve Regime' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR v = CALCULATE(SELECTEDVALUE(pbi_macro_context[state_label]), pbi_macro_context[component] = "yield_curve") RETURN IF(ISBLANK(v), "Unavailable", v), "Select one review")
+		lineageTag: 948eeebc-8f06-5b8f-8182-2645de9c4ab4
+
+	measure 'Yield curve Colour' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_macro_context[state]), pbi_macro_context[component] = "yield_curve")) || CALCULATE(SELECTEDVALUE(pbi_macro_context[state]), pbi_macro_context[component] = "yield_curve") = "unknown", "#8A5A00", "#252423"), "#252423")
+		lineageTag: 23fe4daa-60e0-5c86-815c-06ea221d2a61
+
+	measure 'Inflation Regime' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR v = CALCULATE(SELECTEDVALUE(pbi_macro_context[state_label]), pbi_macro_context[component] = "inflation_trend") RETURN IF(ISBLANK(v), "Unavailable", v), "Select one review")
+		lineageTag: 282c522d-b2ce-538c-a17d-743ead1c1d21
+
+	measure 'Inflation Colour' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_macro_context[state]), pbi_macro_context[component] = "inflation_trend")) || CALCULATE(SELECTEDVALUE(pbi_macro_context[state]), pbi_macro_context[component] = "inflation_trend") = "unknown", "#8A5A00", "#252423"), "#252423")
+		lineageTag: b8e8c287-6986-5ba7-b2e8-48b211b87167
+
+	measure 'VIX Regime' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), VAR v = CALCULATE(SELECTEDVALUE(pbi_macro_context[state_label]), pbi_macro_context[component] = "volatility_regime") RETURN IF(ISBLANK(v), "Unavailable", v), "Select one review")
+		lineageTag: f07f3795-def4-57ec-8cfc-707c79142884
+
+	measure 'VIX Colour' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(ISBLANK(CALCULATE(SELECTEDVALUE(pbi_macro_context[state]), pbi_macro_context[component] = "volatility_regime")) || CALCULATE(SELECTEDVALUE(pbi_macro_context[state]), pbi_macro_context[component] = "volatility_regime") = "unknown", "#8A5A00", "#252423"), "#252423")
+		lineageTag: e957e090-f6b1-5a1c-be31-047d73aea497
+
+	measure 'Regime Value' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_macro_context) = 1, VAR v = SELECTEDVALUE(pbi_macro_context[value]) RETURN IF(ISBLANK(v), "Unavailable", FORMAT(v, "0.00") & IF(SELECTEDVALUE(pbi_macro_context[unit]) = "percentage points", " pp"))), BLANK())
+		lineageTag: a3dbf866-18a8-5f92-b121-0262e404c685
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: 0f0d2d92-f76f-5bf0-b77f-e12e6d005e38
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column component
+		dataType: string
+		lineageTag: a00748c9-703d-5cc8-b31c-4e91f29acdf7
+		summarizeBy: none
+		sourceColumn: component
+
+		annotation SummarizationSetBy = User
+
+	column component_label
+		dataType: string
+		lineageTag: 7225388c-3b56-508a-b4cf-0a9ed5daf857
+		summarizeBy: none
+		sourceColumn: component_label
+
+		annotation SummarizationSetBy = User
+
+	column state
+		dataType: string
+		lineageTag: 6932dd96-bc57-5fc9-b5b9-4d350404efa7
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = User
+
+	column state_label
+		dataType: string
+		lineageTag: 96f47623-558c-5995-be91-02d9a431b798
+		summarizeBy: none
+		sourceColumn: state_label
+
+		annotation SummarizationSetBy = User
+
+	column unit
+		dataType: string
+		lineageTag: 70e07707-ab6e-5167-8921-1f3c9045416e
+		summarizeBy: none
+		sourceColumn: unit
+
+		annotation SummarizationSetBy = User
+
+	column freshness
+		dataType: string
+		lineageTag: a691bb83-7a03-566d-b526-e54fb72c9d4d
+		summarizeBy: none
+		sourceColumn: freshness
+
+		annotation SummarizationSetBy = User
+
+	column reason
+		dataType: string
+		lineageTag: 1fb4dd2c-49c3-5c23-8095-42a7835f77ab
+		summarizeBy: none
+		sourceColumn: reason
+
+		annotation SummarizationSetBy = User
+
+	column basis_label
+		dataType: string
+		lineageTag: ed74ee6e-846f-576a-b18b-bf466349f75b
+		summarizeBy: none
+		sourceColumn: basis_label
+
+		annotation SummarizationSetBy = User
+
+	column classifier_version
+		dataType: string
+		lineageTag: ec2b55bc-7fbf-55a9-9549-38d797237cb6
+		summarizeBy: none
+		sourceColumn: classifier_version
+
+		annotation SummarizationSetBy = User
+
+	column previous_state
+		dataType: string
+		lineageTag: 55e48f5a-ed31-50b7-9950-d3b79677cd1c
+		summarizeBy: none
+		sourceColumn: previous_state
+
+		annotation SummarizationSetBy = User
+
+	column change_label
+		dataType: string
+		lineageTag: 41b51440-c2b6-51d7-9361-67af399dd2a0
+		summarizeBy: none
+		sourceColumn: change_label
+
+		annotation SummarizationSetBy = User
+
+	column is_changed
+		dataType: int64
+		formatString: 0
+		lineageTag: 33507153-5352-58c2-b8d0-49c683af71f6
+		summarizeBy: none
+		sourceColumn: is_changed
+
+		annotation SummarizationSetBy = User
+
+	column value
+		dataType: double
+		lineageTag: 62ac7b77-05fe-55d4-8a09-fe3f2fc5bde6
+		summarizeBy: none
+		sourceColumn: value
+
+		annotation SummarizationSetBy = User
+
+	column observation_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: d73edd32-5509-5634-9a7d-36840b0fe7bd
+		summarizeBy: none
+		sourceColumn: observation_date
+
+		annotation SummarizationSetBy = User
+
+	column available_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: e95e2dc9-c174-56cb-a34e-0bb758b382c8
+		summarizeBy: none
+		sourceColumn: available_date
+
+		annotation SummarizationSetBy = User
+
+	column previous_as_of
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: ddc724b4-da37-5855-9999-c43ef193c304
+		summarizeBy: none
+		sourceColumn: previous_as_of
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_macro_context = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(component AS TEXT), '') AS component, COALESCE(CAST(component_label AS TEXT), '') AS component_label, COALESCE(CAST(state AS TEXT), '') AS state, COALESCE(CAST(state_label AS TEXT), '') AS state_label, COALESCE(CAST(unit AS TEXT), '') AS unit, COALESCE(CAST(freshness AS TEXT), '') AS freshness, COALESCE(CAST(reason AS TEXT), '') AS reason, COALESCE(CAST(basis_label AS TEXT), '') AS basis_label, COALESCE(CAST(classifier_version AS TEXT), '') AS classifier_version, COALESCE(CAST(previous_state AS TEXT), '') AS previous_state, COALESCE(CAST(change_label AS TEXT), '') AS change_label, COALESCE(CAST(is_changed AS TEXT), '') AS is_changed, COALESCE(CAST(value AS TEXT), '') AS value, COALESCE(CAST(observation_date AS TEXT), '') AS observation_date, COALESCE(CAST(available_date AS TEXT), '') AS available_date, COALESCE(CAST(previous_as_of AS TEXT), '') AS previous_as_of FROM pbi_macro_context"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"component", type text}, {"component_label", type text}, {"state", type text}, {"state_label", type text}, {"unit", type text}, {"freshness", type text}, {"reason", type text}, {"basis_label", type text}, {"classifier_version", type text}, {"previous_state", type text}, {"change_label", type text}, {"is_changed", Int64.Type}, {"value", type number}, {"observation_date", type date}, {"available_date", type date}, {"previous_as_of", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

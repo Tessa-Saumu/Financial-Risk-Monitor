@@ -1,0 +1,167 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "801b4a01bdc48c09876a",
+  "position": {
+    "x": 16,
+    "y": 608,
+    "z": 17000,
+    "height": 104,
+    "width": 620,
+    "tabOrder": 17000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_regime_summary"
+                    }
+                  },
+                  "Property": "Regime Coverage"
+                }
+              },
+              "queryRef": "pbi_regime_summary.Regime Coverage",
+              "nativeQueryRef": "Regime Coverage",
+              "displayName": "Coverage"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_regime_summary"
+                    }
+                  },
+                  "Property": "match_level"
+                }
+              },
+              "queryRef": "pbi_regime_summary.match_level",
+              "nativeQueryRef": "match_level",
+              "displayName": "Match"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_regime_summary"
+                    }
+                  },
+                  "Property": "left_out"
+                }
+              },
+              "queryRef": "pbi_regime_summary.left_out",
+              "nativeQueryRef": "left_out",
+              "displayName": "Left out"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_regime_summary"
+                    }
+                  },
+                  "Property": "reason"
+                }
+              },
+              "queryRef": "pbi_regime_summary.reason",
+              "nativeQueryRef": "reason",
+              "displayName": "Reason if unavailable"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Coverage of the comparison'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

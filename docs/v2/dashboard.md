@@ -36,6 +36,11 @@ The Allocation Input page also needs Python. See [allocation_input.md](allocatio
 | `pbi_contributions` | review and asset | risk contribution, rank and driver or reducer label |
 | `pbi_diversification` | review, date and window | diversification values, history and reconciliation totals |
 | `pbi_correlations` | review, date, window and asset pair | correlation matrix |
+| `pbi_macro_context` | review and macro component | state, value, dates, freshness and change since the previous review |
+| `pbi_regime_history` | review, earlier review date and component | states stored by reviews up to the selected one |
+| `pbi_regime_summary` | review | similar-regime statistics, sample and coverage |
+| `pbi_regime_episodes` | review and episode | matched episodes |
+| `pbi_risk_outlook` | review | validated outlook, or the reason it is unavailable |
 
 - Every fact view joins `pbi_reviews` on `calculation_run_id`. Facts about one asset also join `pbi_assets` on the ticker. All joins are many to one and single direction. Tables cannot filter each other, so choosing a ticker never changes a portfolio value.
 - Measures return the stored value of the one selected review. Without exactly one review, cards show "Select one review" and tables are empty. No measure sums or averages.
@@ -47,6 +52,16 @@ The Allocation Input page also needs Python. See [allocation_input.md](allocatio
 - Freshness shows the days between the last common price and the review, and marks a review older than 7 days as STALE.
 - Volatility is annualized. VaR and CVaR are 1-day values at 95% confidence. Changes are in percentage points (pp), or score points for the risk score.
 - Trends and changes use the current weights over past dates, so they show market changes, not past holdings.
+
+### Risk Outlook & Regime
+
+- The page describes past association, not cause. It shows no price forecast.
+- The macro summary on Portfolio Review and the regime table read the same `pbi_macro_context` rows of the selected run.
+- Changes compare with the previous stored review of the same portfolio. Regime history has one point per stored review, so it is sparse when reviews are sparse.
+- Macro values are revised data with assumed release dates, not the values first published.
+- An unknown component is amber and reads UNKNOWN, with "(stale)" for old data. The reason is in the table.
+- Similar-regime values replay the current weights over past dates. With too few episodes they read "Unavailable".
+- No tested outlook method met the criteria, so the panel reads "validated forward risk outlook unavailable" and the chart shows past volatility only.
 
 ## Drill-through and help
 
@@ -91,10 +106,10 @@ It compares row counts, missing values and totals of every column with SQLite, a
 ## Desktop checklist (not done yet)
 
 - [ ] The project opens without a repair or schema message.
-- [ ] Refresh completes for all ten tables.
-- [ ] The model view shows nine single-direction relationships to `pbi_reviews`.
+- [ ] Refresh completes for all fifteen `pbi_` tables.
+- [ ] The model view shows fourteen single-direction relationships to `pbi_reviews`.
 - [ ] Selecting each portfolio changes every card, table and chart on the page.
-- [ ] Both selectors keep their choice on the Asset Changes and Risk Decomposition pages, and all page buttons work.
+- [ ] Both selectors keep their choice on the Asset Changes, Risk Decomposition and Risk Outlook & Regime pages, and all page buttons work.
 - [ ] Selecting a ticker leaves the portfolio values unchanged.
 - [ ] Values match `reconciliation.csv` for two portfolios.
 - [ ] Primary risk drivers on Portfolio Review matches `top_driver` and `top_driver_share`.
@@ -104,5 +119,11 @@ It compares row counts, missing values and totals of every column with SQLite, a
 - [ ] Risk Decomposition: a single-holding portfolio shows "Undefined" for weighted correlation, not 0.
 - [ ] Risk Decomposition: the matrix has no totals, and its diagonal is 1.00.
 - [ ] Screenshots are saved of Risk Decomposition for a hedged and a concentrated portfolio.
+- [ ] Risk Outlook & Regime: states match the macro summary on Portfolio Review for two reviews, and `macro_context` in SQLite.
+- [ ] Risk Outlook & Regime: an unknown or stale component is amber and shows its reason.
+- [ ] Risk Outlook & Regime: summary and episodes match `regime_summaries` and `regime_episodes`.
+- [ ] Risk Outlook & Regime: the outlook panel shows the unavailable text in full, and no price forecast appears.
+- [ ] Risk Outlook & Regime: selecting an earlier review removes later dates from the regime history.
+- [ ] Screenshots are saved of Risk Outlook & Regime with known and with unknown components.
 - [ ] Screenshots are saved for a normal, a breach and an unknown review.
 - [ ] Text is readable and nothing is cut off at 100% zoom.

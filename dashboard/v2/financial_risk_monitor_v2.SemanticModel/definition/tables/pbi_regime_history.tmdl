@@ -1,0 +1,64 @@
+table pbi_regime_history
+	lineageTag: 27fc568f-9c83-5c06-a8da-1f617a433b97
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: 0f1ead03-2fd9-536f-855b-bf091690718f
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column component
+		dataType: string
+		lineageTag: 70ba5bbd-da58-54e6-8d37-af5eaf9c88ef
+		summarizeBy: none
+		sourceColumn: component
+
+		annotation SummarizationSetBy = User
+
+	column component_label
+		dataType: string
+		lineageTag: 590e245d-6e1d-5637-9192-d8b8210689b6
+		summarizeBy: none
+		sourceColumn: component_label
+
+		annotation SummarizationSetBy = User
+
+	column state_label
+		dataType: string
+		lineageTag: 889d89f9-01e7-5f3f-88af-80409c08f708
+		summarizeBy: none
+		sourceColumn: state_label
+
+		annotation SummarizationSetBy = User
+
+	column value
+		dataType: double
+		lineageTag: 886d72c6-f836-5778-aa53-b6225e275c3f
+		summarizeBy: none
+		sourceColumn: value
+
+		annotation SummarizationSetBy = User
+
+	column review_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 25e4c2b5-b6d4-587a-a25a-afb39fcfd440
+		summarizeBy: none
+		sourceColumn: review_date
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_regime_history = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(component AS TEXT), '') AS component, COALESCE(CAST(component_label AS TEXT), '') AS component_label, COALESCE(CAST(state_label AS TEXT), '') AS state_label, COALESCE(CAST(value AS TEXT), '') AS value, COALESCE(CAST(review_date AS TEXT), '') AS review_date FROM pbi_regime_history"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"component", type text}, {"component_label", type text}, {"state_label", type text}, {"value", type number}, {"review_date", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

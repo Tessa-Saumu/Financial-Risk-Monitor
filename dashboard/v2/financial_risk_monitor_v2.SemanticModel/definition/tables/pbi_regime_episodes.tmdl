@@ -1,0 +1,106 @@
+table pbi_regime_episodes
+	lineageTag: ed06e338-d901-55fd-bea0-6eb20bdba17b
+
+	measure 'Episode Volatility' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_regime_episodes) = 1, FORMAT(SELECTEDVALUE(pbi_regime_episodes[volatility]), "0.0%")), BLANK())
+		lineageTag: 9e871dd7-38c1-586e-b6e4-5b4727ae16b7
+
+	measure 'Episode Drawdown' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_regime_episodes) = 1, FORMAT(SELECTEDVALUE(pbi_regime_episodes[max_drawdown]), "0.0%")), BLANK())
+		lineageTag: fddfbce1-d612-554f-a009-e6ef6c4e6d24
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: 54f34b89-7752-5067-b6a7-29cf8410759f
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column elevated_label
+		dataType: string
+		lineageTag: c10ab434-e1a0-5a55-bf96-2f2ee2312fb6
+		summarizeBy: none
+		sourceColumn: elevated_label
+
+		annotation SummarizationSetBy = User
+
+	column period_label
+		dataType: string
+		lineageTag: f64b7d5f-c024-5316-809c-f0740da00f77
+		summarizeBy: none
+		sourceColumn: period_label
+
+		annotation SummarizationSetBy = User
+
+	column episode
+		dataType: int64
+		formatString: 0
+		lineageTag: dd3bdac4-f89a-51b6-9dc2-0eabf8236a26
+		summarizeBy: none
+		sourceColumn: episode
+
+		annotation SummarizationSetBy = User
+
+	column observations
+		dataType: int64
+		formatString: 0
+		lineageTag: 1c35f73e-3d77-5ee7-9e74-bd83581c6587
+		summarizeBy: none
+		sourceColumn: observations
+
+		annotation SummarizationSetBy = User
+
+	column matched_observations
+		dataType: int64
+		formatString: 0
+		lineageTag: 5dcced8e-0dd3-5a89-913d-ab8e5d1ce1d9
+		summarizeBy: none
+		sourceColumn: matched_observations
+
+		annotation SummarizationSetBy = User
+
+	column volatility
+		dataType: double
+		lineageTag: 34a12b81-d7ac-5e77-a030-65fed55606b1
+		summarizeBy: none
+		sourceColumn: volatility
+
+		annotation SummarizationSetBy = User
+
+	column max_drawdown
+		dataType: double
+		lineageTag: 881df3fd-4661-56ae-9639-b247baf5aa50
+		summarizeBy: none
+		sourceColumn: max_drawdown
+
+		annotation SummarizationSetBy = User
+
+	column start_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: e10859e9-2f43-53b2-80ca-2bda4fe68ce9
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation SummarizationSetBy = User
+
+	column end_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 6d232b5d-9b91-5e82-8d3d-4ad0fb4af0aa
+		summarizeBy: none
+		sourceColumn: end_date
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_regime_episodes = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(elevated_label AS TEXT), '') AS elevated_label, COALESCE(CAST(period_label AS TEXT), '') AS period_label, COALESCE(CAST(episode AS TEXT), '') AS episode, COALESCE(CAST(observations AS TEXT), '') AS observations, COALESCE(CAST(matched_observations AS TEXT), '') AS matched_observations, COALESCE(CAST(volatility AS TEXT), '') AS volatility, COALESCE(CAST(max_drawdown AS TEXT), '') AS max_drawdown, COALESCE(CAST(start_date AS TEXT), '') AS start_date, COALESCE(CAST(end_date AS TEXT), '') AS end_date FROM pbi_regime_episodes"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"elevated_label", type text}, {"period_label", type text}, {"episode", Int64.Type}, {"observations", Int64.Type}, {"matched_observations", Int64.Type}, {"volatility", type number}, {"max_drawdown", type number}, {"start_date", type date}, {"end_date", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

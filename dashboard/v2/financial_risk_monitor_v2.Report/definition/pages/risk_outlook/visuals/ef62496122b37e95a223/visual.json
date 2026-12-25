@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
-  "name": "7128661fd6efd13e82bd",
+  "name": "ef62496122b37e95a223",
   "position": {
-    "x": 860,
-    "y": 525,
-    "z": 13000,
-    "height": 55,
-    "width": 404,
-    "tabOrder": 13000
+    "x": 16,
+    "y": 8,
+    "z": 0,
+    "height": 60,
+    "width": 530,
+    "tabOrder": 0
   },
   "visual": {
     "visualType": "textbox",
@@ -19,10 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Macro regime (added in #36)",
+                    "value": "Risk Outlook & Regime",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "11pt"
+                      "fontSize": "18pt"
                     }
                   }
                 ]
@@ -30,7 +30,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Not available yet.",
+                    "value": "What has today's environment been associated with for this exposure?",
                     "textStyle": {
                       "fontSize": "10pt"
                     }
