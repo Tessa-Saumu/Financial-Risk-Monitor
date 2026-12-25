@@ -162,8 +162,30 @@ SELECT * FROM (
 ) WHERE recency = 1;
 """
 
+SIMULATIONS = """
+CREATE TABLE simulation_summaries (
+    calculation_run_id         TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    scenario_id                TEXT NOT NULL,
+    origin_date                TEXT NOT NULL,
+    n_paths                    INTEGER NOT NULL,
+    horizon_days               INTEGER NOT NULL,
+    loss_threshold             REAL NOT NULL,
+    terminal_var_95            REAL NOT NULL,
+    terminal_cvar_95           REAL NOT NULL,
+    terminal_loss_probability  REAL NOT NULL,
+    path_drawdown_probability  REAL NOT NULL,
+    median_path_drawdown       REAL NOT NULL,
+    PRIMARY KEY (calculation_run_id, scenario_id)
+);
+CREATE VIEW monitored_history AS
+SELECT r.portfolio_id, r.as_of_date, r.holdings_version, r.policy_version, p.*
+FROM portfolio_risk p JOIN calculation_runs r USING (calculation_run_id)
+WHERE r.status = 'complete' AND p.basis = 'snapshot';
+"""
+
 MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "portfolio core", CORE),
+    (2, "simulation summaries", SIMULATIONS),
 ]
 
 

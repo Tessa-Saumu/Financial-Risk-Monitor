@@ -21,3 +21,8 @@
 | 2026-12-25 | #19 | Added a full price reload | Incremental loads can mix prices from before and after a dividend adjustment |
 | 2026-12-25 | #20 | Wealth starts at 1.0 before the first return | A loss on the first day counts as drawdown |
 | 2026-12-25 | #20 | Put portfolio functions in `models/portfolio/risk.py` and reuse `models/risk_metrics.py` | V1 functions stay unchanged and are not duplicated |
+| 2026-12-25 | #21 | Calculation stages are functions in one list, each marked required or optional | Later features add a stage without editing the review runner |
+| 2026-12-25 | #21 | The run ID is a hash of portfolio, date, versions, prices, parameters, seed and previous review | Identical inputs give the same run, and any change gives a new one |
+| 2026-12-25 | #21 | An identical complete run is returned as `unchanged`, not recalculated | Reruns are cheap and cannot duplicate history |
+| 2026-12-25 | #21 | `--ingest` reloads the full price history | Keeps one price-adjustment basis per ticker |
+| 2026-12-25 | #21 | Keep `scripts/compute_risk.py` for V1 asset tables and add a separate V2 command | V1 commands and tables keep working |

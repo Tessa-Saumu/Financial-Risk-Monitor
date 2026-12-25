@@ -107,3 +107,26 @@ def _run_row(run: dict, status: str) -> dict:
 def run_is_complete(conn: sqlite3.Connection, run_id: str) -> bool:
     return conn.execute("SELECT 1 FROM calculation_runs WHERE calculation_run_id = ? AND status = 'complete'",
                         (run_id,)).fetchone() is not None
+
+
+def previous_run(conn: sqlite3.Connection, portfolio_id: str, as_of: str) -> str | None:
+    """The latest complete review dated before as_of."""
+    row = conn.execute(
+        "SELECT calculation_run_id FROM calculation_runs WHERE portfolio_id = ? AND status = 'complete' "
+        "AND as_of_date < ? ORDER BY as_of_date DESC, finished_at DESC, rowid DESC LIMIT 1",
+        (portfolio_id, as_of)).fetchone()
+    return row[0] if row else None
+
+
+def active_portfolios(conn: sqlite3.Connection) -> list[str]:
+    return [r[0] for r in conn.execute("SELECT portfolio_id FROM portfolios WHERE active = 1 ORDER BY portfolio_id")]
+
+
+def latest_price_date(conn: sqlite3.Connection) -> str | None:
+    return conn.execute("SELECT MAX(date) FROM raw_prices").fetchone()[0]
+
+
+def price_load_types(conn: sqlite3.Connection, tickers: list[str]) -> dict[str, str]:
+    """How each ticker's prices were loaded; not_recorded for data loaded before V2."""
+    known = dict(conn.execute("SELECT ticker, load_type FROM price_metadata"))
+    return {t: known.get(t, "not_recorded") for t in tickers}
