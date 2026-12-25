@@ -42,3 +42,7 @@
 | 2026-12-25 | #23 | Fact views join pbi_reviews by calculation_run_id only, single direction | one selected review cannot show another portfolio's rows |
 | 2026-12-25 | #23 | Measures return stored values for exactly one review and never aggregate | ratios, scores and limits must not be summed |
 | 2026-12-25 | #23 | Reviews older than 7 days are marked STALE in the report | a quiet dashboard must not look current |
+| 2026-12-25 | #26 | Contribution totals are stored per review in `pbi_diversification` | A ticker filter on the contribution table cannot change them |
+| 2026-12-25 | #26 | The matrix uses the full estimation window only | It matches the covariance behind the contributions, and the 63-interval history is a separate, labelled chart |
+| 2026-12-25 | #26 | "Undefined" and "Unavailable" are different texts | Undefined has no mathematical meaning, unavailable was not stored |
+| 2026-12-25 | #26 | Page buttons are used instead of row drill-through | Drill-through needs page filter bindings that cannot be checked without Desktop |
