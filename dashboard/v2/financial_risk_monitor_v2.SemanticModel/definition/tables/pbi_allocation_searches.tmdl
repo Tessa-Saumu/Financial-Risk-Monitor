@@ -1,0 +1,87 @@
+table pbi_allocation_searches
+	lineageTag: 690bfca9-3d14-59de-a015-d3ddc92fd779
+
+	column calculation_run_id
+		dataType: string
+		isHidden
+		lineageTag: 70aa642e-a50f-5c79-9e59-22a52ba32a6d
+		summarizeBy: none
+		sourceColumn: calculation_run_id
+
+		annotation SummarizationSetBy = User
+
+	column search_id
+		dataType: string
+		lineageTag: 4a5f183e-3cea-5e68-828f-2097122c20e7
+		summarizeBy: none
+		sourceColumn: search_id
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: 495ee2c3-ec01-5cb4-ad01-e88b3ff6fa01
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column outcome_label
+		dataType: string
+		lineageTag: 4d9489c1-c97c-5f5d-924f-5be0e497a5bc
+		summarizeBy: none
+		sourceColumn: outcome_label
+
+		annotation SummarizationSetBy = User
+
+	column reason
+		dataType: string
+		lineageTag: 4b5fb79c-be09-537c-9d32-7dd31b247b64
+		summarizeBy: none
+		sourceColumn: reason
+
+		annotation SummarizationSetBy = User
+
+	column scenario_id
+		dataType: string
+		lineageTag: 1dbd193b-c79a-5d1e-9473-2caab67dd73f
+		summarizeBy: none
+		sourceColumn: scenario_id
+
+		annotation SummarizationSetBy = User
+
+	column searched_at
+		dataType: string
+		lineageTag: b73713b1-84af-5245-b280-5734dd09aabf
+		summarizeBy: none
+		sourceColumn: searched_at
+
+		annotation SummarizationSetBy = User
+
+	column evaluations
+		dataType: int64
+		formatString: 0
+		lineageTag: ccd51b39-4d7b-5877-8351-387a42c836ce
+		summarizeBy: none
+		sourceColumn: evaluations
+
+		annotation SummarizationSetBy = User
+
+	column turnover
+		dataType: double
+		lineageTag: 4e1ab61d-b011-53f7-b6a0-19ffd6d1b03e
+		summarizeBy: none
+		sourceColumn: turnover
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_allocation_searches = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, search_id, status, outcome_label, reason, scenario_id, searched_at, evaluations, turnover FROM pbi_allocation_searches"),
+				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"search_id", type text}, {"status", type text}, {"outcome_label", type text}, {"reason", type text}, {"scenario_id", type text}, {"searched_at", type text}, {"evaluations", Int64.Type}, {"turnover", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

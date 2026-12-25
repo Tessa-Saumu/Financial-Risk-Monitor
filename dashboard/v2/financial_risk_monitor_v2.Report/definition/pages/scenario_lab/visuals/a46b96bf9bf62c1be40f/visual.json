@@ -1,0 +1,141 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "a46b96bf9bf62c1be40f",
+  "position": {
+    "x": 526,
+    "y": 228,
+    "z": 12000,
+    "height": 190,
+    "width": 380,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_scenario_weights"
+                    }
+                  },
+                  "Property": "ticker"
+                }
+              },
+              "queryRef": "pbi_scenario_weights.ticker",
+              "nativeQueryRef": "ticker",
+              "displayName": "Ticker"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_scenario_weights"
+                    }
+                  },
+                  "Property": "Weight Current"
+                }
+              },
+              "queryRef": "pbi_scenario_weights.Weight Current",
+              "nativeQueryRef": "Weight Current",
+              "displayName": "Current"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_scenario_weights"
+                    }
+                  },
+                  "Property": "Weight Submitted"
+                }
+              },
+              "queryRef": "pbi_scenario_weights.Weight Submitted",
+              "nativeQueryRef": "Weight Submitted",
+              "displayName": "Submitted"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_scenario_weights"
+                    }
+                  },
+                  "Property": "Weight Effective"
+                }
+              },
+              "queryRef": "pbi_scenario_weights.Weight Effective",
+              "nativeQueryRef": "Weight Effective",
+              "displayName": "Effective"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Weights (allocations only)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
