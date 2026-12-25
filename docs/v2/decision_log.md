@@ -96,3 +96,5 @@
 | 2026-12-25 | #36 | Unknown components are amber and read UNKNOWN | they must not look normal |
 | 2026-12-25 | #37 | Scenario tables relate only to reviews, and measures match the selected scenario_id | avoids many-to-many relationships |
 | 2026-12-25 | #37 | Replays have no delta from the baseline | the window lengths differ |
+| 2026-12-25 | #38 | A failed what-if gives exit code 1 but does not affect the review | The review is already complete and valid |
+| 2026-12-25 | #38 | Full-run target: under 30 seconds per portfolio on the documented laptop | Measured at about 8 seconds; leaves room for slower machines |

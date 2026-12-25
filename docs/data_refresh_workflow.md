@@ -126,3 +126,25 @@ illustrating how the scenario mechanism works.
 - [ ] Open `.pbix` → Home → Refresh
 - [ ] Confirm all four pages show updated values (spot-check one ticker's Latest Risk Score
       or sparkline against the database)
+
+## V2 portfolio review
+
+```bash
+python -m scripts.migrate_db --import portfolios/my_portfolio.json   # once, and after each portfolio edit
+python -m scripts.run_portfolio_review --ingest                      # download data and review every active portfolio
+python -m scripts.review_status                                      # what is still outstanding
+```
+
+Then refresh the V2 report in Power BI Desktop (`docs/v2/dashboard.md`).
+
+| `review_status` says | Do this |
+|---|---|
+| INGEST | Run the review with `--ingest`. Needs `FRED_API_KEY`. |
+| CALCULATE | Run `python -m scripts.run_portfolio_review` |
+| FIX | Read the error. The previous review is still shown. |
+| REFRESH | Refresh Power BI if it shows an older run |
+
+- A failed or interrupted review publishes nothing, so the last complete review stays visible with its own date.
+- A scenario, macro component or outlook that cannot be calculated is stored as unavailable with a reason.
+- "Database is locked": close Power BI, DB Browser or Jupyter, then rerun. An identical rerun changes nothing.
+- Measured on 2026-12-25 on one Windows 11 laptop: about 23 seconds for three portfolios with all scenarios at 10,000 paths x 30 days. The V1 simulation limit of 120 seconds still applies.

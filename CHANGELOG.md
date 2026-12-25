@@ -122,3 +122,9 @@
 ### #37 Scenario and Rebalancing Lab
 
 - Added the Scenario Lab page and seven views (migration 17)
+
+### #38 Integrated review pipeline, recovery and refresh status
+
+- Added `python -m scripts.review_status`, which says whether ingestion, calculation or a Power BI refresh is outstanding, and shows the last failure.
+- `run_portfolio_review` accepts `--allocations` to evaluate what-if requests with each review.
+- Added end-to-end journey tests in `tests/test_v2_journey.py`.
