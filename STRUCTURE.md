@@ -212,3 +212,4 @@ Jupyter notebooks used during development. Not part of the automated pipeline.
 | `scripts.find_allocation` | Search for an allocation within policy |
 | `scripts.evaluate_risk_outlook` | Repeat the outlook evaluation |
 | `scripts.reconcile_dashboard` | Export values to compare with Power BI |
+| `scripts/reconcile_desktop.ps1` | Compare the model open in Power BI Desktop with SQLite |

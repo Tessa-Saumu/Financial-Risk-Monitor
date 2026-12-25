@@ -2,9 +2,9 @@
 
 I built a batch pipeline that collects price data, calculates portfolio risk and prepares forecasts for a four-page Power BI report.
 
-## V2: portfolio risk review (in development)
+## V2: portfolio risk review (not released yet)
 
-V2 answers one question: **is my portfolio taking more risk than I intended, why, and what would bring it back?** It is not released yet. The Power BI report has not been opened in Desktop and live ingestion has not been rerun; see [validation](docs/v2/validation.md).
+V2 answers one question: **is my portfolio taking more risk than I intended, why, and what would bring it back?** It has been checked with live data and in Power BI Desktop; see [validation](docs/v2/validation.md) for what passed and what is open.
 
 ```bash
 python -m scripts.migrate_db --import portfolios/sample_diversified.json portfolios/sample_concentrated.json
@@ -25,6 +25,44 @@ python -m scripts.review_status
 | Verify | Every limit rechecked for each what-if | [Allocation input](docs/v2/allocation_input.md) |
 
 The V2 report is a text-based Power BI project in `dashboard/v2/` ([setup](docs/v2/dashboard.md)). The V1 `.pbix` is unchanged.
+
+### A review from breach to tested change
+
+Live data on 25 December 2026, with a synthetic sample portfolio.
+
+**1. The review shows five broken limits.** Volatility is 27.8% against a limit of 14%.
+
+![Portfolio Review with five breaches](assets/v2_portfolio_review_breach.png)
+
+**2. The drivers.** Bitcoin is 25% of the capital and 38.7% of the risk.
+
+![Risk Decomposition](assets/v2_risk_decomposition.png)
+
+**3. The context.** Rates, yield curve and VIX are known. Inflation is shown as unknown, because the source has no October 2025 value.
+
+![Risk Outlook and Regime](assets/v2_risk_outlook_regime.png)
+
+**4. A what-if typed into Power BI and calculated by Python.** Moving all bitcoin to bonds is entered in the input grid.
+
+![Allocation Input](assets/v2_allocation_input.png)
+
+**5. The result.** Volatility falls to 18.2% and two limits recover, but three are still broken, so the outcome is "Improved but still breaching".
+
+![Scenario Lab](assets/v2_scenario_lab.png)
+
+For comparison, [this portfolio is within policy](assets/v2_portfolio_review_within_policy.png).
+
+```mermaid
+flowchart LR
+    F[Portfolio file] --> R[Portfolio review]
+    Y[Yahoo and FRED] --> DB[(SQLite)]
+    DB --> R
+    R --> DB
+    DB --> BI[Power BI V2 report]
+    BI -- edited weights --> A[Allocation evaluator]
+    A --> DB
+    A -- result --> BI
+```
 
 **Limits of V2:** USD, long-only, 11 assets. Results use past data under fixed weights, not real account performance. Macro context uses revised data with assumed release dates. Only TLT has a modelled rate sensitivity. No forward risk forecast is shown, because the tested model [missed its criteria](docs/v2/risk_outlook_evaluation.md). What-if results are not investment advice.
 

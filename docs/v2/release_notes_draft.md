@@ -23,7 +23,7 @@ Scheduling, notifications, Streamlit, broker connections and trading.
 ## Before tagging
 
 - [ ] All V2 pull requests reviewed and merged in order
-- [ ] Open rows in `docs/v2/validation.md` completed
-- [ ] Screenshots of the V2 pages and a short demo added
+- [ ] Open rows in `docs/v2/validation.md` completed (GitHub checks)
+- [x] Screenshots of the V2 pages and a worked example added
 - [ ] Tests pass on the final `main` commit and in a clean checkout
 - [ ] Annotated `v2.0.0` tag and GitHub release; `v1.0.0` unchanged
