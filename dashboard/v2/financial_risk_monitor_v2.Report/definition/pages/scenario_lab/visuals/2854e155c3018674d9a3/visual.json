@@ -68,11 +68,11 @@
                       "Entity": "pbi_scenarios"
                     }
                   },
-                  "Property": "Turnover"
+                  "Property": "Allocation Turnover"
                 }
               },
-              "queryRef": "pbi_scenarios.Turnover",
-              "nativeQueryRef": "Turnover",
+              "queryRef": "pbi_scenarios.Allocation Turnover",
+              "nativeQueryRef": "Allocation Turnover",
               "displayName": "Turnover"
             },
             {

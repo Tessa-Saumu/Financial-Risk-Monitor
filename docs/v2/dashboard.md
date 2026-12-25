@@ -105,9 +105,8 @@ The export reads the base tables, not the `pbi_` views. Select each review in De
 ## Desktop checklist (not done yet)
 
 - [ ] The project opens without a repair or schema message.
-- [ ] Refresh completes for all 17 ODBC tables.
+- [ ] Refresh completes for all 22 ODBC tables.
 - [ ] The model view shows 21 single-direction relationships to `pbi_reviews`.
-- [ ] Refresh completes for all fifteen `pbi_` tables.
 - [ ] Selecting each portfolio changes every card, table and chart on the page.
 - [ ] Both selectors keep their choice on the Asset Changes, Risk Decomposition and Risk Outlook & Regime pages, and all page buttons work.
 - [ ] Selecting a ticker leaves the portfolio values unchanged.

@@ -31,7 +31,7 @@ PAGE = Page("scenario_lab", "Scenario Lab", (
          f"{S}.Replay or One-off"),
     table("identity", Box(16, 614, 580, 98), "Scenario details", {
         f"{S}.scenario_id": "Scenario ID", f"{S}.type_label": "Type", f"{S}.parameters": "Parameters",
-        f"{S}.Turnover": "Turnover", f"{S}.funding_rule": "Funding rule", f"{S}.evaluated_at": "Evaluated (UTC)"}),
+        f"{S}.Allocation Turnover": "Turnover", f"{S}.funding_rule": "Funding rule", f"{S}.evaluated_at": "Evaluated (UTC)"}),
     table("searches", Box(606, 614, 440, 98), "Risk-restoring searches for this review", {
         "pbi_allocation_searches.outcome_label": "Outcome", "pbi_allocation_searches.reason": "Reason",
         "pbi_allocation_searches.scenario_id": "Scenario ID", "pbi_allocation_searches.searched_at": "Searched (UTC)"}),

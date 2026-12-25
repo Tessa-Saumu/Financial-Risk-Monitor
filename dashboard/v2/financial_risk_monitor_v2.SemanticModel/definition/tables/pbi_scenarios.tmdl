@@ -28,8 +28,8 @@ table pbi_scenarios
 	measure 'Path Drawdown' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(HASONEVALUE(pbi_scenarios[scenario_id]), VAR v = SELECTEDVALUE(pbi_scenarios[path_drawdown_probability]) VAR l = SELECTEDVALUE(pbi_scenarios[loss_threshold]) RETURN IF(ISBLANK(v), "Not simulated", FORMAT(v, "0.0%") & " (threshold " & FORMAT(l, "0.0%") & ")"), "Select one scenario"), "Select one review")
 		lineageTag: 892eea70-7a09-5f6f-b9b3-69751efc711c
 
-	measure 'Turnover' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_scenarios) = 1, VAR v = SELECTEDVALUE(pbi_scenarios[turnover]) RETURN IF(ISBLANK(v), "Not an allocation", FORMAT(v, "0.0%"))), BLANK())
-		lineageTag: 70d85d9c-2f34-5d70-a48b-7cc3534acb55
+	measure 'Allocation Turnover' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_scenarios) = 1, VAR v = SELECTEDVALUE(pbi_scenarios[turnover]) RETURN IF(ISBLANK(v), "Not an allocation", FORMAT(v, "0.0%"))), BLANK())
+		lineageTag: c623bdd5-1a58-516d-a1ec-fde4762a2470
 
 	measure 'Replay or One-off' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(HASONEVALUE(pbi_scenarios[scenario_id]), VAR r = SELECTEDVALUE(pbi_scenarios[replay_return]) VAR m = SELECTEDVALUE(pbi_scenarios[matched_return]) VAR o = SELECTEDVALUE(pbi_scenarios[one_off_return]) RETURN SWITCH(TRUE(), NOT ISBLANK(r), "Return " & FORMAT(r, "0.0%") & ", drawdown " & FORMAT(SELECTEDVALUE(pbi_scenarios[replay_drawdown]), "0.0%") & " over " & SELECTEDVALUE(pbi_scenarios[replay_returns]) & " returns. Recent: " & IF(ISBLANK(m), "unavailable", FORMAT(m, "0.0%") & ", drawdown " & FORMAT(SELECTEDVALUE(pbi_scenarios[matched_drawdown]), "0.0%")), NOT ISBLANK(o), "One-off return " & FORMAT(o, "0.0%"), "Not applicable"), "Select one scenario"), "Select one review")
 		lineageTag: 14c56f91-aeb0-56ae-a975-9756c55d5c2f

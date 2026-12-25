@@ -97,6 +97,14 @@ def test_visual_fields_exist_in_the_model():
         field("pbi_reviews.not_a_field")
 
 
+def test_names_do_not_clash_when_case_is_ignored():
+    """Desktop refuses a project in which a measure and a column, or two measures, share a name."""
+    measures = [m.lower() for t in (*TABLES, RESULT) for m in t.measures]
+    assert len(measures) == len(set(measures))
+    for table in (*TABLES, RESULT):
+        assert not {m.lower() for m in table.measures} & {c.lower() for c in table.columns}, table.name
+
+
 def test_measures_reference_existing_columns_and_never_aggregate():
     for table in TABLES:
         for name, dax in table.measures.items():

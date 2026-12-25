@@ -257,7 +257,7 @@ TABLES = [
         **{f"Compare {name}": _compare(*spec) for name, spec in _COMPARED.items()},
         "Terminal Loss": _probability("terminal_loss_probability"),
         "Path Drawdown": _probability("path_drawdown_probability"),
-        "Turnover": _row_text("pbi_scenarios", 'VAR v = SELECTEDVALUE(pbi_scenarios[turnover]) RETURN '
+        "Allocation Turnover": _row_text("pbi_scenarios", 'VAR v = SELECTEDVALUE(pbi_scenarios[turnover]) RETURN '
                               'IF(ISBLANK(v), "Not an allocation", FORMAT(v, "0.0%"))'),
         "Replay or One-off": _scenario(
             "VAR r = SELECTEDVALUE(pbi_scenarios[replay_return]) VAR m = SELECTEDVALUE(pbi_scenarios[matched_return]) "
