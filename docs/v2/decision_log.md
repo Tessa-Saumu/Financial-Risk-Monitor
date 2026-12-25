@@ -32,3 +32,5 @@
 | 2026-12-25 | #22 | Changes use constant weights; the effect of a holdings edit is stored separately in run diagnostics | Separates market moves from user edits |
 | 2026-12-25 | #22 | Attention thresholds for a rise: volatility 3 points, CVaR 0.5 points, drawdown 5 points, score 0.10 | Starting values, set in one table in `changes.py` |
 | 2026-12-25 | #22 | A resolved event stays in later reviews and becomes `reopened` if the breach returns | Keeps one identity and first date per breach |
+| 2026-12-25 | #24 | Negative contributions are kept and rank last | A hedge must stay visible as a risk reducer |
+| 2026-12-25 | #24 | Volatility at or below 1e-10 counts as zero; components are 0 and percentages undefined | Avoids dividing rounding noise |

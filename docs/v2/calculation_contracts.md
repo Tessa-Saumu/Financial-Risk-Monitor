@@ -70,3 +70,15 @@ A metric without enough data is stored as NULL with a status. It is never shown 
 - Changes compare with the latest valid value at or before 7 and 30 calendar days earlier, at most 5 days older than the target. Percentages change in percentage points and scores in score points.
 - Event status: `active`, `unknown` (cannot be checked now), `resolved`, `reopened`. `first_breached_date` and `event_id` never change. `onset_known = 0` means the breach was already there at the first review.
 - Reviews run out of date order do not rewrite later reviews. Rerun the later dates to update their events.
+
+## Risk attribution
+
+With covariance Σ, weights w and volatility σp from the same window:
+
+| Value | Definition |
+|---|---|
+| Marginal | (Σw)i / σp |
+| Component | wi x marginal; components sum to σp |
+| Percentage | component / σp; percentages sum to 1 |
+
+A negative component reduces risk. At zero volatility, components are 0 and the marginal and percentage are NULL with status `undefined`.
