@@ -28,14 +28,14 @@ PAGE = Page("risk_decomposition", "Risk Decomposition", (
     matrix("correlations", Box(906, 170, 358, 220), "Correlation matrix (full estimation window)",
            "pbi_correlations.ticker_a", "pbi_correlations.ticker_b", "pbi_correlations.Pair Correlation",
            (equals("pbi_correlations.is_full_window", 1),)),
-    line("volatility history", Box(16, 400, 305, 190), "Volatility, trailing estimation window", RISK_DATE,
+    line("volatility history", Box(16, 400, 270, 190), "Volatility, trailing estimation window", RISK_DATE,
          {"pbi_portfolio_risk.Volatility Trend": "Annualized volatility"}),
-    line("drawdown history", Box(331, 400, 305, 190), "Drawdown, trailing estimation window", RISK_DATE,
+    line("drawdown history", Box(296, 400, 270, 190), "Drawdown, trailing estimation window", RISK_DATE,
          {"pbi_portfolio_risk.Drawdown Trend": "Current drawdown"}),
-    line("diversification history", Box(646, 400, 305, 190), f"Diversification, rolling {ROLLING} intervals",
+    line("diversification history", Box(576, 400, 270, 190), f"Diversification, rolling {ROLLING} intervals",
          "pbi_diversification.date", {"pbi_diversification.Rolling Correlation": "Weighted correlation",
                                       "pbi_diversification.Rolling Benefit": "Benefit"}),
-    table("diversification events", Box(961, 400, 303, 190), "Diversification events (including resolved)", {
+    table("diversification events", Box(856, 400, 408, 190), "Diversification events (including resolved)", {
         "pbi_events.metric_label": "Measure", "pbi_events.Event Value": "Value",
         "pbi_events.Event Lookback Change": "Change",
         "pbi_events.breach_status": "Status", "pbi_events.onset_label": "Since"},
@@ -45,7 +45,7 @@ PAGE = Page("risk_decomposition", "Risk Decomposition", (
          "volatility divided by sum-of-parts volatility. Undefined means the value has no meaning, for example the "
          "correlation of a single holding. It is not zero."),
     card("reconciliation", Box(506, 600, 540, 112), "Reconciliation over all holdings",
-         "pbi_diversification.Reconciliation"),
+         "pbi_diversification.Reconciliation", size=11),
     page_button("back to review", Box(1056, 600, 208, 51), "Portfolio Review", "portfolio_review"),
     page_button("open asset changes", Box(1056, 661, 208, 51), "Asset changes", "asset_changes"),
 ))

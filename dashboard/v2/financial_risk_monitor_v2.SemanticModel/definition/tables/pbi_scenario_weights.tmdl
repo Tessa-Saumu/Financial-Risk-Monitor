@@ -63,8 +63,9 @@ table pbi_scenario_weights
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, scenario_id, ticker, current_weight, proposed_weight, effective_weight FROM pbi_scenario_weights"),
-				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"scenario_id", type text}, {"ticker", type text}, {"current_weight", type number}, {"proposed_weight", type number}, {"effective_weight", type number}}, "en-US")
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(scenario_id AS TEXT), '') AS scenario_id, COALESCE(CAST(ticker AS TEXT), '') AS ticker, COALESCE(CAST(current_weight AS TEXT), '') AS current_weight, COALESCE(CAST(proposed_weight AS TEXT), '') AS proposed_weight, COALESCE(CAST(effective_weight AS TEXT), '') AS effective_weight FROM pbi_scenario_weights"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"scenario_id", type text}, {"ticker", type text}, {"current_weight", type number}, {"proposed_weight", type number}, {"effective_weight", type number}}, "en-US")
 				in
 				    Typed
 

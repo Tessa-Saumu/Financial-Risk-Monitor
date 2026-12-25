@@ -97,8 +97,9 @@ table pbi_regime_episodes
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, elevated_label, period_label, episode, observations, matched_observations, volatility, max_drawdown, start_date, end_date FROM pbi_regime_episodes"),
-				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"elevated_label", type text}, {"period_label", type text}, {"episode", Int64.Type}, {"observations", Int64.Type}, {"matched_observations", Int64.Type}, {"volatility", type number}, {"max_drawdown", type number}, {"start_date", type date}, {"end_date", type date}}, "en-US")
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(elevated_label AS TEXT), '') AS elevated_label, COALESCE(CAST(period_label AS TEXT), '') AS period_label, COALESCE(CAST(episode AS TEXT), '') AS episode, COALESCE(CAST(observations AS TEXT), '') AS observations, COALESCE(CAST(matched_observations AS TEXT), '') AS matched_observations, COALESCE(CAST(volatility AS TEXT), '') AS volatility, COALESCE(CAST(max_drawdown AS TEXT), '') AS max_drawdown, COALESCE(CAST(start_date AS TEXT), '') AS start_date, COALESCE(CAST(end_date AS TEXT), '') AS end_date FROM pbi_regime_episodes"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"elevated_label", type text}, {"period_label", type text}, {"episode", Int64.Type}, {"observations", Int64.Type}, {"matched_observations", Int64.Type}, {"volatility", type number}, {"max_drawdown", type number}, {"start_date", type date}, {"end_date", type date}}, "en-US")
 				in
 				    Typed
 
