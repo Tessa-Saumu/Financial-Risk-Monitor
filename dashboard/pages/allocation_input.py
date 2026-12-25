@@ -14,11 +14,10 @@ PAGE = Page("allocation_input", "Allocation Input", (
          "What-if weights calculated by Python. Real holdings never change. Slicers do not run a calculation.", 18),
     text("guide", Box(16, 72, 400, 220), "Edit inputs, apply, compare",
          "1. Transform data > allocation_input > gear icon on Source: edit tickers and numbers. "
-         "2. Edit parameters: portfolio or run ID, name, mode and funding rule. "
+         "2. Edit parameters (press Apply for each): portfolio or run ID, name, mode and funding rule. "
          "3. Close & Apply, then Refresh. "
          "4. Check that the status says EVALUATED and that the evaluated input below is yours. "
-         "5. Compare before and after. If a refresh fails, this page still shows the previous result: "
-         "check the refresh time.", 12),
+         "5. Compare before and after. If Python cannot run, the status says NOT EVALUATED and why.", 12),
     card("status", Box(428, 72, 836, 84), "Status of the last refreshed input", f"{T}.Allocation Status", size=12),
     table("identity", Box(428, 164, 836, 128), "What was evaluated (UTC times)", {
         f"{T}.item": "Scenario", f"{T}.portfolio_id": "Portfolio", f"{T}.scenario_id": "Scenario ID",

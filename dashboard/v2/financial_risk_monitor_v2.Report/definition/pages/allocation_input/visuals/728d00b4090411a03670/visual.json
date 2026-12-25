@@ -30,7 +30,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "1. Transform data > allocation_input > gear icon on Source: edit tickers and numbers. 2. Edit parameters: portfolio or run ID, name, mode and funding rule. 3. Close & Apply, then Refresh. 4. Check that the status says EVALUATED and that the evaluated input below is yours. 5. Compare before and after. If a refresh fails, this page still shows the previous result: check the refresh time.",
+                    "value": "1. Transform data > allocation_input > gear icon on Source: edit tickers and numbers. 2. Edit parameters (press Apply for each): portfolio or run ID, name, mode and funding rule. 3. Close & Apply, then Refresh. 4. Check that the status says EVALUATED and that the evaluated input below is yours. 5. Compare before and after. If Python cannot run, the status says NOT EVALUATED and why.",
                     "textStyle": {
                       "fontSize": "10pt"
                     }
