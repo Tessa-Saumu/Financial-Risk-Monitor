@@ -13,7 +13,7 @@ PAGE = Page("portfolio_review", "Portfolio Review", (
     card("score", Box(16, 76, 200, 76), "Risk score", "pbi_portfolio_risk.Risk Score"),
     card("volatility", Box(226, 76, 270, 76), "Volatility versus limit", "pbi_portfolio_risk.Volatility versus Limit"),
     card("policy status", Box(506, 76, 290, 76), "Overall policy status", "pbi_reviews.Policy Status",
-         "pbi_reviews.Policy Status Colour"),
+         "pbi_reviews.Policy Status Colour", 14),
     card("score change", Box(806, 76, 200, 76), "Score change, 7 / 30 days",
          "pbi_risk_changes.Risk Score Change 7d / 30d", size=12),
     card("volatility change", Box(1016, 76, 248, 76), "Volatility change, 7 / 30 days",
