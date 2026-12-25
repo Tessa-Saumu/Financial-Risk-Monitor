@@ -126,8 +126,9 @@ table pbi_portfolio_risk
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, basis, status, is_current, sample_count, volatility, var_95, cvar_95, current_drawdown, max_drawdown, risk_score, date FROM pbi_portfolio_risk"),
-				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"basis", type text}, {"status", type text}, {"is_current", Int64.Type}, {"sample_count", Int64.Type}, {"volatility", type number}, {"var_95", type number}, {"cvar_95", type number}, {"current_drawdown", type number}, {"max_drawdown", type number}, {"risk_score", type number}, {"date", type date}}, "en-US")
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(basis AS TEXT), '') AS basis, COALESCE(CAST(status AS TEXT), '') AS status, COALESCE(CAST(is_current AS TEXT), '') AS is_current, COALESCE(CAST(sample_count AS TEXT), '') AS sample_count, COALESCE(CAST(volatility AS TEXT), '') AS volatility, COALESCE(CAST(var_95 AS TEXT), '') AS var_95, COALESCE(CAST(cvar_95 AS TEXT), '') AS cvar_95, COALESCE(CAST(current_drawdown AS TEXT), '') AS current_drawdown, COALESCE(CAST(max_drawdown AS TEXT), '') AS max_drawdown, COALESCE(CAST(risk_score AS TEXT), '') AS risk_score, COALESCE(CAST(date AS TEXT), '') AS date FROM pbi_portfolio_risk"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"basis", type text}, {"status", type text}, {"is_current", Int64.Type}, {"sample_count", Int64.Type}, {"volatility", type number}, {"var_95", type number}, {"cvar_95", type number}, {"current_drawdown", type number}, {"max_drawdown", type number}, {"risk_score", type number}, {"date", type date}}, "en-US")
 				in
 				    Typed
 

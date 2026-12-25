@@ -31,11 +31,18 @@ def _json(content: dict) -> str:
 
 
 def _query(table: Table) -> list[str]:
+    """Read every column as text and convert it here.
+
+    Power BI's ODBC import loads NULL numbers as 0 when a column starts with
+    NULL, which would show missing data as zero risk.
+    """
+    columns = ", ".join(f"COALESCE(CAST({name} AS TEXT), '') AS {name}" for name in table.columns)
     types = ", ".join(f'{{"{name}", {M_TYPES.get(kind, "type text")}}}' for name, kind in table.columns.items())
     return ["let",
             '    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", '
-            f'"SELECT {", ".join(table.columns)} FROM {table.name}"),',
-            f'    Typed = Table.TransformColumnTypes(Source, {{{types}}}, "en-US")',
+            f'"SELECT {columns} FROM {table.name}"),',
+            '    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),',
+            f'    Typed = Table.TransformColumnTypes(Missing, {{{types}}}, "en-US")',
             "in",
             "    Typed"]
 
