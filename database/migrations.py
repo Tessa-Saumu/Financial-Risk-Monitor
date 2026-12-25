@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from database.connection import connect, transaction
 from database.dashboard_views import DASHBOARD_VIEWS
 from database.decomposition_views import DECOMPOSITION_VIEWS
+from database.scenario_views import SCENARIO_VIEWS
 from scripts.init_db import MACRO_VINTAGES_SQL, SCHEMA_SQL as V1_SCHEMA
 
 from scripts.init_db import SCHEMA_SQL as V1_SCHEMA
@@ -528,6 +529,7 @@ MIGRATIONS: list[tuple[int, str, str]] = [
     (12, "allocation candidates", ALLOCATIONS),
     (13, "risk decomposition views", DECOMPOSITION_VIEWS),
     (15, "allocation searches", ALLOCATION_SEARCHES),
+    (17, "scenario lab views", SCENARIO_VIEWS),
 ]
 
 
