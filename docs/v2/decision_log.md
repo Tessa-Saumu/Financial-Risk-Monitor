@@ -34,3 +34,6 @@
 | 2026-12-25 | #22 | A resolved event stays in later reviews and becomes `reopened` if the breach returns | Keeps one identity and first date per breach |
 | 2026-12-25 | #24 | Negative contributions are kept and rank last | A hedge must stay visible as a risk reducer |
 | 2026-12-25 | #24 | Volatility at or below 1e-10 counts as zero; components are 0 and percentages undefined | Avoids dividing rounding noise |
+| 2026-12-25 | #25 | Effective bets is the squared diversification ratio | Simple, documented proxy that equals the asset count for equal-risk uncorrelated assets |
+| 2026-12-25 | #25 | Correlation concentration is the weight-product average of pairwise correlations | One explicit formula and denominator |
+| 2026-12-25 | #25 | Events compare two separate 63-interval windows; thresholds are +0.30 correlation and -0.10 benefit | Sampling noise on one pair is about 0.18, so smaller thresholds would raise false events |

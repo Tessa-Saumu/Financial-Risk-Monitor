@@ -46,3 +46,10 @@
 ### #24 Marginal and component portfolio risk attribution
 
 - Added `models/portfolio/attribution.py` and a review stage that stores marginal, component and percentage contributions.
+
+### #25 Diversification metrics and correlation-change events
+
+- Added `models/portfolio/diversification.py`: sum-of-parts volatility, diversification benefit and ratio, effective bets and weighted correlation.
+- Added rolling diversification, correlation matrices and two attention events for weakening diversification.
+- `min_effective_bets` is now checked with the same policy rules as the other limits.
+- Migrations are applied by missing version number, so branches can add them in any order.
