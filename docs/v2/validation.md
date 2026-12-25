@@ -7,7 +7,7 @@ Recorded on 2026-12-25 on one Windows 11 laptop with Python 3.12.0, pandas 3.0.3
 | Evidence | Status |
 |---|---|
 | Offline tests on synthetic data | Passed, see below |
-| Clean Python 3.12 environment from `requirements-lock.txt` | Passed, 521 tests |
+| Clean Python 3.12 environment from `requirements-lock.txt` | Passed, 526 tests |
 | Calculations on a copy of the stored V1 database | Passed, see below |
 | Live Yahoo and FRED ingestion | Passed, see below |
 | Power BI Desktop: open, refresh, edit a weight, compare values, screenshots | Passed, see below |
@@ -15,7 +15,7 @@ Recorded on 2026-12-25 on one Windows 11 laptop with Python 3.12.0, pandas 3.0.3
 
 ## Offline tests
 
-`python -m pytest tests -q` on the final V2 branch, on 2026-12-25: **521 passed in 179 seconds**. This was a new Python 3.12 environment installed only from `requirements-lock.txt` (pandas 3.0.6, numpy 2.5.4). `python -m scripts.offline_demo` also passed there.
+`python -m pytest tests -q` on the final V2 branch, on 2026-12-25: **526 passed in 181 seconds**. This was a new Python 3.12 environment installed only from `requirements-lock.txt` (pandas 3.0.6, numpy 2.5.4). `python -m scripts.offline_demo` also passed there.
 
 `tests/test_v2_acceptance.py` checks five portfolio types: single asset, equal weight, concentrated, mixed calendar and crypto only. `tests/test_v2_journey.py` checks the whole journey, three reviews with a breach and its resolution, a failed review and a locked database.
 
