@@ -38,6 +38,8 @@ Live data on 25 December 2026, with a synthetic sample portfolio.
 
 ![Risk Decomposition](assets/v2_risk_decomposition.png)
 
+Right-click an asset and choose Drill through to see [that asset on its own](assets/v2_asset_drill_through.png).
+
 **3. The context.** Rates, yield curve and VIX are known. Inflation is shown as unknown, because the source has no October 2025 value.
 
 ![Risk Outlook and Regime](assets/v2_risk_outlook_regime.png)
