@@ -356,6 +356,25 @@ JOIN (
    AND m.baseline_id = a.baseline_scenario_id;
 """
 
+ALLOCATION_SEARCHES = """
+CREATE TABLE allocation_searches (
+    calculation_run_id  TEXT NOT NULL REFERENCES calculation_runs ON DELETE CASCADE,
+    search_id           TEXT NOT NULL,
+    status              TEXT NOT NULL CHECK (status IN ('feasible_found', 'no_feasible_within_budget',
+                        'invalid_constraints', 'insufficient_data')),
+    reason              TEXT NOT NULL,
+    constraints         TEXT NOT NULL,
+    method_version      TEXT NOT NULL,
+    evaluations         INTEGER NOT NULL,
+    turnover            REAL,
+    scenario_id         TEXT,
+    validated_outcome   TEXT,
+    searched_at         TEXT NOT NULL,
+    PRIMARY KEY (calculation_run_id, search_id),
+    FOREIGN KEY (calculation_run_id, scenario_id) REFERENCES allocations
+);
+"""
+
 MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "portfolio core", CORE),
     (2, "simulation summaries", SIMULATIONS),
@@ -364,6 +383,7 @@ MIGRATIONS: list[tuple[int, str, str]] = [
     (6, "diversification and correlations", DIVERSIFICATION),
     (7, "scenario results", SCENARIO_RESULTS),
     (12, "allocation candidates", ALLOCATIONS),
+    (15, "allocation searches", ALLOCATION_SEARCHES),
 ]
 
 
