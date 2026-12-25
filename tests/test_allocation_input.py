@@ -172,6 +172,13 @@ def test_generated_script_is_constant_and_holds_no_input():
     assert "&" not in script and "FinancialRiskMonitor" not in script
 
 
+def test_a_python_failure_gives_a_status_row_and_does_not_block_the_refresh():
+    query = generated("tables/allocation_result.tmdl")
+    assert "Attempt = try Table.Buffer(" in query
+    assert "if Attempt[HasError] then Failed else Attempt[Value]" in query
+    assert '"NOT EVALUATED: Python did not run. "' in query
+
+
 def test_editable_table_and_parameters_have_the_desktop_form():
     packed = re.search(r'FromText\("([^"]+)"', generated("expressions.tmdl")).group(1)
     assert json.loads(zlib.decompress(base64.b64decode(packed), -15)) == EXAMPLE
