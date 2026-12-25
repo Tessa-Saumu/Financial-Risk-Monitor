@@ -23,6 +23,12 @@ CHILD_TABLES = ("simulation_summaries", "scenario_weights", "scenario_policy_che
                 "scenario_bands", "scenario_paths")
 
 
+@pytest.fixture(autouse=True)
+def only_baseline(monkeypatch):
+    """These tests cover the contract. Named scenarios have their own tests."""
+    monkeypatch.setattr(registry, "SCENARIOS", registry.SCENARIOS[:1])
+
+
 @pytest.fixture
 def returns():
     return synthetic_prices(tuple(WEIGHTS)).dropna().pct_change().dropna().tail(252)
