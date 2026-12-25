@@ -27,6 +27,7 @@ class ReturnPanel:
     calendar: str
     coverage: float
     fingerprint: str
+    prices: pd.DataFrame  # holdings on every calendar date; a missing price is NaN
     excluded: dict[str, list[str]] = field(default_factory=dict)  # date -> tickers without a price
     rules: PanelRules = PanelRules()
     price_basis: str = PRICE_BASIS
@@ -79,8 +80,8 @@ def build_panel(prices: pd.DataFrame, tickers: list[str], asset_class: dict[str,
     else:
         listed = [t for t in wide if asset_class.get(t) != "crypto"]
         dates = wide.index[wide[listed].notna().any(axis=1)]
-    held = wide[tickers].reindex(dates)
-    held = held.loc[held.apply(pd.Series.first_valid_index).max():]
+    calendar_prices = wide[tickers].reindex(dates)
+    held = calendar_prices.loc[calendar_prices.apply(pd.Series.first_valid_index).max():]
     complete = held.notna().all(axis=1)
     usable = held[complete]
 
@@ -103,6 +104,7 @@ def build_panel(prices: pd.DataFrame, tickers: list[str], asset_class: dict[str,
         calendar="crypto_daily" if crypto_only else "listed_market_days",
         coverage=float(recent.mean()),
         fingerprint=hashlib.sha256(usable.to_csv(float_format="%.10g").encode()).hexdigest()[:16],
+        prices=calendar_prices,
         excluded={_iso(d): row.index[row.isna()].tolist() for d, row in gaps.iterrows()},
         rules=rules,
     )
