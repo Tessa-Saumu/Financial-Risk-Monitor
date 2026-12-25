@@ -82,3 +82,17 @@ With covariance Σ, weights w and volatility σp from the same window:
 | Percentage | component / σp; percentages sum to 1 |
 
 A negative component reduces risk. At zero volatility, components are 0 and the marginal and percentage are NULL with status `undefined`.
+
+## Diversification, method `dr2-1`
+
+| Value | Definition |
+|---|---|
+| Sum-of-parts volatility | Σ wi σi |
+| Diversification benefit | 1 - σp / Σ wi σi |
+| Diversification ratio (DR) | Σ wi σi / σp |
+| Effective bets | DR squared. A proxy; it can exceed the asset count when holdings hedge each other. |
+| Weighted correlation | Σ wi wj ρij / Σ wi wj over pairs i ≠ j with positive weight |
+
+At zero portfolio volatility, DR and effective bets are undefined, so `min_effective_bets` reports `unknown`. Constant assets have no correlation.
+
+Policy uses the 252-interval window. Attention events compare the latest 63 intervals with the 63 before them: weighted correlation up by 0.30 or more, or benefit down by 0.10 or more. They describe a change in co-movement, not its cause.
