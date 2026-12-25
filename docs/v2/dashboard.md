@@ -66,7 +66,7 @@ The Allocation Input page also needs Python. See [allocation_input.md](allocatio
 ## Drill-through and help
 
 - Right-click an asset in Primary risk drivers, the attention list, the weight chart or the contribution table, then choose Drill through > Asset Changes. The page shows that asset's weight, share of risk, changes, volatility and drawdown for the selected review.
-- "Showing" names the asset. The page keeps it until you drill through on another one or clear the ticker filter in the Filters pane.
+- "Showing" names the asset. The page keeps it until you drill through on another one. To see all holdings again, clear `ticker` under Drill through in the Visualizations pane.
 - On Risk Decomposition, point at a visual and then at its question mark to see how the value is defined.
 - `pbi_assets` lists every holding once and relates to the facts about single assets. It never filters portfolio totals: the portfolio change cards ignore it.
 

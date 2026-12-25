@@ -215,7 +215,7 @@ def test_risk_pages_drill_through_to_one_asset():
     files = render()
     page = json.loads(next(t for p, t in files.items() if p.endswith("asset_changes/page.json")))
     [filtered], [parameter] = page["filterConfig"]["filters"], page["pageBinding"]["parameters"]
-    assert page["type"] == page["pageBinding"]["type"] == "Drillthrough"
+    assert page["type"] == page["pageBinding"]["type"] == filtered["howCreated"] == "Drillthrough"
     assert parameter["boundFilter"] == filtered["name"] and parameter["fieldExpr"] == filtered["field"]
     assert page["pageBinding"]["acceptsFilterContext"] == "None"  # otherwise hidden filters of the source page stay
     asset = ("Column", ASSETS, "ticker")
