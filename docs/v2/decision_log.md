@@ -55,3 +55,8 @@
 | 2026-12-25 | #23 | Fact views join pbi_reviews by calculation_run_id only, single direction | one selected review cannot show another portfolio's rows |
 | 2026-12-25 | #23 | Measures return stored values for exactly one review and never aggregate | ratios, scores and limits must not be summed |
 | 2026-12-25 | #23 | Reviews older than 7 days are marked STALE in the report | a quiet dashboard must not look current |
+| 2026-12-25 | #34 | The Python script text is constant and both paths travel as data | no input can change the code that runs |
+| 2026-12-25 | #34 | One result table holds status, inputs, values, checks and earlier results | a refresh cannot mix two evaluations |
+| 2026-12-25 | #34 | Funding shares are a column of the input table, not a text parameter | no text format to learn or parse |
+| 2026-12-25 | #34 | The input table is not loaded as a model table; the page shows the inputs Python received | the page cannot show new inputs beside old results |
+| 2026-12-25 | #34 | Privacy levels are explained but never changed | lowering them is the user's choice |
