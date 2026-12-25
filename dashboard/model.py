@@ -178,9 +178,9 @@ TABLES = [
         "Effective Bets": _full_window_text(_defined("effective_bets", "0.00")),
         "Weighted Correlation": _full_window_text(_defined("weighted_correlation", "0.00")),
         "Reconciliation": _full_window_text(
-            f'"Components " & {_defined("component_total", "0.00%")} & " versus volatility " & '
-            f'{_defined("portfolio_volatility", "0.00%")} & ". Shares " & {_defined("percentage_total", "0.00%")} & '
-            f'IF({_full_window("reconciles")} = 1, ". Reconciled", ". NOT RECONCILED")'),
+            f'IF({_full_window("reconciles")} = 1, "Reconciled", "NOT RECONCILED") & ": components " & '
+            f'{_defined("component_total", "0.00%")} & ", volatility " & '
+            f'{_defined("portfolio_volatility", "0.00%")} & ", shares " & {_defined("percentage_total", "0.0%")}'),
         "Rolling Correlation": _rolling("weighted_correlation"),
         "Rolling Benefit": _rolling("diversification_benefit"),
     }, {"Rolling Correlation": "0.00", "Rolling Benefit": "0.00"}),
