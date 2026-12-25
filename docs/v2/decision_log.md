@@ -84,3 +84,5 @@
 | 2026-12-25 | #35 | Keep the V1 Prophet price forecast unchanged | It is a separate capability and not a risk measure |
 | 2026-12-25 | #23 | Report queries read every column as text and convert it in Power Query | Power BI's ODBC import loaded missing numbers as 0 when a column started with NULL, which would show missing data as zero risk |
 | 2026-12-25 | #23 | Compare the loaded Desktop model with SQLite by script, not by eye | Checks every column and can be repeated after each refresh |
+| 2026-12-25 | #26 | Add a shared asset table (`pbi_assets`) for drill-through | Drill-through needs the same field on the source and target; portfolio totals ignore it |
+| 2026-12-25 | #26 | Drill-through passes only the asset, not the other filters | Synced selectors already carry the review; hidden filters would leave the page blank after a portfolio change |
