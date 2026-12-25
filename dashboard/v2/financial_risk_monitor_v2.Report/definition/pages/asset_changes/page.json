@@ -20,7 +20,7 @@
           }
         },
         "type": "Categorical",
-        "howCreated": "User"
+        "howCreated": "Drillthrough"
       }
     ]
   },
