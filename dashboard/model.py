@@ -116,7 +116,7 @@ def _compare(column: str, pattern: str) -> str:
 def _probability(column: str) -> str:
     return _scenario(f"VAR v = SELECTEDVALUE(pbi_scenarios[{column}]) VAR l = SELECTEDVALUE("
                      'pbi_scenarios[loss_threshold]) RETURN IF(ISBLANK(v), "Not simulated", FORMAT(v, "0.0%") & '
-                     '" (threshold " & FORMAT(l, "0.0%") & ")")')
+                     '" (loss of " & FORMAT(l, "0%") & ")")')
 
 
 _COMPARED = {"Volatility": ("volatility", "0.0%"), "VaR": ("var_95", "0.0%"), "CVaR": ("cvar_95", "0.0%"),

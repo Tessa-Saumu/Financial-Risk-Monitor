@@ -12,7 +12,7 @@ PAGE = Page("scenario_lab", "Scenario Lab", (
     slicer("select scenario", Box(16, 72, 400, 74), "Scenario", f"{S}.scenario_label"),
     card("outcome", Box(426, 72, 838, 74), "Policy outcome", f"{S}.Scenario Outcome", size=11),
     *(card(f"compare {name.lower()}", Box(16 + 209 * i, 150, 203, 74), f"{name}: now / scenario",
-           f"{S}.Compare {name}", size=10) for i, name in enumerate(CARDS)),
+           f"{S}.Compare {name}", size=9) for i, name in enumerate(CARDS)),
     table("checks", Box(16, 228, 570, 190), "Policy limits before and after", {
         f"{C}.metric_label": "Measure", f"{C}.Limit Before": "Before", f"{C}.Limit After": "After",
         f"{C}.Limit Value": "Limit", f"{C}.Limit Headroom": "Headroom after", f"{C}.Limit Status": "Status"}),
