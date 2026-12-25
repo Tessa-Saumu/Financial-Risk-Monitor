@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
   "name": "be599871dcd3f5d77335",
   "position": {
-    "x": 328,
-    "y": 80,
-    "z": 4000,
-    "height": 560,
-    "width": 936,
-    "tabOrder": 4000
+    "x": 446,
+    "y": 76,
+    "z": 5000,
+    "height": 354,
+    "width": 818,
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "tableEx",
@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "pbi_risk_changes"
+                      "Entity": "pbi_assets"
                     }
                   },
-                  "Property": "subject"
+                  "Property": "ticker"
                 }
               },
-              "queryRef": "pbi_risk_changes.subject",
-              "nativeQueryRef": "subject",
+              "queryRef": "pbi_assets.ticker",
+              "nativeQueryRef": "ticker",
               "displayName": "Ticker"
             },
             {
@@ -100,10 +100,10 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "pbi_risk_changes"
+                    "Entity": "pbi_assets"
                   }
                 },
-                "Property": "subject"
+                "Property": "ticker"
               }
             },
             "direction": "Ascending"
@@ -166,7 +166,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Risk changes by asset'"
+                  "Value": "'Risk of each asset on its own, and its changes'"
                 }
               }
             },
