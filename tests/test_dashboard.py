@@ -18,6 +18,7 @@ from tests.portfolio_helpers import build_database, fetch, make_portfolio
 
 FAST = ReviewSettings(history_days=60, asset_history_days=60, n_paths=100, horizon_days=5)
 FACTS = [t for t in TABLES if t.name != DIMENSION]
+ON_DEMAND = {"pbi_scenario_weights", "pbi_replay_path", "pbi_allocation_searches"}  # tested in test_scenario_views
 COLUMNS = {t.name: set(t.columns) for t in (*TABLES, RESULT)}
 
 
@@ -140,7 +141,7 @@ def test_every_fact_row_belongs_to_one_listed_review(conn, table):
     orphans = fetch(conn, f"SELECT 1 FROM {table.name} WHERE {KEY} NOT IN (SELECT {KEY} FROM pbi_reviews)")
     runs = {r[KEY] for r in fetch(conn, f"SELECT DISTINCT {KEY} FROM {table.name}")}
     assert not orphans
-    assert runs
+    assert runs or table.name in ON_DEMAND
 
 
 def test_selecting_one_review_shows_only_its_portfolio(conn):
