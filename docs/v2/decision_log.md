@@ -87,3 +87,5 @@
 | 2026-12-25 | #35 | Treat simple baselines as references, not candidates | The lowest error alone does not make a validated outlook |
 | 2026-12-25 | #35 | Do not tune or recalibrate on the same test period | It has been used once, so a new attempt needs later data |
 | 2026-12-25 | #35 | Keep the V1 Prophet price forecast unchanged | It is a separate capability and not a risk measure |
+| 2026-12-25 | #38 | A failed what-if gives exit code 1 but does not affect the review | The review is already complete and valid |
+| 2026-12-25 | #38 | Full-run target: under 30 seconds per portfolio on the documented laptop | Measured at about 8 seconds; leaves room for slower machines |

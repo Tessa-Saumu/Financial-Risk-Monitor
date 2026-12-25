@@ -114,3 +114,9 @@
 
 - Evaluated a Prophet volatility outlook against four simple baselines on held-out data (`scripts/evaluate_risk_outlook.py`, `docs/v2/risk_outlook_evaluation.md`).
 - Each review stores a `risk_outlook` row (migration 9). It currently reads "validated forward risk outlook unavailable".
+
+### #38 Integrated review pipeline, recovery and refresh status
+
+- Added `python -m scripts.review_status`, which says whether ingestion, calculation or a Power BI refresh is outstanding, and shows the last failure.
+- `run_portfolio_review` accepts `--allocations` to evaluate what-if requests with each review.
+- Added end-to-end journey tests in `tests/test_v2_journey.py`.
