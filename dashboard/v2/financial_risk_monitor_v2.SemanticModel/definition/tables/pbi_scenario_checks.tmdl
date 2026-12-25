@@ -109,8 +109,9 @@ table pbi_scenario_checks
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, scenario_id, limit_name, metric_label, value_kind, before_status, after_status, before_value, after_value, policy_limit, distance_to_limit FROM pbi_scenario_checks"),
-				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"scenario_id", type text}, {"limit_name", type text}, {"metric_label", type text}, {"value_kind", type text}, {"before_status", type text}, {"after_status", type text}, {"before_value", type number}, {"after_value", type number}, {"policy_limit", type number}, {"distance_to_limit", type number}}, "en-US")
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(scenario_id AS TEXT), '') AS scenario_id, COALESCE(CAST(limit_name AS TEXT), '') AS limit_name, COALESCE(CAST(metric_label AS TEXT), '') AS metric_label, COALESCE(CAST(value_kind AS TEXT), '') AS value_kind, COALESCE(CAST(before_status AS TEXT), '') AS before_status, COALESCE(CAST(after_status AS TEXT), '') AS after_status, COALESCE(CAST(before_value AS TEXT), '') AS before_value, COALESCE(CAST(after_value AS TEXT), '') AS after_value, COALESCE(CAST(policy_limit AS TEXT), '') AS policy_limit, COALESCE(CAST(distance_to_limit AS TEXT), '') AS distance_to_limit FROM pbi_scenario_checks"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"scenario_id", type text}, {"limit_name", type text}, {"metric_label", type text}, {"value_kind", type text}, {"before_status", type text}, {"after_status", type text}, {"before_value", type number}, {"after_value", type number}, {"policy_limit", type number}, {"distance_to_limit", type number}}, "en-US")
 				in
 				    Typed
 

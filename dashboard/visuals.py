@@ -69,9 +69,9 @@ def _query_visual(kind: str, title: str, roles: dict[str, dict[str, str]], objec
             "visualContainerObjects": _container(title), "drillFilterOtherVisuals": True}
 
 
-def card(key: str, box: Box, title: str, measure: str, colour: str | None = None) -> Visual:
+def card(key: str, box: Box, title: str, measure: str, colour: str | None = None, size: int = 16) -> Visual:
     default = {"selector": {"id": "default"}}
-    value: dict = {"fontSize": literal(16)}
+    value: dict = {"fontSize": literal(size)}
     if colour:
         value["fontColor"] = {"solid": {"color": {"expr": field(colour)}}}
     objects = {"label": [{"properties": {"show": literal(False)}, **default}],
@@ -81,12 +81,15 @@ def card(key: str, box: Box, title: str, measure: str, colour: str | None = None
 
 def table(key: str, box: Box, title: str, fields: dict[str, str], sort: tuple[str, str] | None = None,
           filters: tuple[dict, ...] = ()) -> Visual:
-    objects = {"total": [{"properties": {"totals": literal(False)}}]}
+    font = [{"properties": {"fontSize": literal(9)}}]
+    objects = {"total": [{"properties": {"totals": literal(False)}}], "values": font, "columnHeaders": font}
     return Visual(key, box, _query_visual("tableEx", title, {"Values": fields}, objects, sort), filters)
 
 
 def line(key: str, box: Box, title: str, x: str, y: dict[str, str]) -> Visual:
-    return Visual(key, box, _query_visual("lineChart", title, {"Category": {x: "Date"}, "Y": y}, sort=(x, "Ascending")))
+    no_title = [{"properties": {"showAxisTitle": literal(False)}}]
+    return Visual(key, box, _query_visual("lineChart", title, {"Category": {x: "Date"}, "Y": y},
+                                          {"categoryAxis": no_title, "valueAxis": no_title}, (x, "Ascending")))
 
 
 def bar(key: str, box: Box, title: str, category: str, y: dict[str, str], sort: tuple[str, str]) -> Visual:

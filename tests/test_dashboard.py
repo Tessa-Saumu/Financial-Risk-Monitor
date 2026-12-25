@@ -97,6 +97,24 @@ def test_visual_fields_exist_in_the_model():
         field("pbi_reviews.not_a_field")
 
 
+def test_names_do_not_clash_when_case_is_ignored():
+    """Desktop refuses a project in which a measure and a column, or two measures, share a name."""
+    measures = [m.lower() for t in (*TABLES, RESULT) for m in t.measures]
+    assert len(measures) == len(set(measures))
+    for table in (*TABLES, RESULT):
+        assert not {m.lower() for m in table.measures} & {c.lower() for c in table.columns}, table.name
+
+
+def test_queries_keep_missing_values_missing(conn):
+    """Power BI loads NULL numbers as 0 unless they arrive as empty text and are converted in the query."""
+    for table in TABLES:
+        text = next(t for p, t in render().items() if p.endswith(f"tables/{table.name}.tmdl"))
+        assert 'Table.ReplaceValue(Source, "", null' in text
+        sql = re.search(r'"(SELECT .+? FROM \w+)"', text).group(1)
+        for row in fetch(conn, sql):
+            assert all(isinstance(value, str) for value in row.values()), table.name
+
+
 def test_measures_reference_existing_columns_and_never_aggregate():
     for table in TABLES:
         for name, dax in table.measures.items():

@@ -79,8 +79,9 @@ table pbi_allocation_searches
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, search_id, status, outcome_label, reason, scenario_id, searched_at, evaluations, turnover FROM pbi_allocation_searches"),
-				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"search_id", type text}, {"status", type text}, {"outcome_label", type text}, {"reason", type text}, {"scenario_id", type text}, {"searched_at", type text}, {"evaluations", Int64.Type}, {"turnover", type number}}, "en-US")
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(search_id AS TEXT), '') AS search_id, COALESCE(CAST(status AS TEXT), '') AS status, COALESCE(CAST(outcome_label AS TEXT), '') AS outcome_label, COALESCE(CAST(reason AS TEXT), '') AS reason, COALESCE(CAST(scenario_id AS TEXT), '') AS scenario_id, COALESCE(CAST(searched_at AS TEXT), '') AS searched_at, COALESCE(CAST(evaluations AS TEXT), '') AS evaluations, COALESCE(CAST(turnover AS TEXT), '') AS turnover FROM pbi_allocation_searches"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"search_id", type text}, {"status", type text}, {"outcome_label", type text}, {"reason", type text}, {"scenario_id", type text}, {"searched_at", type text}, {"evaluations", Int64.Type}, {"turnover", type number}}, "en-US")
 				in
 				    Typed
 

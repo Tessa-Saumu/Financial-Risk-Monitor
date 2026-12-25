@@ -85,8 +85,9 @@ table pbi_correlations
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, ticker_a, ticker_b, status, window, is_full_window, sample_count, correlation, date FROM pbi_correlations"),
-				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"ticker_a", type text}, {"ticker_b", type text}, {"status", type text}, {"window", Int64.Type}, {"is_full_window", Int64.Type}, {"sample_count", Int64.Type}, {"correlation", type number}, {"date", type date}}, "en-US")
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(ticker_a AS TEXT), '') AS ticker_a, COALESCE(CAST(ticker_b AS TEXT), '') AS ticker_b, COALESCE(CAST(status AS TEXT), '') AS status, COALESCE(CAST(window AS TEXT), '') AS window, COALESCE(CAST(is_full_window AS TEXT), '') AS is_full_window, COALESCE(CAST(sample_count AS TEXT), '') AS sample_count, COALESCE(CAST(correlation AS TEXT), '') AS correlation, COALESCE(CAST(date AS TEXT), '') AS date FROM pbi_correlations"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"ticker_a", type text}, {"ticker_b", type text}, {"status", type text}, {"window", Int64.Type}, {"is_full_window", Int64.Type}, {"sample_count", Int64.Type}, {"correlation", type number}, {"date", type date}}, "en-US")
 				in
 				    Typed
 

@@ -1,7 +1,7 @@
 table pbi_risk_outlook
 	lineageTag: 6babdc4c-9121-53a2-bf7c-a9365817ed83
 
-	measure 'Outlook' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(SELECTEDVALUE(pbi_risk_outlook[status]) = "ok", "Volatility " & FORMAT(SELECTEDVALUE(pbi_risk_outlook[point]), "0.0%") & " (" & FORMAT(SELECTEDVALUE(pbi_risk_outlook[lower]), "0.0%") & " to " & FORMAT(SELECTEDVALUE(pbi_risk_outlook[upper]), "0.0%") & "), next " & SELECTEDVALUE(pbi_risk_outlook[horizon_intervals]) & " intervals", COALESCE(SELECTEDVALUE(pbi_risk_outlook[reason]), "validated forward risk outlook unavailable")), "Select one review")
+	measure 'Outlook' = IF(HASONEVALUE(pbi_reviews[calculation_run_id]), IF(COUNTROWS(pbi_risk_outlook) = 1, IF(SELECTEDVALUE(pbi_risk_outlook[status]) = "ok", "Volatility " & FORMAT(SELECTEDVALUE(pbi_risk_outlook[point]), "0.0%") & " (" & FORMAT(SELECTEDVALUE(pbi_risk_outlook[lower]), "0.0%") & " to " & FORMAT(SELECTEDVALUE(pbi_risk_outlook[upper]), "0.0%") & "), next " & SELECTEDVALUE(pbi_risk_outlook[horizon_intervals]) & " intervals", COALESCE(SELECTEDVALUE(pbi_risk_outlook[reason]), "validated forward risk outlook unavailable"))), BLANK())
 		lineageTag: 7d882e1c-34e1-503d-9e89-1aa63072a4ea
 
 	column calculation_run_id
@@ -109,8 +109,9 @@ table pbi_risk_outlook
 		mode: import
 		source =
 				let
-				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT calculation_run_id, status, reason, method, outlook_version, horizon_intervals, point, lower, upper, origin_date, target_start, target_end FROM pbi_risk_outlook"),
-				    Typed = Table.TransformColumnTypes(Source, {{"calculation_run_id", type text}, {"status", type text}, {"reason", type text}, {"method", type text}, {"outlook_version", type text}, {"horizon_intervals", Int64.Type}, {"point", type number}, {"lower", type number}, {"upper", type number}, {"origin_date", type date}, {"target_start", type date}, {"target_end", type date}}, "en-US")
+				    Source = Odbc.Query("Driver={SQLite3 ODBC Driver};Database=" & DatabasePath & ";", "SELECT COALESCE(CAST(calculation_run_id AS TEXT), '') AS calculation_run_id, COALESCE(CAST(status AS TEXT), '') AS status, COALESCE(CAST(reason AS TEXT), '') AS reason, COALESCE(CAST(method AS TEXT), '') AS method, COALESCE(CAST(outlook_version AS TEXT), '') AS outlook_version, COALESCE(CAST(horizon_intervals AS TEXT), '') AS horizon_intervals, COALESCE(CAST(point AS TEXT), '') AS point, COALESCE(CAST(lower AS TEXT), '') AS lower, COALESCE(CAST(upper AS TEXT), '') AS upper, COALESCE(CAST(origin_date AS TEXT), '') AS origin_date, COALESCE(CAST(target_start AS TEXT), '') AS target_start, COALESCE(CAST(target_end AS TEXT), '') AS target_end FROM pbi_risk_outlook"),
+				    Missing = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, Table.ColumnNames(Source)),
+				    Typed = Table.TransformColumnTypes(Missing, {{"calculation_run_id", type text}, {"status", type text}, {"reason", type text}, {"method", type text}, {"outlook_version", type text}, {"horizon_intervals", Int64.Type}, {"point", type number}, {"lower", type number}, {"upper", type number}, {"origin_date", type date}, {"target_start", type date}, {"target_end", type date}}, "en-US")
 				in
 				    Typed
 

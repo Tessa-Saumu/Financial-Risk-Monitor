@@ -67,7 +67,8 @@ The Allocation Input page also needs Python. See [allocation_input.md](allocatio
 - The fan chart is empty for replays and the actual path is empty for everything else. Ending below the threshold and falling by the threshold on the way are separate probabilities.
 - Outcomes: within policy, improved but still breaching, breaching, not verified, or unavailable with a reason. The search table reports when no feasible candidate was found within the budget.
 - No measure recalculates a risk value. The V1 score multiplier is not used.
-### Risk Outlook & Regime
+
+## Risk Outlook & Regime
 
 - The page describes past association, not cause. It shows no price forecast.
 - The macro summary on Portfolio Review and the regime table read the same `pbi_macro_context` rows of the selected run.
@@ -102,32 +103,29 @@ The export reads the base tables, not the `pbi_` views. Select each review in De
 | `sum_of_parts_volatility`, `diversification_benefit`, `effective_bets`, `weighted_correlation` | Cards on Risk Decomposition (`unavailable` in the CSV can read Undefined in the report) |
 | `window_end`, `holdings_version`, `policy_version` | Freshness and versions |
 
-## Desktop checklist (not done yet)
+To compare the whole loaded model at once, open and refresh the report in Desktop, then run:
 
-- [ ] The project opens without a repair or schema message.
-- [ ] Refresh completes for all 17 ODBC tables.
-- [ ] The model view shows 21 single-direction relationships to `pbi_reviews`.
-- [ ] Refresh completes for all fifteen `pbi_` tables.
-- [ ] Selecting each portfolio changes every card, table and chart on the page.
-- [ ] Both selectors keep their choice on the Asset Changes, Risk Decomposition and Risk Outlook & Regime pages, and all page buttons work.
-- [ ] Selecting a ticker leaves the portfolio values unchanged.
-- [ ] Values match `reconciliation.csv` for two portfolios.
-- [ ] Primary risk drivers on Portfolio Review matches `top_driver` and `top_driver_share`.
-- [ ] Risk Decomposition: selecting a ticker in the bar chart leaves the cards and the reconciliation unchanged.
-- [ ] Risk Decomposition: the reconciliation card ends with "Reconciled" for every review.
-- [ ] Risk Decomposition: a hedge shows a negative bar and the role Reducer.
-- [ ] Risk Decomposition: a single-holding portfolio shows "Undefined" for weighted correlation, not 0.
-- [ ] Risk Decomposition: the matrix has no totals, and its diagonal is 1.00.
-- [ ] Screenshots are saved of Risk Decomposition for a hedged and a concentrated portfolio.
-- [ ] Risk Outlook & Regime: states match the macro summary on Portfolio Review for two reviews, and `macro_context` in SQLite.
-- [ ] Risk Outlook & Regime: an unknown or stale component is amber and shows its reason.
-- [ ] Risk Outlook & Regime: summary and episodes match `regime_summaries` and `regime_episodes`.
-- [ ] Risk Outlook & Regime: the outlook panel shows the unavailable text in full, and no price forecast appears.
-- [ ] Risk Outlook & Regime: selecting an earlier review removes later dates from the regime history.
-- [ ] Screenshots are saved of Risk Outlook & Regime with known and with unknown components.
-- [ ] Screenshots are saved for a normal, a breach and an unknown review.
-- [ ] Text is readable and nothing is cut off at 100% zoom.
-- [ ] Scenario Lab: the selector lists only scenarios of the selected review and changes every scenario visual.
-- [ ] Scenario Lab: a replay shows a path and no bands. A synthetic stress shows bands and no path.
-- [ ] Scenario Lab: values match `scenarios`, `scenario_policy_checks` and `allocation_weights` in SQLite.
-- [ ] Scenario Lab: an edited allocation appears after a refresh. If it is missing, refresh again, because the ODBC tables may load before Python stores the result.
+```
+powershell -ExecutionPolicy Bypass -File scripts\reconcile_desktop.ps1 -Database C:\path\financial_risk.db
+```
+
+It compares row counts, missing values and totals of every column with SQLite, and lists any difference.
+
+## Desktop checklist
+
+Checked on 2026-12-25 with Power BI Desktop 2.161, live data to 2026-12-24, three portfolios and three review dates.
+
+- [x] The project opens without a repair or schema message.
+- [x] Refresh completes for all 22 ODBC tables and the Python table.
+- [x] `reconcile_desktop.ps1`: 278 columns in 22 tables compared, 0 differ.
+- [x] Headline measures match `reconciliation.csv` for all nine reviews.
+- [x] Portfolio and date selectors change the page and keep their choice on the other pages. An older review is marked STALE.
+- [x] Selecting a ticker leaves the portfolio cards and the reconciliation unchanged.
+- [x] A single holding shows "Undefined" for weighted correlation, not 0. The matrix diagonal is 1.00.
+- [x] Unknown inflation is amber with its reason. The outlook panel shows the unavailable text.
+- [x] A replay shows a path, no bands and "Not simulated". An allocation shows bands and no path.
+- [x] An allocation edited in Desktop appears in the Scenario Lab after a refresh.
+- [x] Screenshots are saved in `assets/` for a breach and a review within policy.
+- [ ] A hedge with a negative bar, and a review whose policy status is UNKNOWN. The live portfolios contain neither; both are covered by automated tests.
+
+On a laptop with 8 GB of memory, a full refresh took about three minutes and the Scenario Lab up to a minute to draw. Close other programs first.
