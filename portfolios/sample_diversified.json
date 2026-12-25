@@ -1,0 +1,47 @@
+{
+  "portfolio_id": "sample_diversified",
+  "portfolio_name": "Sample: diversified (synthetic)",
+  "base_currency": "USD",
+  "active": true,
+  "holdings": {
+    "as_of_date": "2026-07-01",
+    "weights": [
+      {
+        "ticker": "SPY",
+        "weight": 0.35
+      },
+      {
+        "ticker": "QQQ",
+        "weight": 0.1
+      },
+      {
+        "ticker": "JPM",
+        "weight": 0.05
+      },
+      {
+        "ticker": "TLT",
+        "weight": 0.25
+      },
+      {
+        "ticker": "GLD",
+        "weight": 0.2
+      },
+      {
+        "ticker": "BTC-USD",
+        "weight": 0.05
+      }
+    ]
+  },
+  "policy": {
+    "effective_date": "2026-07-01",
+    "confidence": 0.95,
+    "horizon_days": 1,
+    "limits": {
+      "max_volatility": 0.14,
+      "max_drawdown": 0.2,
+      "max_cvar": 0.025,
+      "max_single_name_weight": 0.4,
+      "min_effective_bets": 2
+    }
+  }
+}

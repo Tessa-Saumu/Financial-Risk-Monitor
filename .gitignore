@@ -29,3 +29,7 @@ database/*.db.bak
 # dashboard/*.pbix
 
 fix_structure.sh
+# Personal holdings (only synthetic samples are committed)
+portfolios/*
+!portfolios/sample_*.json
+!portfolios/README.md

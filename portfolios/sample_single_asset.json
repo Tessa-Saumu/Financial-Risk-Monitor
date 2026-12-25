@@ -1,0 +1,26 @@
+{
+  "portfolio_id": "sample_single_asset",
+  "portfolio_name": "Sample: single asset (synthetic)",
+  "base_currency": "USD",
+  "active": true,
+  "holdings": {
+    "as_of_date": "2026-07-01",
+    "weights": [
+      {
+        "ticker": "SPY",
+        "weight": 1.0
+      }
+    ]
+  },
+  "policy": {
+    "effective_date": "2026-07-01",
+    "confidence": 0.95,
+    "horizon_days": 1,
+    "limits": {
+      "max_volatility": 0.2,
+      "max_drawdown": 0.25,
+      "max_cvar": 0.03,
+      "max_single_name_weight": 1.0
+    }
+  }
+}
