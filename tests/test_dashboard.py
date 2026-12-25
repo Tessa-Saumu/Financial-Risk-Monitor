@@ -4,6 +4,7 @@ import re
 
 import pytest
 
+from dashboard.allocation_input import RESULT
 from dashboard.build_report import OUTPUT, owned_files, render
 from dashboard.model import DIMENSION, KEY, TABLES
 from dashboard.pages import PAGES
@@ -17,7 +18,7 @@ from tests.portfolio_helpers import build_database, fetch, make_portfolio
 
 FAST = ReviewSettings(history_days=60, asset_history_days=60, n_paths=100, horizon_days=5)
 FACTS = [t for t in TABLES if t.name != DIMENSION]
-COLUMNS = {t.name: set(t.columns) for t in TABLES}
+COLUMNS = {t.name: set(t.columns) for t in (*TABLES, RESULT)}
 
 
 @pytest.fixture(scope="module")
@@ -79,7 +80,7 @@ def test_no_personal_path_is_written():
 
 
 def test_visual_fields_exist_in_the_model():
-    measures = {(t.name, m) for t in TABLES for m in t.measures}
+    measures = {(t.name, m) for t in (*TABLES, RESULT) for m in t.measures}
     found = 0
     for path, text in render().items():
         if path.endswith("visual.json"):
