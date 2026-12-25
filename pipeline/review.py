@@ -10,6 +10,7 @@ from dataclasses import asdict, dataclass
 from config import ASSET_CLASS
 from database import queries
 from models.portfolio.macro import CLASSIFIER_VERSION
+from models.portfolio.outlook import OUTLOOK_VERSION
 from models.portfolio.panel import PanelRules, build_panel
 from models.portfolio.policy import RULE_VERSION
 from models.portfolio.regimes import RULE_VERSION as REGIME_RULE_VERSION
@@ -83,8 +84,9 @@ def run_review(conn: sqlite3.Connection, portfolio_id: str, as_of: str, seed: in
             "policy_rules": RULE_VERSION,
             "macro_rules": CLASSIFIER_VERSION,
             "regime_rules": REGIME_RULE_VERSION,
-            "scenarios": scenario_ids(settings),
+            "risk_outlook": OUTLOOK_VERSION,
             "macro_fingerprint": _fingerprint(macro_rows),
+            "scenarios": scenario_ids(settings),
         },
         "seed": seed, "confidence": portfolio.policy.confidence, "horizon_days": portfolio.policy.horizon_days,
         "started_at": queries.utc_now(), "diagnostics": {"stages": stage_log},

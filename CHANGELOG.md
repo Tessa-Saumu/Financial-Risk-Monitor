@@ -90,3 +90,8 @@
 
 - Added `python -m scripts.find_allocation`, which searches for a low-turnover allocation inside every policy limit.
 - Added `models/portfolio/heuristic.py` and the `allocation_searches` table.
+
+### #35 Risk outlook evaluation and defensible outputs
+
+- Evaluated a Prophet volatility outlook against four simple baselines on held-out data (`scripts/evaluate_risk_outlook.py`, `docs/v2/risk_outlook_evaluation.md`).
+- Each review stores a `risk_outlook` row (migration 9). It currently reads "validated forward risk outlook unavailable".

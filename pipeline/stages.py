@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass
 
 import pandas as pd
 
+from models.portfolio import outlook
 from models.portfolio.changes import MEANINGFUL_RISE, is_meaningful_rise, risk_changes
 from models.portfolio.diversification import METHOD_VERSION, deterioration
 from models.portfolio.events import Signal, update_events
@@ -114,6 +115,11 @@ def similar_regimes(ctx: ReviewContext) -> Rows:
         "regime_episodes": [{"episode": i, **row} for i, row in enumerate(episodes, 1)]}
 
 
+def risk_outlook(ctx: ReviewContext) -> Rows:
+    result = outlook.risk_outlook(ctx.returns, ctx.panel.periods_per_year, outlook.VALIDATED_METHOD)
+    return {"risk_outlook": [result.as_row()]}
+
+
 STAGES = [
     Stage("portfolio risk", portfolio_risk),
     Stage("asset risk", asset_risk),
@@ -123,4 +129,5 @@ STAGES = [
     Stage("scenarios", scenarios, required=False),
     Stage("macro context", macro_context, required=False),
     Stage("similar regimes", similar_regimes, required=False),
+    Stage("risk outlook", risk_outlook, required=False),
 ]

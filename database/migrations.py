@@ -349,6 +349,27 @@ CREATE TABLE regime_episodes (
 );
 """
 
+RISK_OUTLOOK = """
+CREATE TABLE risk_outlook (
+    calculation_run_id   TEXT PRIMARY KEY REFERENCES calculation_runs ON DELETE CASCADE,
+    origin_date          TEXT NOT NULL,
+    target_start         TEXT NOT NULL,
+    target_end           TEXT NOT NULL,
+    horizon_intervals    INTEGER NOT NULL,
+    method               TEXT,
+    calibration_version  TEXT,
+    point                REAL,
+    lower                REAL,
+    upper                REAL,
+    status               TEXT NOT NULL CHECK (status IN ('ok', 'unavailable')),
+    reason               TEXT,
+    outlook_version      TEXT NOT NULL,
+    CHECK ((status = 'ok' AND method IS NOT NULL AND point IS NOT NULL AND lower IS NOT NULL AND upper IS NOT NULL
+            AND 0 <= lower AND lower <= point AND point <= upper)
+        OR (status = 'unavailable' AND reason IS NOT NULL AND point IS NULL AND lower IS NULL AND upper IS NULL))
+);
+"""
+
 REPLAYS = """
 CREATE TABLE scenario_replays (
     calculation_run_id         TEXT NOT NULL,
@@ -496,6 +517,7 @@ MIGRATIONS: list[tuple[int, str, str]] = [
     (6, "diversification and correlations", DIVERSIFICATION),
     (7, "scenario results", SCENARIO_RESULTS),
     (8, "similar regimes", REGIMES),
+    (9, "risk outlook", RISK_OUTLOOK),
     (10, "historical replays", REPLAYS),
     (11, "scenario assumptions and deltas", STRESS),
     (12, "allocation candidates", ALLOCATIONS),
