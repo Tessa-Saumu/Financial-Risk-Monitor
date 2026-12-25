@@ -30,12 +30,22 @@ ASSET_CLASS = {
     "BTC-USD": "crypto", "ETH-USD": "crypto",
 }
 
+# Published fund characteristics for the parallel rate shock. iShares shows
+# convexity divided by 100 (3.10), so it is stored here as 310. The factor of
+# 100 is our reading of the usual convention, not stated on the page.
+# Assets not listed here have no modelled rate sensitivity.
+BOND_SENSITIVITIES = {
+    "TLT": {"duration": 14.81, "convexity": 310.0, "as_of": "2026-12-23",
+            "source": "https://www.ishares.com/us/products/239454/ishares-20-year-treasury-bond-etf"},
+}
+
 # ── FRED macro series ─────────────────────────────────────────
 FRED_SERIES = [
     "FEDFUNDS",   # Federal Funds Rate
     "CPIAUCSL",   # CPI (inflation)
     "UNRATE",     # Unemployment Rate
     "DGS10",      # 10-Year Treasury Yield
+    "DGS2",       # 2-Year Treasury Yield (yield-curve slope)
     "VIXCLS",     # CBOE Volatility Index
 ]
 
@@ -89,4 +99,12 @@ MIN_ROWS_PER_TICKER = 1_000
 MIN_TICKERS_REQUIRED = 5
 
 # Maximum allowed gap in days between consecutive macro observations
+# in a monthly series. A missing month is a gap of about 60 days.
 MAX_MACRO_GAP_DAYS = 35
+
+# The same limit for daily series, which skip weekends and holidays.
+MAX_DAILY_MACRO_GAP_DAYS = 7
+DAILY_MACRO_SERIES = {"DGS10", "DGS2", "VIXCLS"}
+
+# Months the source never published (2025 US government shutdown).
+KNOWN_MACRO_GAPS = {"CPIAUCSL": {"2025-10-01"}, "UNRATE": {"2025-10-01"}}

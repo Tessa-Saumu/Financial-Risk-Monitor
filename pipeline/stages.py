@@ -2,18 +2,22 @@
 
 Add a stage by writing a function and listing it in STAGES.
 """
+import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 import pandas as pd
 
-from models.monte_carlo.simulation import bootstrap_paths, path_statistics
+from models.portfolio import outlook
 from models.portfolio.changes import MEANINGFUL_RISE, is_meaningful_rise, risk_changes
 from models.portfolio.diversification import METHOD_VERSION, deterioration
 from models.portfolio.events import Signal, update_events
+from models.portfolio.macro import AVAILABILITY_BASIS, CLASSIFIER_VERSION
 from models.portfolio.panel import correlation
 from models.portfolio.policy import RULE_VERSION, evaluate, policy_values
+from models.portfolio.regimes import BASIS, RULE_VERSION as REGIME_RULE_VERSION
 from pipeline.context import ReviewContext
+from pipeline.scenarios import evaluate_scenarios
 
 Rows = dict[str, list[dict]]
 
@@ -85,12 +89,35 @@ def policy_and_events(ctx: ReviewContext) -> Rows:
     return {"policy_checks": [c.as_row() for c in checks], "risk_changes": changes, "risk_events": events}
 
 
-def simulation(ctx: ReviewContext) -> Rows:
-    s = ctx.settings
-    growth = bootstrap_paths(ctx.window_returns, s.n_paths, s.horizon_days, ctx.seed)
-    return {"simulation_summaries": [{
-        "scenario_id": "baseline", "origin_date": ctx.date, "n_paths": s.n_paths, "horizon_days": s.horizon_days,
-        "loss_threshold": s.loss_threshold, **path_statistics(growth, s.loss_threshold)}]}
+def scenarios(ctx: ReviewContext) -> Rows:
+    rows: Rows = {}
+    for result in evaluate_scenarios(ctx):
+        for table, table_rows in result.as_rows().items():
+            rows.setdefault(table, []).extend(table_rows)
+    return rows
+
+
+def macro_context(ctx: ReviewContext) -> Rows:
+    return {"macro_context": [
+        {**asdict(regime), "inputs": json.dumps([asdict(o) for o in regime.inputs]),
+         "availability_basis": AVAILABILITY_BASIS, "classifier_version": CLASSIFIER_VERSION}
+        for regime in ctx.macro.classify(ctx.as_of)]}
+
+
+def similar_regimes(ctx: ReviewContext) -> Rows:
+    summary = asdict(ctx.similar_regimes)
+    episodes = summary.pop("episodes")
+    return {
+        "regime_summaries": [{
+            **summary, "components": json.dumps(summary["components"]), "left_out": json.dumps(summary["left_out"]),
+            "basis": BASIS, "availability_basis": AVAILABILITY_BASIS, "classifier_version": CLASSIFIER_VERSION,
+            "rule_version": REGIME_RULE_VERSION}],
+        "regime_episodes": [{"episode": i, **row} for i, row in enumerate(episodes, 1)]}
+
+
+def risk_outlook(ctx: ReviewContext) -> Rows:
+    result = outlook.risk_outlook(ctx.returns, ctx.panel.periods_per_year, outlook.VALIDATED_METHOD)
+    return {"risk_outlook": [result.as_row()]}
 
 
 STAGES = [
@@ -99,5 +126,8 @@ STAGES = [
     Stage("risk attribution", risk_attribution),
     Stage("diversification", diversification_history),
     Stage("policy and events", policy_and_events),
-    Stage("simulation", simulation),
+    Stage("scenarios", scenarios, required=False),
+    Stage("macro context", macro_context, required=False),
+    Stage("similar regimes", similar_regimes, required=False),
+    Stage("risk outlook", risk_outlook, required=False),
 ]
