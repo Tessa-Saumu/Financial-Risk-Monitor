@@ -24,3 +24,7 @@
 - Added `models/portfolio/panel.py`: common valuation dates, compounded crypto weekends, coverage and staleness checks, covariance and correlation.
 - Added `python -m scripts.ingest_prices --full`, which reloads all prices on one adjustment basis.
 - Added the `price_metadata` table with the price basis and load type per ticker.
+
+### #20 Portfolio risk metrics and stable comparable risk scores
+
+- Added `models/portfolio/risk.py`: portfolio returns, covariance volatility, VaR, CVaR, drawdown, fixed-calibration score and rolling history.
